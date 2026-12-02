@@ -210,7 +210,9 @@ class BibliothekBereich(Bereich):
         return []
 
     def marken(self):
-        erg = [("unlesbar", sum(1 for b in self.app.buecher if b.fehler)), ("ungespeichert", self.app.offen())]
+        erg = [("unlesbar", sum(1 for b in self.app.buecher if b.fehler)),
+               ("epub", sum(1 for b in self.app.buecher if km.epub(b))),      # seit 2.5-beta2
+               ("ungespeichert", self.app.offen())]
         kobo = self.app.bereich_obj("kobo")                # Abgleich mit dem Reader, wenn diese Bibliothek verknüpft ist
         if self.app.ordner and getattr(kobo, "ab_bib", None) is not None:
             try:
@@ -346,8 +348,11 @@ class BibliothekBereich(Bereich):
                         .format(n=len(auswahl)), lambda: self.app.metadaten_mehrere(auswahl))
             m.addAction(ngettext("Remove advert text from {n} book …", "Remove advert text from {n} books …",
                                  len(auswahl)).format(n=len(auswahl)), lambda: self.app.cleaner(auswahl))
+            m.addAction(ngettext("Check EPUB of {n} book …", "Check EPUB files of {n} books …",
+                                 len(auswahl)).format(n=len(auswahl)), lambda: self.app.epub_pruefen(auswahl))
         else:
             m.addAction(_("Remove advert text …"), lambda: self.app.cleaner([b]))
+            m.addAction(_("Check EPUB …"), lambda: self.app.epub_pruefen([b]))
         self._menue_offen = m                                     # für Tests
         m.popup(self.tabelle.viewport().mapToGlobal(pos))
 

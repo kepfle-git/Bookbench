@@ -54,6 +54,7 @@ Next to the dot small **pictograms** show what is missing or needs a look - each
 - **Picture** (grey): no cover. **Small picture with corners** (orange): cover lower than the limit ([[einst_cover]]).
 - **Not-equal sign** (orange): title, authors, series or number differ from Calibre.
 - **Label with !** (orange): missing language or an invalid ISBN.
+- **Wrench** (orange, Library only): problems in the EPUB file, mostly repairable ([[bibliothek_epub]]).
 - **Two books with a dashed gap** (orange, sidebar and Book series only): series with missing numbers ([[reihen]]).
 - **Floppy disk** (yellow, sidebar only): books with changes that are not saved yet.
 - In Dictionary and E-reader: **book** (words looked up without result), **e-reader with !** (dictionaries missing or outdated), **tick** (connected).
@@ -160,10 +161,11 @@ All books of the opened folder (with all subfolders) with series, number, author
 - **Search** filters by title, series and author; the **filter** shows only changed books, unreadable files or books whose series is not in the EPUB. Filters by chapters, blurbs and covers are above the lists of those areas ([[suche_filter]]).
 - **Double-click** opens the book in the Table of contents area; under Settings > General > Interface it can be Metadata, the Preview or KOReader instead ([[einst_oberflaeche]]).
 - **Right-click** on a book: open it in Table of contents, Metadata, the Preview or start it in KOReader (Preview and KOReader not on Windows). The entry marked "Double-click" is the one the double-click uses. **Show series** jumps to the book in [[reihen]]; **Move to series …** and **Add to collection** work on all selected books ([[reihen]], [[sammlungen]]).
-- **Several books**: Ctrl+click and Shift+click select more than one; right-click > **Edit metadata of n books** takes them to the Metadata area for editing together ([[metadaten_mehrere]]), **Remove advert text from n books** works on just those; **Look up metadata …** opens the look-up window for the selected books ([[metadaten_nachschlagen]]).
+- **Several books**: Ctrl+click and Shift+click select more than one; right-click > **Edit metadata of n books** takes them to the Metadata area for editing together ([[metadaten_mehrere]]), **Remove advert text from n books** and **Check EPUB files of n books** work on just those; **Look up metadata …** opens the look-up window for the selected books ([[metadaten_nachschlagen]]).
 - **New books**: File > Add books (Ctrl+I) or drag them onto the window ([[bibliothek_hinzufuegen]]); a library on this computer instead of the e-reader: [[bibliothek_rechner]].
 - **Advert lines** like OceanofPDF.com: Edit > Remove advert text … ([[bibliothek_cleaner]]).
 - **Duplicates**: Edit > Find duplicates … ([[bibliothek_duplikate]]).
+- **Broken EPUB files**: Edit > Check EPUB files … ([[bibliothek_epub]]).
 
 **Columns**
 - **Chapters**: **suggestions** (the book text has chapter names the table of contents lacks), **without names** (only numbers, nothing in the text either), **no names found** (only a few matches - probably coincidence, so nothing is suggested), **ok**, **ok (2 without names)** (almost all have names, single ones only a number, e.g. a prologue).
@@ -231,6 +233,22 @@ Some books carry lines like "OceanofPDF.com" at the end of each chapter. **Edit 
 A **link** whose address matches counts too, however it is labelled: it is shown as label → address (e.g. "Download more books → https://oceanofpdf.com") and removed as a whole. Matches in other attributes (an image file name, a class) do not count.
 
 Text in the head of a file (e.g. the title of a chapter file) is not touched. KOReader may shift a bookmark or the reading position in the same chapter by a line.
+""")),
+    ("bibliothek", "bibliothek_epub", N_("Checking EPUB files"), N_("""
+Bookbench checks every book when it reads the library and marks problems with a **wrench** in the library and the sidebar ([[status]]); hovering over it lists them. **Edit > Check EPUB files …** opens the window for the marked books (if none is marked: all), **right-click a book > Check EPUB …** for the selected ones.
+
+Checked is what disturbs reading or trips up KOReader, the Kobo software, Calibre and other tools - not a complete epubcheck:
+- **mimetype file** missing, not the first file in the archive, compressed or with the wrong content - repaired by writing the file anew.
+- **Manifest**: an entry without its file (removed, also from the reading order), a file without an entry (added), a duplicate ID (the later one renamed).
+- **Reading order** (spine) with an unknown entry: removed.
+- **Cover** not declared, although the book has a title image: declared, as KOReader and the Kobo software expect it (meta cover, with EPUB 3 also cover-image).
+- **Broken reference**: an image or stylesheet that is not there - the reference is removed; a link to a missing file - the link is undone, its text stays.
+- **Link to a missing place** (#anchor): it then jumps to the start of the file.
+- **Table of contents**: an entry pointing to a missing place now points to the file; one pointing to a missing file is only reported (Table of contents area: [[kapitel]]).
+- **Duplicate ID** in one file: the later one is renamed (links keep going to the first).
+- **Not valid XML**: only reported - KOReader usually reads such files anyway. Named entities like &nbsp; are not counted.
+
+**The window** lists the findings per book with what the repair does; repairable ones are checked, untick what should stay. **Repair n problems** writes the books right away (a backup is made first, [[speichern]]), reads them again and checks once more. Only the affected places change, everything else in the files stays byte for byte. Books with unsaved changes are skipped.
 """)),
     ("bibliothek", "bibliothek_duplikate", N_("Finding duplicates"), N_("""
 **Edit > Find duplicates …** (in the library) looks for the same book more than once in the opened folder. Two books count as the same if they have the same **Calibre ID**, the same **ISBN**, the same **title and first author** (articles, punctuation and upper/lower case do not matter) or the same **file content** (a copy under another name). Books linked that way form one group - an EPUB and a KEPUB of the same book, and a copy of one of them, end up together.
@@ -399,7 +417,7 @@ Select several books in the list on the left: **Ctrl+click** adds or removes a b
 - Blurb and cover stay empty while several books are selected; they are edited one book at a time.
 
 **Several books ▾** (toolbar)
-- **Compare blurbs …**: goes through the selected books one after another in the window for comparing blurbs ([[klappentexte_vergleichen]]).
+- **Look up blurbs …**: goes through the selected books one after another in the window for choosing a blurb ([[klappentexte_vergleichen]]).
 - **Number series …**: numbers the selected books in the order of the list, from a start value with a step (0.5 gives 1, 1.5, 2 …). Optionally gives them all the same series; empty keeps each book's series. Sort or filter the list first if the order is not right.
 - **Search and replace …**: in one field of the selected books (with one book selected: only that one). Without **regular expression** the text is taken literally; with it, \\1 in the replacement inserts the first group. **Match case** is off by default. The window counts the books with a match.
 - **Author sort from authors**: sets the author sort the way Calibre does by default ("Dan Abnett & Nick Kyme" → "Abnett, Dan & Kyme, Nick").
@@ -444,7 +462,7 @@ The blurb is below the form in the Metadata area. The text can be edited directl
 
 - Books without a blurb have a **speech bubble** in the list. If Calibre has a description for the book, the status bar says so when the mouse is over it; the filter **Blurb only in Calibre** lists these books.
 - **Apply** (Ctrl+Enter) applies the text together with the form, **Discard** restores both from the file. An empty field applied = remove the blurb.
-- **Look up**, **Compare …** and **From Calibre** are small buttons above the text; **Complete ▾** in the toolbar looks up all missing blurbs. The window **Look up …** (toolbar) shows the blurbs of several editions to choose from, also in another language ([[metadaten_nachschlagen]]). **Compare …** puts every version of the blurb side by side - file, Calibre, earlier look-ups, the free sources in several languages and Claude - and lets you build the text from them ([[klappentexte_vergleichen]]).
+- **Look up** and **From Calibre** are small buttons above the text. **Look up** asks the free sources (in the book's language and the preferred one) and, only if they have nothing, Claude. One blurb found: it goes into the field. Several: a window shows them side by side with the file, Calibre and earlier look-ups, and lets you take one or put the text together from them ([[klappentexte_vergleichen]]). **Complete ▾** in the toolbar looks up all missing blurbs without asking.
 - Below the text: where it comes from. This is also saved in the EPUB (meta bookbench:blurb-source) and shown in the Blurb column of the library.
 
 After saving, re-read the book information in KOReader (Cover browser > Extract and cache book information), otherwise Bookshelf still shows the old state.
@@ -480,11 +498,11 @@ What was found and what was already tried is in **blurbs_cache.json** ([[dateien
 
 Claude needs an API key and the package **anthropic** (pip install anthropic): [[einst_online]].
 """)),
-    ("klappentexte", "klappentexte_vergleichen", N_("Comparing blurbs"), N_("""
-**Compare …** (above the blurb, Edit menu, or Several books ▾ for the selected books) opens a window with every version of the blurb of a book:
+    ("klappentexte", "klappentexte_vergleichen", N_("Several blurbs found"), N_("""
+When **Look up** (above the blurb, or Edit > Look up blurb) finds more than one blurb, a window opens with every version of the blurb of the book - like choosing a cover. **Several books ▾ > Look up blurbs …** opens it for the selected books one after another. The window lists:
 - **Not yet saved** (if you changed it), **In the file**, **Calibre** (with the Calibre comparison on) and **Earlier look-up** from the cache ([[klappentexte_nachschlagen]]) - shown at once, no network needed.
-- **Google Books** and **Open Library**: searched when the window opens, in the book's language and in the preferred language ([[einst_klappentexte]]). **Search in:** asks them in another language as well. Free.
-- **Claude**: only when you press **Ask Claude**, with the source profile that fits the book (the tooltip shows the profile and about what it costs). A hit goes into the cache, an earlier hit there is not replaced.
+- **Google Books** and **Open Library**: in the book's language and in the preferred language ([[einst_klappentexte]]). **Search in:** asks them in another language as well. Free.
+- **Claude**: Look up asks it only if the free sources have nothing; in the window only when you press **Ask Claude**, with the source profile that fits the book (the tooltip shows the profile and about what it costs). A hit goes into the cache, an earlier hit there is not replaced.
 
 Versions with the same text are one entry (e.g. "In the file = Calibre"), so you see who agrees. Each entry shows its number of words and how close it is to the result.
 
@@ -493,7 +511,7 @@ Versions with the same text are one entry (e.g. "In the file = Calibre"), so you
 - Below it the **result**, at first the book's current blurb, and editable. **Use this version** (or a double-click in the list) replaces it; **Insert selection** puts the text selected above at the cursor - so a blurb can be put together from several versions, e.g. the first paragraph from the publisher and the second from Calibre.
 - **Apply** puts the result into the book like the blurb field (yellow, Ctrl+S saves, with a backup). The source saved with it is the one of the version you took last. An unchanged result changes nothing.
 
-**Several books**: select them in the list (Ctrl/Shift+click), then **Several books ▾ > Compare blurbs …**. **Apply and next** (Ctrl+Enter) and **Skip** go through them one after another; the status bar says at the end how many changed.
+**Several books**: select them in the list (Ctrl/Shift+click), then **Several books ▾ > Look up blurbs …**; the window searches for each book when it comes up. **Apply and next** (Ctrl+Enter) and **Skip** go through them one after another; the status bar says at the end how many changed.
 """)),
     ("klappentexte", "klappentexte_profile", N_("Source profiles"), N_("""
 A source profile tells Claude where to look for a blurb. They are set up under Settings > Books > Blurbs > Source profiles ([[einst_klappentexte_profile]]). The **first active profile that fits** the book is used.
@@ -1012,8 +1030,8 @@ Under **Profile, device and output** (click to unfold) is what KOReader reports 
     ("vorschau", "vorschau_bildschirm", N_("Screen and device"), N_("""
 The workbench and the window copy the screen of a device: size in pixels, pixel density, colour or black and white (black and white switches off the colours in KOReader, as on the device). The workbench always uses the full size. Which device it is stands under **Profile, device and output**:
 - **Automatic** (default): the device the profile was taken from (From the e-reader, or the device noted in the backup), otherwise the connected e-reader, otherwise the Libra Colour - then with a ⚠.
-- Kindle and PocketBook note no model, so automatic falls back to the Libra Colour for them; choose **Own size** there.
-- **Settings > Device > Preview**: a fixed Kobo or tolino model, or **Own size** for other e-readers with KOReader (pixels in portrait format and ppi from the data sheet) - [[einst_vorschau]].
+- Kindle and PocketBook note no model on the drive; Bookbench reads it, and the screen size, from KOReader's log (crash.log) there - once KOReader has run on the device. Before that automatic falls back to the Libra Colour; choose the model or **Own size** then.
+- **Settings > Device > Preview**: a fixed Kobo, tolino, Kindle or PocketBook model (PocketBook models whose screen size is not known only through automatic), or **Own size** for other e-readers with KOReader (pixels in portrait format and ppi from the data sheet) - [[einst_vorschau]].
 
 For **Open in KOReader** (window) the size is chosen there: a Libra Colour has 1264 × 1680 pixels at 300 dpi; hardly any screen is that tall.
 - **Fitted to the screen** takes the height of the screen and lowers the DPI to match; KOReader sizes fonts and spacing by the DPI, so the page looks the same, only coarser.
@@ -1207,7 +1225,7 @@ How many KOReader backups are kept: [[einst_speichern]].
 Only on Linux and macOS.
 
 - **Desktop KOReader** (default: empty = search): only fill in if it is not found by itself ([[vorschau]]). **flatpak** always takes the Flatpak rocks.koreader.KOReader, also when KOReader is installed normally too ([[fehler]]).
-- **Device shown** (default: automatic): automatic, any Kobo or tolino model from the list (with size and ppi), or **Own size** with width, height (pixels in portrait format), ppi and colour screen for other e-readers with KOReader. See [[vorschau_bildschirm]].
+- **Device shown** (default: automatic): automatic, any Kobo, tolino, Kindle or PocketBook model from the list (with size and ppi), or **Own size** with width, height (pixels in portrait format), ppi and colour screen for other e-readers with KOReader. See [[vorschau_bildschirm]].
 """)),
     ("einstellungen", "einst_erweitert", N_("Advanced"), N_("""
 **Files of the program**

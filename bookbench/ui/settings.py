@@ -823,7 +823,9 @@ class EinstellungsDialog(QDialog):
         self.geraet_wahl.currentIndexChanged.connect(lambda *a: self._eigen_zeigen())
         f.widget(self.geraet_wahl)
         f.hinweis(_("Size and pixel density of the window, and colour or black and white. Tolino devices "
-                    "from 2024 on are Kobo hardware and are listed too."))
+                    "from 2024 on are Kobo hardware and are listed too. Kindle and PocketBook: Automatic takes the "
+                    "model and screen size from KOReader's log on the e-reader (once KOReader has run there); "
+                    "models whose screen size is not known are only available that way."))
         w, h, dpi, farbe = (list(self.app.e.get("vorschau_eigen") or STANDARD["vorschau_eigen"]) + [False])[:4]
         self.eigen_rahmen = QWidget()
         el = QVBoxLayout(self.eigen_rahmen)

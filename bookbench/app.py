@@ -265,7 +265,6 @@ class App(QMainWindow):
         b.addSeparator()
         eintrag(_("Look up metadata …"), lambda: self.metadaten_nachschlagen(), (M,))
         eintrag(_("Look up blurb"), self.klappentext_nachschlagen, (M,))
-        eintrag(_("Compare blurbs …"), lambda: self.metadaten.klappentexte_vergleichen(), (M,))
         eintrag(_("Look up all missing blurbs"), self.klappentexte_alle, (M, B))
         b.addSeparator()
         eintrag(_("Cover from file …"), lambda: self.cover_aktion("aus_datei"), (M,))
@@ -274,6 +273,7 @@ class App(QMainWindow):
         eintrag(_("Show cover large"), lambda: self.cover_aktion("gross"), (M,))
         b.addSeparator()
         eintrag(_("Remove advert text …"), lambda: self.cleaner(), (B,))
+        eintrag(_("Check EPUB files …"), lambda: self.epub_pruefen(), (B,))
         eintrag(_("Find duplicates …"), lambda: self.duplikate(), (B,))
         b.addSeparator()
         eintrag(_("Series and blurbs from Calibre"), self.calibre_uebernehmen, (B,), calibre=True)
@@ -849,11 +849,70 @@ class App(QMainWindow):
 
     # -- Klappentexte nachschlagen (core/blurb_lookup im Hilfsthread) -------------------------
     def klappentext_nachschlagen(self):
+        """Knopf „Nachschlagen“ (seit 2.5-beta1 wie beim Cover): alle Quellen fragen (core/blurb_compare.nachschlagen);
+        ein Treffer wird Entwurf, mehrere öffnen das Fenster zum Vergleichen (ui/blurb_compare_window)."""
+        from bookbench.core import blurb_compare as kbc
+        from bookbench.core import blurb_lookup as kbl
         b = self.metadaten.buch if self._aktuell == "metadaten" else None
         if not b:
             self.status.set(_("Look up: choose a book in the Metadata area."))
             return
-        self._nachschlagen_starten([b], einzeln=True)
+        if self._arbeit:
+            self.status.set(_("Still running: {arbeit}.").format(arbeit=self._arbeit))
+            return
+        client = None
+        if kbc.claude_profil(b, self.e):
+            client, __ = kbl.api_client(self.e)
+        kbl.einstellungen_anwenden(self.e)
+        e, cache, erg = dict(self.e), dict(self.cache), {}
+
+        def melden(text):
+            threads.im_hauptthread(lambda: self.status.set(f"{b.name}: {text}"))
+
+        def arbeit():
+            erg.update(kbc.nachschlagen(b, cache, e, client, melden))
+            return ""
+
+        self.hintergrund(_("Looking up blurbs"), arbeit, nachher=lambda: self._klappentext_gefunden(b, erg))
+
+    def _klappentext_gefunden(self, b, erg):
+        from bookbench.core import blurb_compare as kbc
+        from bookbench.core import blurb_lookup as kbl
+        if not erg:
+            return
+        schl = kbl.schluessel(b, self.e)
+        neu = erg["fassungen"]
+        merken = kbc.fuer_zwischenspeicher(b, self.e, erg)
+        if merken and not (self.cache.get(schl) or {}).get("blurb"):   # bester Treffer für später (Ergänzen)
+            self.cache[schl] = merken
+            kd.json_speichern(kd.KLAPPENTEXT_CACHE, self.cache)
+        kand = kbc.gefunden(b, kbc.vorhandene(b, self.cache, self.e), neu)
+        teile = [f"{name}: " + (f if f else ngettext("{n} hit", "{n} hits", n).format(n=n))
+                 for name, n, f in erg["bericht"]]
+        if erg["fehler"]:
+            teile.append(_("API error ({fehler})").format(fehler=erg["fehler"]))
+        if erg["ohne_schluessel"]:
+            teile.append(_("Claude was not asked (no API key)."))
+        bericht = "; ".join(teile)
+        b.kt_nachschlag = "" if kand else bericht
+        if not kand:
+            self.status.set(f"{b.name}: " + _("no other blurb found.") + (f" ({bericht})" if bericht else ""))
+        elif len(kand) == 1:
+            b.klappentext_entwurf = kand[0]["text"]
+            b.klappentext_quelle = kand[0]["quelle"]
+            self.status.set(f"{b.name}: " + _("blurb found ({quelle}), not yet applied.")
+                            .format(quelle=blurbs.source_name(b.klappentext_quelle) or "?"))
+        else:
+            self.status.set(f"{b.name}: " + ngettext("{n} blurb found - choose in the window.",
+                                                     "{n} blurbs found - choose in the window.",
+                                                     len(kand)).format(n=len(kand)))
+            self.metadaten.klappentexte_vergleichen([b], vorab={"fassungen": neu, "gesucht": erg["gesucht"],
+                                                               "stand": bericht})
+            return
+        self.buch_geaendert(b)
+        if b is self.metadaten.buch and self.metadaten.seite is not None:
+            self.metadaten.klappentext.anzeigen()
+            self.metadaten.aktualisieren()
 
     def klappentexte_alle(self):
         # Bücher, für die Calibre eine Beschreibung hat, nicht nachschlagen (dafür gibt es "Aus Calibre")
@@ -936,6 +995,22 @@ class App(QMainWindow):
         f.setAttribute(Qt.WA_DeleteOnClose)
         f.show()
         self._cleaner_fenster = f                       # für Tests
+        return f
+
+    # ================================================================ EPUB prüfen (seit 2.5-beta2)
+    def epub_pruefen(self, buecher=None):
+        """Fenster „EPUB-Dateien prüfen“ (ui/epub_check_window) für buecher, sonst die Bücher mit der Marke
+        „EPUB-Probleme“ (keine: alle)."""
+        if not self.buecher:
+            self.status.set(_("Open a library first."))
+            return None
+        from bookbench.ui import epub_check_window as kew
+        if not buecher:
+            buecher = [b for b in self.buecher if getattr(b, "epub_probleme", None)] or self.buecher
+        f = kew.PruefFenster(self, buecher)
+        f.setAttribute(Qt.WA_DeleteOnClose)
+        f.show()
+        self._epub_fenster = f                          # für Tests
         return f
 
     def duplikate(self):

@@ -21,7 +21,7 @@ wurde, gelten (Bezeichnung rot); Mehrfachfelder (Autoren, Schlagwörter, eigene 
 Ersetzen/Hinzufügen/Entfernen. Übernehmen zeigt erst eine Vorschau (ui/bulk_edit.VorschauFenster), dann
 gehen die Werte je Buch wie ein Formular nach meta_neu. Klappentext und Cover nur für ein Buch.
 Nachschlagen … (seit 2.3-beta2): Fenster ui/lookup_window.NachschlagFenster für das Buch bzw. die gewählten.
-Klappentexte vergleichen … (seit 2.5-beta1): ui/blurb_compare_window.VergleichFenster, ebenso.
+Klappentexte nachschlagen … (seit 2.5-beta1): ui/blurb_compare_window.VergleichFenster als Durchlauf.
 Werkzeugleiste „Mehrere Bücher ▾“: Reihe durchnummerieren, Suchen und Ersetzen, Autor-Sortierung neu,
 alle in der Liste wählen (Logik core/bulk_edit.py).
 
@@ -432,9 +432,9 @@ class MetadatenBereich(Bereich):
         eintraege.append(("neu_laden", _("Complete"), None,
                           _("For all books: look up missing blurbs or covers, fill gaps from Calibre"), menue))
         eintraege.append(("duplizieren", _("Several books"), None,
-                          _("For the selected books (Ctrl/Shift+click in the list): compare blurbs, number a series, "
+                          _("For the selected books (Ctrl/Shift+click in the list): look up blurbs, number a series, "
                             "search and replace, author sort"),
-                          [(_("Compare blurbs …"), self.klappentexte_vergleichen),
+                          [(_("Look up blurbs …"), self.klappentexte_vergleichen),
                            None,
                            (_("Number series …"), self.durchnummerieren),
                            (_("Search and replace …"), self.suchen_ersetzen),
@@ -863,15 +863,16 @@ class MetadatenBereich(Bereich):
         f.open()
         return f
 
-    def klappentexte_vergleichen(self, buecher=None):
-        """Fenster „Klappentexte vergleichen“ (ui/blurb_compare_window, seit 2.5-beta1) für buecher, sonst die gewählten."""
+    def klappentexte_vergleichen(self, buecher=None, vorab=None):
+        """Fenster „Klappentext nachschlagen“ (ui/blurb_compare_window, seit 2.5-beta1) für buecher, sonst die gewählten;
+        vorab = schon Gefundenes für das erste Buch (App.klappentext_nachschlagen, dann wird nicht neu gesucht)."""
         if buecher is None:
             buecher = self._bereit()
         buecher = [b for b in buecher or [] if not b.fehler]
         if not buecher:
             return None
         from bookbench.ui.blurb_compare_window import VergleichFenster
-        f = VergleichFenster(self.app, self, buecher)
+        f = VergleichFenster(self.app, self, buecher, vorab)
         self._fenster_offen = f
         f.open()
         return f

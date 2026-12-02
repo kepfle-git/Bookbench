@@ -340,7 +340,7 @@ def vom_geraet(wurzel, profil, info=None):
     g = info or {}
     _marke_schreiben(profil, {"quelle": "kobo", "datum": datetime.now().isoformat(timespec="seconds"),
                               "geraet": dict({k: g.get(k, "") for k in ("modell", "modellnummer", "seriennummer",
-                                                                         "koreader")}, art=art),
+                                                                         "koreader", "aufloesung")}, art=art),
                               "sicherung": "", "entfernt": entfernt, "plugins_von": "kobo",
                               "bookbench_geaendert": []})
     from bookbench.preview import transfer          # Stand beim Holen merken (Rückweg, seit 1.4-beta6)
@@ -476,9 +476,13 @@ def bildschirm(einstellung="auto", eigen=None, profil_geraet=None, kobo_info=Non
     if m:
         return dict(m, quelle="einstellung")
     for quelle, g in (("profil", profil_geraet), ("kobo", kobo_info)):
-        m = km.modell((g or {}).get("modellnummer"))
+        g = g or {}
+        m = km.modell(g.get("modellnummer"), g.get("aufloesung"))
         if m:
             return dict(m, quelle=quelle)
+        aufl = km.aufloesung_lesen(g.get("aufloesung"))
+        if aufl and g.get("modellnummer") in km.ALLE:          # Modell bekannt, aber ohne Auflösung in der Tabelle
+            return dict(km.modell(g["modellnummer"], aufl), quelle=quelle)
     return dict(km.modell(km.STANDARD), quelle="standard")
 
 

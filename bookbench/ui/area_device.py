@@ -390,8 +390,10 @@ class EReaderBereich(AbgleichTeil, Bereich):
             teile = [str(self.wurzel)]
             if i.get("art", "kobo") != "kobo":
                 teile.append(_("KOReader folder {ordner}").format(ordner=kg.ko_ordner(i["art"])))
-            if i.get("modellnummer") and not kmo.modell(i["modellnummer"]):
+            if i.get("modellnummer") and not kmo.name(i["modellnummer"]):
                 teile.append(_("model number {nr} unknown").format(nr=i["modellnummer"]))
+            if i.get("aufloesung"):
+                teile.append(_("screen {aufloesung}").format(aufloesung=i["aufloesung"].replace("x", " × ")))
             if i.get("firmware"):
                 teile.append(f"Firmware {i['firmware']}")
             teile.append(f"KOReader {i['koreader']}" if i.get("koreader") else _("KOReader not installed"))

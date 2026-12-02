@@ -120,6 +120,8 @@ def opf_meta(opf, name):
 
 # ---------------------------------------------------------------- Buch
 class Buch:
+    epub_probleme = []          # [(kennung, anzahl)] der EPUB-Prüfung (core/epub_check, seit 2.5-beta2)
+
     def __init__(self, pfad):
         self.pfad = Path(pfad)
         self.titel = self.pfad.stem
@@ -625,6 +627,11 @@ def _buch_roh(pfad, max_sub):
                     b.quellen[p] = (art, z.read(p).decode("utf-8-sig", "replace"))
                     eintraege += tocfix.entries_of(art, b.quellen[p][1], posixpath.dirname(p))
             neu, items, b.uebersprungen = tocfix.analyse_book(z, eintraege, b.titel, max_sub)
+            try:                                          # EPUB-Prüfung (Marke "epub"); Fehler darin nie fatal
+                from bookbench.core import epub_check
+                b.epub_probleme = epub_check.kurz(epub_check._pruefen(z))
+            except Exception:
+                b.epub_probleme = []
         __, toc = tocreport.read_toc(pfad)
         b.zeilen = [(t, titel, href, _schluessel(href, titel)) for t, titel, href in toc]
         for p, (art, src) in b.quellen.items():          # lassen sich die Ebenen umbauen?

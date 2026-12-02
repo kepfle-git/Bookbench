@@ -23,7 +23,7 @@ msgstr "Wie das System"
 msgid "Open a folder (Ctrl+O)."
 msgstr "Ordner öffnen (Strg+O)."
 
-#: app.py:231 calibre_import.py:109 cleaner_window.py:46
+#: app.py:231 calibre_import.py:109 cleaner_window.py:46 epub_check_window.py:59
 msgid "File"
 msgstr "Datei"
 
@@ -63,7 +63,7 @@ msgstr "Aus Calibre-Bibliothek importieren …"
 msgid "Settings …"
 msgstr "Einstellungen …"
 
-#: app.py:246 app.py:1230 area_preview.py:909
+#: app.py:246 app.py:1305 area_preview.py:909
 msgid "Quit"
 msgstr "Beenden"
 
@@ -103,37 +103,37 @@ msgstr "Kapitel: Ebene tiefer"
 msgid "Look up metadata …"
 msgstr "Metadaten nachschlagen …"
 
-#: app.py:267
+#: app.py:267 blurb_compare_window.py:59
 msgid "Look up blurb"
 msgstr "Klappentext nachschlagen"
 
-#: app.py:268 area_metadata.py:437
-msgid "Compare blurbs …"
-msgstr "Klappentexte vergleichen …"
-
-#: app.py:269 area_metadata.py:426
+#: app.py:268 area_metadata.py:426
 msgid "Look up all missing blurbs"
 msgstr "Alle fehlenden Klappentexte nachschlagen"
 
-#: app.py:271
+#: app.py:270
 msgid "Cover from file …"
 msgstr "Cover aus Datei …"
 
-#: app.py:272
+#: app.py:271
 msgid "Look up cover"
 msgstr "Cover nachschlagen"
 
-#: app.py:273 area_metadata.py:427
+#: app.py:272 area_metadata.py:427
 msgid "Look up all missing covers"
 msgstr "Alle fehlenden Cover nachschlagen"
 
-#: app.py:274
+#: app.py:273
 msgid "Show cover large"
 msgstr "Cover groß zeigen"
 
-#: app.py:276 area_library.py:350
+#: app.py:275 area_library.py:352
 msgid "Remove advert text …"
 msgstr "Werbezeilen entfernen …"
+
+#: app.py:276
+msgid "Check EPUB files …"
+msgstr "EPUB-Dateien prüfen …"
 
 #: app.py:277
 msgid "Find duplicates …"
@@ -230,15 +230,15 @@ msgstr ""
 "Bibliothek bleibt sichtbar, Speichern geht aber erst wieder, wenn der "
 "Ordner wieder da ist."
 
-#: app.py:504 area_chapters.py:80 help_topics.py:296
+#: app.py:504 area_chapters.py:80 help_topics.py:314
 msgid "Table of contents"
 msgstr "Inhaltsverzeichnis"
 
-#: app.py:504 area_metadata.py:248 help_topics.py:335 plugins.py:621
+#: app.py:504 area_metadata.py:248 help_topics.py:353 plugins.py:621
 msgid "Metadata"
 msgstr "Metadaten"
 
-#: app.py:504 area_preview.py:161 area_preview.py:477 help_topics.py:792 help_topics.py:1206 settings.py:63
+#: app.py:504 area_preview.py:161 area_preview.py:477 help_topics.py:810 help_topics.py:1224 settings.py:63
 msgid "Preview"
 msgstr "Vorschau"
 
@@ -250,7 +250,7 @@ msgstr "KOReader (Vorschau starten)"
 msgid "Open books folder"
 msgstr "Bücherordner öffnen"
 
-#: app.py:522 app.py:693 app.py:870 app.py:976 area_device.py:522 area_dictionary.py:890
+#: app.py:522 app.py:693 app.py:861 app.py:929 app.py:1051 area_device.py:524
 msgid "Still running: {arbeit}."
 msgstr "Läuft noch: {arbeit}."
 
@@ -370,62 +370,86 @@ msgstr ""
 "Übernehmen: erst ein Buch im Bereich Inhaltsverzeichnis oder Metadaten "
 "wählen."
 
-#: app.py:854
+#: app.py:858
 msgid "Look up: choose a book in the Metadata area."
 msgstr "Nachschlagen: im Bereich Metadaten ein Buch wählen."
 
-#: app.py:863
+#: app.py:876 app.py:965 help_topics.py:476
+msgid "Looking up blurbs"
+msgstr "Klappentexte nachschlagen"
+
+#: app.py:890 blurb_compare_window.py:358 lookup_window.py:240
+msgid "{n} hit"
+msgid_plural "{n} hits"
+msgstr[0] "{n} Treffer"
+msgstr[1] "{n} Treffer"
+
+#: app.py:893 blurb_compare_window.py:413 blurb_lookup.py:150
+msgid "API error ({fehler})"
+msgstr "API-Fehler ({fehler})"
+
+#: app.py:895 blurb_lookup.py:170
+msgid "Claude was not asked (no API key)."
+msgstr "Claude wurde nicht gefragt (kein API-Schlüssel)."
+
+#: app.py:899
+msgid "no other blurb found."
+msgstr "kein anderer Klappentext gefunden."
+
+#: app.py:903 app.py:977
+msgid "blurb found ({quelle}), not yet applied."
+msgstr "Klappentext gefunden ({quelle}), noch nicht übernommen."
+
+#: app.py:906
+msgid "{n} blurb found - choose in the window."
+msgid_plural "{n} blurbs found - choose in the window."
+msgstr[0] "{n} Klappentext gefunden - im Fenster auswählen."
+msgstr[1] "{n} Klappentexte gefunden - im Fenster auswählen."
+
+#: app.py:922
 msgid "All books have a blurb."
 msgstr "Alle Bücher haben einen Klappentext."
 
-#: app.py:879 blurb_panel.py:39 cover_panel.py:129 cover_panel.py:194
+#: app.py:938 blurb_panel.py:39 cover_panel.py:129 cover_panel.py:194
 msgid "Look up"
 msgstr "Nachschlagen"
 
-#: app.py:883
+#: app.py:942
 msgid "Look up all"
 msgstr "Alle nachschlagen"
 
-#: app.py:884
+#: app.py:943
 msgid "{n} book without a blurb."
 msgid_plural "{n} books without a blurb."
 msgstr[0] "{n} Buch ohne Klappentext."
 msgstr[1] "{n} Bücher ohne Klappentext."
 
-#: app.py:885
+#: app.py:944
 msgid ""
 "The free sources are asked first; Claude only for what they do not have."
 msgstr ""
 "Zuerst werden die kostenlosen Quellen gefragt, Claude nur für das, was dort "
 "fehlt."
 
-#: app.py:887
+#: app.py:946
 msgid "At most {n} book goes to Claude: up to about {kosten} $."
 msgid_plural "At most {n} books go to Claude: up to about {kosten} $."
 msgstr[0] "Höchstens {n} Buch geht an Claude: bis zu etwa {kosten} $."
 msgstr[1] "Höchstens {n} Bücher gehen an Claude: bis zu etwa {kosten} $."
 
-#: app.py:890
+#: app.py:949
 msgid "Start?"
 msgstr "Starten?"
 
-#: app.py:906 help_topics.py:458
-msgid "Looking up blurbs"
-msgstr "Klappentexte nachschlagen"
-
-#: app.py:918
-msgid "blurb found ({quelle}), not yet applied."
-msgstr "Klappentext gefunden ({quelle}), noch nicht übernommen."
-
-#: app.py:921
+#: app.py:980
 msgid "no blurb found."
 msgstr "kein Klappentext gefunden."
 
-#: app.py:932 app.py:944
+#: app.py:991 app.py:1005 app.py:1019
 msgid "Open a library first."
 msgstr "Erst eine Bibliothek öffnen."
 
-#: app.py:972
+#: app.py:1047
 msgid ""
 "Open a library first (File > Open folder) or create one on this computer "
 "(File > New library from e-reader …), then add books."
@@ -433,11 +457,11 @@ msgstr ""
 "Erst eine Bibliothek öffnen (Datei > Ordner öffnen) oder auf diesem Rechner "
 "anlegen (Datei > Neue Bibliothek vom E-Reader …), dann Bücher hinzufügen."
 
-#: app.py:1007 app.py:1018 app.py:1024 app.py:1051 app.py:1062
+#: app.py:1082 app.py:1093 app.py:1099 app.py:1126 app.py:1137
 msgid "New library from e-reader"
 msgstr "Neue Bibliothek vom E-Reader"
 
-#: app.py:1007
+#: app.py:1082
 msgid ""
 "No e-reader found. Connect it (USB), wait until it shows up in the E-reader "
 "area, then try again."
@@ -445,15 +469,15 @@ msgstr ""
 "Kein E-Reader gefunden. Per USB anstecken, warten, bis er im Bereich "
 "E-Reader auftaucht, dann noch einmal."
 
-#: app.py:1011
+#: app.py:1086
 msgid "Folder for the new library (empty, or a library from before)"
 msgstr "Ordner für die neue Bibliothek (leer oder eine frühere Bibliothek)"
 
-#: app.py:1019 device_sync.py:313
+#: app.py:1094 device_sync.py:313
 msgid "Choose a folder on this computer, not on the e-reader."
 msgstr "Bitte einen Ordner auf diesem Rechner wählen, nicht auf dem E-Reader."
 
-#: app.py:1024
+#: app.py:1099
 msgid ""
 "The folder {ordner} is not empty. Copy the books into it anyway? Existing "
 "files with the same name are only overwritten if they differ."
@@ -462,17 +486,17 @@ msgstr ""
 "Vorhandene Dateien gleichen Namens werden nur überschrieben, wenn sie sich "
 "unterscheiden."
 
-#: app.py:1036
+#: app.py:1111
 msgid "Copying books from the e-reader … {i}/{n}"
 msgstr "Bücher vom E-Reader kopieren … {i}/{n}"
 
-#: app.py:1049
+#: app.py:1124
 msgid "{n} file could not be copied:"
 msgid_plural "{n} files could not be copied:"
 msgstr[0] "{n} Datei ließ sich nicht kopieren:"
 msgstr[1] "{n} Dateien ließen sich nicht kopieren:"
 
-#: app.py:1052
+#: app.py:1127
 msgid ""
 "Library created in {ordner}: {k} copied, {u} already there. Folder scheme: "
 "{v} ({t} of {g} books match)."
@@ -480,16 +504,16 @@ msgstr ""
 "Bibliothek angelegt in {ordner}: {k} kopiert, {u} schon da. Ordnerschema: "
 "{v} ({t} von {g} Büchern passen)."
 
-#: app.py:1067
+#: app.py:1142
 msgid "Open a folder with books first, then import from Calibre."
 msgstr "Erst einen Ordner mit Büchern öffnen, dann aus Calibre importieren."
 
-#: app.py:1078 area_metadata.py:885
+#: app.py:1153 area_metadata.py:886
 msgid "The Calibre comparison is switched off (Settings > Books > Calibre)."
 msgstr ""
 "Der Calibre-Abgleich ist ausgeschaltet (Einstellungen > Bücher > Calibre)."
 
-#: app.py:1086
+#: app.py:1161
 msgid ""
 "No metadata.calibre found (it is in the root folder of the e-reader when "
 "Calibre transfers the books). Open the folder on the e-reader or copy the "
@@ -499,7 +523,7 @@ msgstr ""
 "wenn Calibre die Bücher überträgt). Ordner auf dem E-Reader öffnen oder die "
 "Datei in den Bücherordner kopieren."
 
-#: app.py:1101
+#: app.py:1176
 msgid ""
 "Taken from Calibre: {reihen} series, {texte} blurbs - not yet saved "
 "(Ctrl+S)."
@@ -507,27 +531,27 @@ msgstr ""
 "Aus Calibre übernommen: {reihen} Reihen, {texte} Klappentexte - noch nicht "
 "gespeichert (Strg+S)."
 
-#: app.py:1103
+#: app.py:1178
 msgid "Nothing to take from Calibre; the EPUBs already have everything."
 msgstr "Aus Calibre gibt es nichts zu übernehmen; die EPUBs haben schon alles."
 
-#: app.py:1158 blurb_compare_window.py:236
+#: app.py:1233 blurb_compare_window.py:255
 msgid "Language: {sprache}"
 msgstr "Sprache: {sprache}"
 
-#: app.py:1181
+#: app.py:1256
 msgid "Settings saved. Chapter settings apply after reloading (F5)."
 msgstr ""
 "Einstellungen gespeichert. Kapitel-Einstellungen gelten nach dem "
 "Neu-Einlesen (F5)."
 
-#: app.py:1230
+#: app.py:1305
 msgid "{n} book has unsaved changes. Quit anyway?"
 msgid_plural "{n} books have unsaved changes. Quit anyway?"
 msgstr[0] "{n} Buch hat nicht gespeicherte Änderungen. Trotzdem beenden?"
 msgstr[1] "{n} Bücher haben nicht gespeicherte Änderungen. Trotzdem beenden?"
 
-#: app.py:1280
+#: app.py:1355
 msgid "books folder to open"
 msgstr "Bücherordner, der geöffnet wird"
 
@@ -608,7 +632,7 @@ msgstr "nur Nummer, kein Name gefunden"
 msgid "Level {alt} → {neu}"
 msgstr "Ebene {alt} → {neu}"
 
-#: area_chapters.py:273 area_series.py:257 settings.py:898
+#: area_chapters.py:273 area_series.py:257 settings.py:900
 msgid "{n} entry"
 msgid_plural "{n} entries"
 msgstr[0] "{n} Eintrag"
@@ -693,7 +717,7 @@ msgstr "Original hergestellt, noch nicht übernommen."
 msgid "Favorites"
 msgstr "Favoriten"
 
-#: area_collections.py:50 help_topics.py:578 plugins.py:625
+#: area_collections.py:50 help_topics.py:596 plugins.py:625
 msgid "Collections"
 msgstr "Sammlungen"
 
@@ -781,7 +805,7 @@ msgstr ""
 msgid "Sort by series number"
 msgstr "Nach Reihennummer sortieren"
 
-#: area_collections.py:224 bulk_edit.py:79 bulk_edit.py:123 import_window.py:31 settings.py:1034
+#: area_collections.py:224 bulk_edit.py:79 bulk_edit.py:123 import_window.py:31 settings.py:1036
 msgid "Series:"
 msgstr "Reihe:"
 
@@ -954,7 +978,7 @@ msgstr ""
 "Sammlungen brauchen eine Bibliothek auf diesem Rechner oder den E-Reader "
 "(erst eins davon öffnen)."
 
-#: area_collections.py:579 area_collections.py:597 area_dictionary.py:306 settings.py:1021
+#: area_collections.py:579 area_collections.py:597 area_dictionary.py:306 settings.py:1023
 msgid "Name:"
 msgstr "Name:"
 
@@ -1025,7 +1049,7 @@ msgid "Collections need a library on this computer or the e-reader."
 msgstr ""
 "Sammlungen brauchen eine Bibliothek auf diesem Rechner oder den E-Reader."
 
-#: area_device.py:36 device.py:87 help_topics.py:1038 settings.py:83 settings.py:779 settings.py:863
+#: area_device.py:36 device.py:87 help_topics.py:1056 settings.py:83 settings.py:779 settings.py:865
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -1069,11 +1093,11 @@ msgstr "vor dem Zurückspielen"
 msgid "before writing from the preview"
 msgstr "vor dem Schreiben aus der Vorschau"
 
-#: area_device.py:59 area_device.py:215 device_sync.py:88 help_topics.py:691 help_topics.py:1193 settings.py:62
+#: area_device.py:59 area_device.py:215 device_sync.py:88 help_topics.py:709 help_topics.py:1211 settings.py:62
 msgid "E-reader"
 msgstr "E-Reader"
 
-#: area_device.py:110 help_topics.py:752
+#: area_device.py:110 help_topics.py:770
 msgid "Backups of the KOReader settings"
 msgstr "Sicherungen der KOReader-Einstellungen"
 
@@ -1109,7 +1133,7 @@ msgstr "Wörterbücher: Rechner → E-Reader"
 msgid "Choose source …"
 msgstr "Quelle wählen …"
 
-#: area_device.py:180 area_device.py:208 area_dictionary.py:171 area_dictionary.py:478 area_dictionary.py:596 help_topics.py:635
+#: area_device.py:180 area_device.py:208 area_dictionary.py:171 area_dictionary.py:478 area_dictionary.py:596 help_topics.py:653
 msgid "Dictionary"
 msgstr "Wörterbuch"
 
@@ -1143,7 +1167,7 @@ msgstr ""
 "Die angehakten Bücher zwischen der Bibliothek auf diesem Rechner und dem "
 "E-Reader kopieren"
 
-#: area_device.py:203 area_device.py:547
+#: area_device.py:203 area_device.py:549
 msgid "Back up"
 msgstr "Sichern"
 
@@ -1151,7 +1175,7 @@ msgstr "Sichern"
 msgid "Back up the chosen parts of the KOReader settings into a ZIP file"
 msgstr "Gewählte Teile der KOReader-Einstellungen in eine ZIP-Datei sichern"
 
-#: area_device.py:205 area_device.py:576 area_device.py:594
+#: area_device.py:205 area_device.py:578 area_device.py:596
 msgid "Restore"
 msgstr "Wiederherstellen"
 
@@ -1171,7 +1195,7 @@ msgstr ""
 "Markierte Wörterbücher (sonst alle nicht aktuellen) nach data/dict im "
 "KOReader-Ordner"
 
-#: area_device.py:212 area_device.py:224 area_device.py:681 area_device.py:711 area_device.py:729
+#: area_device.py:212 area_device.py:224 area_device.py:683 area_device.py:713 area_device.py:731
 msgid "Eject"
 msgstr "Auswerfen"
 
@@ -1257,19 +1281,23 @@ msgstr "KOReader-Ordner {ordner}"
 msgid "model number {nr} unknown"
 msgstr "Modellnummer {nr} unbekannt"
 
-#: area_device.py:397
+#: area_device.py:396
+msgid "screen {aufloesung}"
+msgstr "Bildschirm {aufloesung}"
+
+#: area_device.py:399
 msgid "KOReader not installed"
 msgstr "KOReader nicht installiert"
 
-#: area_device.py:399
+#: area_device.py:401
 msgid "{frei} of {gesamt} free"
 msgstr "{frei} von {gesamt} frei"
 
-#: area_device.py:403 area_device.py:525 area_preview.py:502 area_preview.py:936 transfer_window.py:202
+#: area_device.py:405 area_device.py:527 area_preview.py:502 area_preview.py:936 transfer_window.py:202
 msgid "No e-reader connected."
 msgstr "Kein E-Reader angeschlossen."
 
-#: area_device.py:404
+#: area_device.py:406
 msgid ""
 "Connect the Kobo, Kindle or PocketBook by USB and confirm the connection on "
 "the device (KOReader: USB mass storage). It is detected automatically."
@@ -1278,15 +1306,15 @@ msgstr ""
 "Verbindung bestätigen (KOReader: USB-Massenspeicher). Er wird von selbst "
 "erkannt."
 
-#: area_device.py:413 area_preview.py:641
+#: area_device.py:415 area_preview.py:641
 msgid "Folder: {ordner}"
 msgstr "Ordner: {ordner}"
 
-#: area_device.py:454
+#: area_device.py:456
 msgid "Source on this computer: {quelle}"
 msgstr "Quelle auf diesem Rechner: {quelle}"
 
-#: area_device.py:455
+#: area_device.py:457
 msgid ""
 "Source on this computer: not chosen yet (folder with the dictionary, e.g. "
 "My-Dictionary, or a folder with several)"
@@ -1294,32 +1322,32 @@ msgstr ""
 "Quelle auf diesem Rechner: noch nicht gewählt (Ordner mit dem Wörterbuch, "
 "z. B. Mein-Wörterbuch, oder ein Ordner mit mehreren)"
 
-#: area_device.py:500
+#: area_device.py:502
 msgid "Backup of {datum}:"
 msgstr "Sicherung vom {datum}:"
 
-#: area_device.py:504
+#: area_device.py:506
 msgid "a different device than the connected one"
 msgstr "anderes Gerät als das angeschlossene"
 
-#: area_device.py:539
+#: area_device.py:541
 msgid "None of the chosen parts exist on the e-reader - nothing to back up."
 msgstr ""
 "Keine der gewählten Teile gibt es auf dem E-Reader - nichts zu sichern."
 
-#: area_device.py:546
+#: area_device.py:548
 msgid "Backed up: {name} ({groesse})."
 msgstr "Gesichert: {name} ({groesse})."
 
-#: area_device.py:554
+#: area_device.py:556
 msgid "Select a backup in the list."
 msgstr "Sicherung in der Liste markieren."
 
-#: area_device.py:561
+#: area_device.py:563
 msgid "The selected backup contains none of the chosen parts."
 msgstr "Die markierte Sicherung enthält keinen der gewählten Teile."
 
-#: area_device.py:568
+#: area_device.py:570
 msgid ""
 "The backup comes from a {quelle}, the connected device is a {ziel}. The "
 "KOReader folder is written to {ordner}. Folders stored in the settings "
@@ -1331,15 +1359,15 @@ msgstr ""
 "gespeicherte Ordner (Startordner, letztes Buch) zeigen weiter auf den "
 "{quelle}; KOReader fragt bei Bedarf neu."
 
-#: area_device.py:574
+#: area_device.py:576
 msgid "The backup comes from a different device."
 msgstr "Die Sicherung stammt von einem anderen Gerät."
 
-#: area_device.py:577
+#: area_device.py:579
 msgid "Write from the backup of {datum} to the e-reader:"
 msgstr "Aus der Sicherung vom {datum} auf den E-Reader schreiben:"
 
-#: area_device.py:579
+#: area_device.py:581
 msgid ""
 "Files with the same name on the e-reader are overwritten, others stay. The "
 "current state is backed up first."
@@ -1347,7 +1375,7 @@ msgstr ""
 "Gleichnamige Dateien auf dem E-Reader werden überschrieben, andere bleiben. "
 "Der jetzige Stand wird vorher gesichert."
 
-#: area_device.py:591
+#: area_device.py:593
 msgid ""
 "{n} file restored. KOReader reads it at the next start (after ejecting)."
 msgid_plural ""
@@ -1359,11 +1387,11 @@ msgstr[1] ""
 "{n} Dateien zurückgespielt. KOReader liest sie beim nächsten Start (nach "
 "dem Auswerfen)."
 
-#: area_device.py:597
+#: area_device.py:599
 msgid "Choose the dictionary folder"
 msgstr "Wörterbuch-Ordner wählen"
 
-#: area_device.py:603
+#: area_device.py:605
 msgid ""
 "There is no dictionary in this folder (no .ifo file, not even up to {n} "
 "levels deeper)."
@@ -1371,13 +1399,13 @@ msgstr ""
 "In diesem Ordner liegt kein Wörterbuch (keine .ifo-Datei, auch nicht bis "
 "{n} Ebenen tiefer)."
 
-#: area_device.py:606
+#: area_device.py:608
 msgid "{n} dictionary found."
 msgid_plural "{n} dictionaries found."
 msgstr[0] "{n} Wörterbuch gefunden."
 msgstr[1] "{n} Wörterbücher gefunden."
 
-#: area_device.py:622
+#: area_device.py:624
 msgid ""
 "The dictionary {name} is only on the e-reader. Open the copy there? Changes "
 "are then saved on the e-reader."
@@ -1385,36 +1413,36 @@ msgstr ""
 "Das Wörterbuch {name} gibt es nur auf dem E-Reader. Die Kopie dort öffnen? "
 "Änderungen werden dann auf dem E-Reader gespeichert."
 
-#: area_device.py:641
+#: area_device.py:643
 msgid "Choose the source first (folder with the dictionary)."
 msgstr "Erst die Quelle wählen (Ordner mit dem Wörterbuch)."
 
-#: area_device.py:647
+#: area_device.py:649
 msgid "All dictionaries on the e-reader are up to date."
 msgstr "Alle Wörterbücher auf dem E-Reader sind aktuell."
 
-#: area_device.py:654
+#: area_device.py:656
 msgid "Dictionary copied: {namen} ({n} file)."
 msgid_plural "Dictionary copied: {namen} ({n} files)."
 msgstr[0] "Wörterbuch kopiert: {namen} ({n} Datei)."
 msgstr[1] "Wörterbuch kopiert: {namen} ({n} Dateien)."
 
-#: area_device.py:656
+#: area_device.py:658
 msgid "In KOReader it appears under the dictionary settings after a restart."
 msgstr ""
 "In KOReader erscheint es nach dem Neustart unter Wörterbuch-Einstellungen."
 
-#: area_device.py:658
+#: area_device.py:660
 msgid "Copying dictionary"
 msgstr "Wörterbuch kopieren"
 
-#: area_device.py:673
+#: area_device.py:675
 msgid "{n} book on the e-reader has unsaved changes."
 msgid_plural "{n} books on the e-reader have unsaved changes."
 msgstr[0] "{n} Buch auf dem E-Reader hat ungespeicherte Änderungen."
 msgstr[1] "{n} Bücher auf dem E-Reader haben ungespeicherte Änderungen."
 
-#: area_device.py:675
+#: area_device.py:677
 msgid ""
 "Yes: save applied changes, then eject.\n"
 "No: discard the changes and eject.\n"
@@ -1424,7 +1452,7 @@ msgstr ""
 "Nein: Änderungen verwerfen und auswerfen.\n"
 "Abbrechen: nicht auswerfen."
 
-#: area_device.py:678
+#: area_device.py:680
 msgid ""
 "{n} book has changes that are not applied yet; they are lost either way."
 msgid_plural ""
@@ -1436,27 +1464,27 @@ msgstr[1] ""
 "{n} Bücher haben noch nicht übernommene Änderungen; die gehen in beiden "
 "Fällen verloren."
 
-#: area_device.py:687
+#: area_device.py:689
 msgid "Not ejected: saving failed for some books."
 msgstr "Nicht ausgeworfen: Speichern ist bei einigen Büchern fehlgeschlagen."
 
-#: area_device.py:698 area_device.py:719 area_device.py:754
+#: area_device.py:700 area_device.py:721 area_device.py:756
 msgid "Ejecting failed: {meldung}"
 msgstr "Auswerfen fehlgeschlagen: {meldung}"
 
-#: area_device.py:700 area_device.py:706
+#: area_device.py:702 area_device.py:708
 msgid "E-reader ejected, the cable can come off."
 msgstr "E-Reader ausgeworfen, das Kabel kann ab."
 
-#: area_device.py:707
+#: area_device.py:709
 msgid "The library from the e-reader was closed."
 msgstr "Die Bibliothek vom E-Reader wurde geschlossen."
 
-#: area_device.py:715
+#: area_device.py:717
 msgid "These programs have files or folders on the e-reader open:"
 msgstr "Diese Programme haben Dateien oder Ordner auf dem E-Reader offen:"
 
-#: area_device.py:722
+#: area_device.py:724
 msgid ""
 "Close them, or in a file manager change to another folder (also close its "
 "tabs and terminal panel), then try again."
@@ -1464,7 +1492,7 @@ msgstr ""
 "Diese schließen oder im Dateimanager in einen anderen Ordner wechseln (auch "
 "seine Tabs und den Terminal-Bereich schließen), dann nochmal versuchen."
 
-#: area_device.py:725
+#: area_device.py:727
 msgid ""
 "No program with open files on the e-reader was found (programs of other "
 "users cannot be seen). Close file managers showing the e-reader and try "
@@ -1474,13 +1502,13 @@ msgstr ""
 "(Programme anderer Benutzer sind nicht zu sehen). Dateimanager schließen, "
 "die den E-Reader zeigen, und nochmal versuchen."
 
-#: area_device.py:728
+#: area_device.py:730
 msgid "Close Explorer windows and programs using the drive, then try again."
 msgstr ""
 "Explorer-Fenster und Programme schließen, die das Laufwerk benutzen, dann "
 "nochmal versuchen."
 
-#: area_device.py:746
+#: area_device.py:748
 msgid ""
 "Data was written to the e-reader. Eject before unplugging, otherwise data "
 "may be missing.\n"
@@ -1492,7 +1520,7 @@ msgstr ""
 "\n"
 "Jetzt auswerfen?"
 
-#: area_device.py:756
+#: area_device.py:758
 msgid "Eject in the file manager."
 msgstr "Im Dateimanager auswerfen."
 
@@ -1671,7 +1699,7 @@ msgstr "Starten"
 msgid "Output:"
 msgstr "Ausgabe:"
 
-#: area_dictionary.py:407 area_dictionary.py:1254 area_dictionary.py:1354 cover_panel.py:443 settings.py:114 settings.py:1070
+#: area_dictionary.py:407 area_dictionary.py:1254 area_dictionary.py:1354 cover_panel.py:443 settings.py:114 settings.py:1072
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -1715,7 +1743,7 @@ msgstr "Änderungen im Formular verwerfen"
 msgid "Add a new term by hand"
 msgstr "Neuen Begriff von Hand anlegen"
 
-#: area_dictionary.py:467 area_dictionary.py:898 blurb_compare.py:33 blurb_compare_window.py:407
+#: area_dictionary.py:467 area_dictionary.py:898 blurb_compare.py:38 blurb_compare.py:226 blurb_compare_window.py:422
 msgid "Claude"
 msgstr "Claude"
 
@@ -1888,7 +1916,7 @@ msgstr "aus dem Wörterbuch entfernt"
 msgid "ignored"
 msgstr "ignoriert"
 
-#: area_dictionary.py:829 blurb_compare_window.py:231 blurb_compare_window.py:234 blurb_panel.py:70
+#: area_dictionary.py:829 blurb_compare_window.py:250 blurb_compare_window.py:253 blurb_panel.py:69
 msgid "Source: {quelle}"
 msgstr "Quelle: {quelle}"
 
@@ -2143,7 +2171,7 @@ msgstr "Dateiname:"
 msgid "Name of the dictionary files (without extension), e.g. sw-legends."
 msgstr "Name der Wörterbuchdateien (ohne Endung), z. B. sw-legends."
 
-#: area_dictionary.py:1318 settings.py:1051
+#: area_dictionary.py:1318 settings.py:1053
 msgid "Topic:"
 msgstr "Thema:"
 
@@ -2226,11 +2254,11 @@ msgstr ""
 msgid "Properties saved."
 msgstr "Eigenschaften gespeichert."
 
-#: area_library.py:51 area_library.py:522
+#: area_library.py:51 area_library.py:525
 msgid "Status"
 msgstr "Status"
 
-#: area_library.py:117 help_topics.py:156 markers.py:44 settings.py:238 settings.py:295
+#: area_library.py:117 help_topics.py:157 markers.py:46 settings.py:238 settings.py:295
 msgid "Library"
 msgstr "Bibliothek"
 
@@ -2315,31 +2343,41 @@ msgid_plural "Remove advert text from {n} books …"
 msgstr[0] "Werbezeilen aus {n} Buch entfernen …"
 msgstr[1] "Werbezeilen aus {n} Büchern entfernen …"
 
-#: area_library.py:512
+#: area_library.py:349
+msgid "Check EPUB of {n} book …"
+msgid_plural "Check EPUB files of {n} books …"
+msgstr[0] "EPUB von {n} Buch prüfen …"
+msgstr[1] "EPUB-Dateien von {n} Büchern prüfen …"
+
+#: area_library.py:353
+msgid "Check EPUB …"
+msgstr "EPUB prüfen …"
+
+#: area_library.py:515
 msgid "Sort ascending"
 msgstr "Aufsteigend sortieren"
 
-#: area_library.py:513
+#: area_library.py:516
 msgid "Sort descending"
 msgstr "Absteigend sortieren"
 
-#: area_library.py:515
+#: area_library.py:518
 msgid "Move \"{name}\" left"
 msgstr "„{name}“ nach links"
 
-#: area_library.py:517
+#: area_library.py:520
 msgid "Move \"{name}\" right"
 msgstr "„{name}“ nach rechts"
 
-#: area_library.py:519
+#: area_library.py:522
 msgid "Hide \"{name}\""
 msgstr "„{name}“ ausblenden"
 
-#: area_library.py:531
+#: area_library.py:534
 msgid "Fit columns to the window"
 msgstr "Spalten ans Fenster anpassen"
 
-#: area_library.py:532
+#: area_library.py:535
 msgid "Reset columns"
 msgstr "Spalten zurücksetzen"
 
@@ -2409,7 +2447,7 @@ msgstr ""
 "Open Library nachschlagen und aussuchen, was übernommen wird (mehrere "
 "gewählte Bücher nacheinander)"
 
-#: area_metadata.py:424 blurb_panel.py:42 calibre_import.py:100 settings.py:697
+#: area_metadata.py:424 blurb_panel.py:41 calibre_import.py:100 settings.py:697
 msgid "From Calibre"
 msgstr "Aus Calibre"
 
@@ -2437,11 +2475,15 @@ msgstr "Mehrere Bücher"
 
 #: area_metadata.py:435
 msgid ""
-"For the selected books (Ctrl/Shift+click in the list): compare blurbs, "
+"For the selected books (Ctrl/Shift+click in the list): look up blurbs, "
 "number a series, search and replace, author sort"
 msgstr ""
 "Für die gewählten Bücher (Strg/Umschalt+Klick in der Liste): Klappentexte "
-"vergleichen, Reihe durchnummerieren, Suchen und Ersetzen, Autor-Sortierung"
+"nachschlagen, Reihe durchnummerieren, Suchen und Ersetzen, Autor-Sortierung"
+
+#: area_metadata.py:437
+msgid "Look up blurbs …"
+msgstr "Klappentexte nachschlagen …"
 
 #: area_metadata.py:439 area_series.py:112 area_series.py:490
 msgid "Number series …"
@@ -2467,7 +2509,7 @@ msgstr "Alle Bücher"
 msgid "Changed"
 msgstr "Geändert"
 
-#: area_metadata.py:485 markers.py:49
+#: area_metadata.py:485 markers.py:51
 msgid "No blurb"
 msgstr "Ohne Klappentext"
 
@@ -2475,7 +2517,7 @@ msgstr "Ohne Klappentext"
 msgid "Blurb only in Calibre"
 msgstr "Klappentext nur in Calibre"
 
-#: area_metadata.py:489 markers.py:50
+#: area_metadata.py:489 markers.py:52
 msgid "Differs from Calibre"
 msgstr "Weicht von Calibre ab"
 
@@ -2495,11 +2537,11 @@ msgstr "Ohne ISBN"
 msgid "Edited in KOReader"
 msgstr "In KOReader bearbeitet"
 
-#: area_metadata.py:494 markers.py:49
+#: area_metadata.py:494 markers.py:51
 msgid "No cover"
 msgstr "Ohne Cover"
 
-#: area_metadata.py:495 markers.py:50
+#: area_metadata.py:495 markers.py:52
 msgid "Small cover"
 msgstr "Kleines Cover"
 
@@ -2572,7 +2614,7 @@ msgstr "Geändert, noch nicht übernommen (Strg+Enter)."
 msgid "Applied, not yet saved (Ctrl+S)."
 msgstr "Übernommen, noch nicht gespeichert (Strg+S)."
 
-#: area_metadata.py:674 area_metadata.py:789 area_metadata.py:894 blurb_panel.py:108 cover_panel.py:204
+#: area_metadata.py:674 area_metadata.py:789 area_metadata.py:895 blurb_panel.py:107 cover_panel.py:204
 msgid "Choose a book in the Metadata area first."
 msgstr "Erst im Bereich Metadaten ein Buch wählen."
 
@@ -2631,21 +2673,21 @@ msgid "Select at least two books in the list (Ctrl+click or Shift+click)."
 msgstr ""
 "Mindestens zwei Bücher in der Liste wählen (Strg+Klick oder Umschalt+Klick)."
 
-#: area_metadata.py:898
+#: area_metadata.py:899
 msgid "no Calibre data (metadata.calibre) for this book."
 msgstr "keine Calibre-Daten (metadata.calibre) für dieses Buch."
 
-#: area_metadata.py:905
+#: area_metadata.py:906
 msgid "{n} value from Calibre in the form, not yet applied."
 msgid_plural "{n} values from Calibre in the form, not yet applied."
 msgstr[0] "{n} Wert aus Calibre im Formular, noch nicht übernommen."
 msgstr[1] "{n} Werte aus Calibre im Formular, noch nicht übernommen."
 
-#: area_metadata.py:908
+#: area_metadata.py:909
 msgid "matches Calibre."
 msgstr "stimmt mit Calibre überein."
 
-#: area_metadata.py:931
+#: area_metadata.py:932
 msgid "{felder} values from Calibre in {n} book, not yet saved (Ctrl+S)."
 msgid_plural "{felder} values from Calibre in {n} books, not yet saved (Ctrl+S)."
 msgstr[0] ""
@@ -2653,7 +2695,7 @@ msgstr[0] ""
 msgstr[1] ""
 "{felder} Werte aus Calibre in {n} Büchern, noch nicht gespeichert (Strg+S)."
 
-#: area_metadata.py:934
+#: area_metadata.py:935
 msgid "Nothing to fill: no book has empty fields that Calibre knows."
 msgstr "Nichts zu füllen: kein Buch hat leere Felder, die Calibre kennt."
 
@@ -2859,7 +2901,7 @@ msgstr "Blindtext (Lorem ipsum)"
 msgid "[File] {name}"
 msgstr "[Datei] {name}"
 
-#: area_preview.py:616 area_preview.py:734 emulator.py:529 workbench.py:440
+#: area_preview.py:616 area_preview.py:734 emulator.py:533 workbench.py:440
 msgid "Desktop KOReader not found."
 msgstr "Desktop-KOReader nicht gefunden."
 
@@ -3089,7 +3131,7 @@ msgstr "Buch für die Vorschau"
 msgid "All files"
 msgstr "Alle Dateien"
 
-#: area_preview.py:1006 settings.py:956
+#: area_preview.py:1006 settings.py:958
 msgid "Choose the KOReader program or AppImage"
 msgstr "KOReader-Programm oder AppImage wählen"
 
@@ -3155,7 +3197,7 @@ msgstr "Als Nächstes"
 msgid "Missing"
 msgstr "Fehlt"
 
-#: area_series.py:33 help_topics.py:552
+#: area_series.py:33 help_topics.py:570
 msgid "Book series"
 msgstr "Reihen"
 
@@ -3303,161 +3345,155 @@ msgstr "Erst eine Reihe von Büchern wählen."
 msgid "This series has only one book."
 msgstr "Diese Reihe hat nur ein Buch."
 
-#: blurb_compare.py:32
+#: blurb_compare.py:37
 msgid "Not yet saved"
 msgstr "Noch nicht gespeichert"
 
-#: blurb_compare.py:32 cover_panel.py:163 cover_panel.py:426
+#: blurb_compare.py:37 cover_panel.py:163 cover_panel.py:426
 msgid "In the file"
 msgstr "In der Datei"
 
-#: blurb_compare.py:32 device.py:608 device.py:608
+#: blurb_compare.py:37 device.py:630 device.py:630
 msgid "Calibre"
 msgstr "Calibre"
 
-#: blurb_compare.py:33 blurb_compare.py:76
+#: blurb_compare.py:38 blurb_compare.py:81
 msgid "Earlier look-up"
 msgstr "Früher nachgeschlagen"
 
-#: blurb_compare_window.py:54
-msgid "Compare blurbs"
-msgstr "Klappentexte vergleichen"
+#: blurb_compare.py:195
+msgid "Looking up the blurb ({sprache}) …"
+msgstr "Klappentext wird nachgeschlagen ({sprache}) …"
 
-#: blurb_compare_window.py:63
+#: blurb_compare.py:216 blurb_compare_window.py:394
+msgid "Asking Claude …"
+msgstr "Claude wird gefragt …"
+
+#: blurb_compare_window.py:59
+msgid "Look up blurbs"
+msgstr "Klappentexte nachschlagen"
+
+#: blurb_compare_window.py:68
 msgid "Search in:"
 msgstr "Suchen auf:"
 
-#: blurb_compare_window.py:66 lookup_window.py:81
+#: blurb_compare_window.py:71 lookup_window.py:81
 msgid "Search"
 msgstr "Suchen"
 
-#: blurb_compare_window.py:67
+#: blurb_compare_window.py:72
 msgid "Ask Google Books and Open Library for blurbs in this language (free)"
 msgstr ""
 "Google Books und Open Library nach Klappentexten in dieser Sprache fragen "
 "(kostenlos)"
 
-#: blurb_compare_window.py:71 blurb_compare_window.py:371
+#: blurb_compare_window.py:76 blurb_compare_window.py:386
 msgid "Ask Claude"
 msgstr "Claude fragen"
 
-#: blurb_compare_window.py:91
+#: blurb_compare_window.py:96
 msgid "Mark differences to the result"
 msgstr "Unterschiede zum Ergebnis markieren"
 
-#: blurb_compare_window.py:106
+#: blurb_compare_window.py:111
 msgid "Use this version"
 msgstr "Diese Fassung nehmen"
 
-#: blurb_compare_window.py:107
+#: blurb_compare_window.py:112
 msgid "Replace the result with this version (double-click in the list)"
 msgstr "Das Ergebnis durch diese Fassung ersetzen (Doppelklick in der Liste)"
 
-#: blurb_compare_window.py:110
+#: blurb_compare_window.py:115
 msgid "Insert selection"
 msgstr "Markiertes einfügen"
 
-#: blurb_compare_window.py:111
+#: blurb_compare_window.py:116
 msgid "Insert the text selected above at the cursor in the result"
 msgstr "Den oben markierten Text an der Schreibmarke ins Ergebnis einfügen"
 
-#: blurb_compare_window.py:116
+#: blurb_compare_window.py:121
 msgid "Result"
 msgstr "Ergebnis"
 
-#: blurb_compare_window.py:135 import_window.py:26 lookup_window.py:138
+#: blurb_compare_window.py:140 import_window.py:26 lookup_window.py:138
 msgid "Skip"
 msgstr "Überspringen"
 
-#: blurb_compare_window.py:143 calibre_import.py:125 cleaner_window.py:68 duplicates_window.py:76 import_window.py:152 lookup_window.py:146
+#: blurb_compare_window.py:148 calibre_import.py:125 cleaner_window.py:68 duplicates_window.py:76 epub_check_window.py:81 import_window.py:152
 msgid "Close"
 msgstr "Schließen"
 
-#: blurb_compare_window.py:152 lookup_window.py:155
+#: blurb_compare_window.py:157 lookup_window.py:155
 msgid "Apply and next"
 msgstr "Übernehmen und weiter"
 
-#: blurb_compare_window.py:168 lookup_window.py:169
+#: blurb_compare_window.py:173 lookup_window.py:169
 msgid "Book {i} of {n}: {name}"
 msgstr "Buch {i} von {n}: {name}"
 
-#: blurb_compare_window.py:198 blurb_compare_window.py:268
+#: blurb_compare_window.py:217 blurb_compare_window.py:287
 msgid "{n} word"
 msgid_plural "{n} words"
 msgstr[0] "{n} Wort"
 msgstr[1] "{n} Wörter"
 
-#: blurb_compare_window.py:201
+#: blurb_compare_window.py:220
 msgid "= result"
 msgstr "= Ergebnis"
 
-#: blurb_compare_window.py:203
+#: blurb_compare_window.py:222
 msgid "{p} % like the result"
 msgstr "{p} % wie das Ergebnis"
 
-#: blurb_compare_window.py:221
+#: blurb_compare_window.py:240
 msgid "No blurb found yet"
 msgstr "Noch kein Klappentext gefunden"
 
-#: blurb_compare_window.py:270
+#: blurb_compare_window.py:289
 msgid "differs from the book's blurb"
 msgstr "weicht vom Klappentext des Buchs ab"
 
-#: blurb_compare_window.py:316
+#: blurb_compare_window.py:335
 msgid "Already searched in this language."
 msgstr "In dieser Sprache wurde schon gesucht."
 
-#: blurb_compare_window.py:327 duplicates_window.py:89 lookup_window.py:213
+#: blurb_compare_window.py:342 duplicates_window.py:89 lookup_window.py:213
 msgid "Searching …"
 msgstr "Suche …"
 
-#: blurb_compare_window.py:343 lookup_window.py:240
-msgid "{n} hit"
-msgid_plural "{n} hits"
-msgstr[0] "{n} Treffer"
-msgstr[1] "{n} Treffer"
-
-#: blurb_compare_window.py:346
+#: blurb_compare_window.py:361
 msgid "{n} with a blurb."
 msgid_plural "{n} with a blurb."
 msgstr[0] "{n} mit Klappentext."
 msgstr[1] "{n} mit Klappentext."
 
-#: blurb_compare_window.py:355
+#: blurb_compare_window.py:370
 msgid "Ask Claude with the source profile \"{profil}\" (about {kosten} $)"
 msgstr "Claude mit dem Quellprofil „{profil}“ fragen (etwa {kosten} $)"
 
-#: blurb_compare_window.py:358
+#: blurb_compare_window.py:373
 msgid "No source profile fits this book (Settings > Books > Blurbs)"
 msgstr ""
 "Kein Quellprofil passt zu diesem Buch (Einstellungen > Bücher > "
 "Klappentexte)"
 
-#: blurb_compare_window.py:379
-msgid "Asking Claude …"
-msgstr "Claude wird gefragt …"
-
-#: blurb_compare_window.py:398 blurb_lookup.py:150
-msgid "API error ({fehler})"
-msgstr "API-Fehler ({fehler})"
-
-#: blurb_compare_window.py:401
+#: blurb_compare_window.py:416
 msgid "Claude found no blurb."
 msgstr "Claude hat keinen Klappentext gefunden."
 
-#: blurb_compare_window.py:414
+#: blurb_compare_window.py:429
 msgid "Claude found a blurb ({quelle})."
 msgstr "Claude hat einen Klappentext gefunden ({quelle})."
 
-#: blurb_compare_window.py:425
+#: blurb_compare_window.py:440
 msgid "blurb unchanged."
 msgstr "Klappentext unverändert."
 
-#: blurb_compare_window.py:435
+#: blurb_compare_window.py:450
 msgid "blurb applied, not yet saved (Ctrl+S)."
 msgstr "Klappentext übernommen, noch nicht gespeichert (Strg+S)."
 
-#: blurb_compare_window.py:442
+#: blurb_compare_window.py:457
 msgid ""
 "Comparison done: {erledigt} of {n} blurb changed, not yet saved (Ctrl+S)."
 msgid_plural ""
@@ -3519,31 +3555,23 @@ msgid_plural "{n} blurbs found."
 msgstr[0] "{n} Klappentext gefunden."
 msgstr[1] "{n} Klappentexte gefunden."
 
-#: blurb_lookup.py:170
-msgid "Claude was not asked (no API key)."
-msgstr "Claude wurde nicht gefragt (kein API-Schlüssel)."
-
-#: blurb_panel.py:34 calibre_import.py:171 device_sync.py:37 help_topics.py:442 listing.py:63 lookup_window.py:280
+#: blurb_panel.py:34 calibre_import.py:171 device_sync.py:37 help_topics.py:460 listing.py:63 lookup_window.py:280
 msgid "Blurb"
 msgstr "Klappentext"
 
-#: blurb_panel.py:40
-msgid "Compare …"
-msgstr "Vergleichen …"
-
-#: blurb_panel.py:71
+#: blurb_panel.py:70
 msgid "No blurb in the file."
 msgstr "Kein Klappentext in der Datei."
 
-#: blurb_panel.py:73
+#: blurb_panel.py:72
 msgid "Last look-up: {ergebnis}"
 msgstr "Letztes Nachschlagen: {ergebnis}"
 
-#: blurb_panel.py:112
+#: blurb_panel.py:111
 msgid "Calibre has no description."
 msgstr "Calibre hat keine Beschreibung."
 
-#: blurb_panel.py:119
+#: blurb_panel.py:118
 msgid "description from Calibre, not yet applied."
 msgstr "Beschreibung aus Calibre, noch nicht übernommen."
 
@@ -3878,7 +3906,7 @@ msgid_plural "{n} places"
 msgstr[0] "{n} Stelle"
 msgstr[1] "{n} Stellen"
 
-#: cleaner_window.py:135
+#: cleaner_window.py:135 epub_check_window.py:129
 msgid "unsaved changes"
 msgstr "ungespeicherte Änderungen"
 
@@ -3910,7 +3938,7 @@ msgid_plural "Nothing found in {n} books."
 msgstr[0] "In {n} Buch nichts gefunden."
 msgstr[1] "In {n} Büchern nichts gefunden."
 
-#: cleaner_window.py:181
+#: cleaner_window.py:181 epub_check_window.py:176
 msgid "in {n} book"
 msgid_plural "in {n} books"
 msgstr[0] "in {n} Buch"
@@ -3922,7 +3950,7 @@ msgid_plural "{n} books checked"
 msgstr[0] "{n} Buch angehakt"
 msgstr[1] "{n} Bücher angehakt"
 
-#: cleaner_window.py:186
+#: cleaner_window.py:186 epub_check_window.py:181
 msgid "{n} skipped (unsaved changes)"
 msgid_plural "{n} skipped (unsaved changes)"
 msgstr[0] "{n} ausgelassen (ungespeicherte Änderungen)"
@@ -3958,7 +3986,7 @@ msgid_plural "{n} places removed"
 msgstr[0] "{n} Stelle entfernt"
 msgstr[1] "{n} Stellen entfernt"
 
-#: cleaner_window.py:234
+#: cleaner_window.py:234 epub_check_window.py:229
 msgid "Not changed:"
 msgstr "Nicht geändert:"
 
@@ -3989,7 +4017,7 @@ msgstr "Exportieren …"
 msgid "Remove cover"
 msgstr "Cover entfernen"
 
-#: collection_cover.py:132 collection_cover.py:136 cover_panel.py:40 markers.py:146
+#: collection_cover.py:132 collection_cover.py:136 cover_panel.py:40 markers.py:148
 msgid "no cover"
 msgstr "kein Cover"
 
@@ -4206,7 +4234,7 @@ msgstr "Cover von {quelle} übernommen, noch nicht gespeichert (Strg+S)."
 msgid "looking for covers …"
 msgstr "suche Cover …"
 
-#: cover_panel.py:283 cover_panel.py:323 help_topics.py:1169 settings.py:59 settings.py:663
+#: cover_panel.py:283 cover_panel.py:323 help_topics.py:1187 settings.py:59 settings.py:663
 msgid "Looking up covers"
 msgstr "Cover nachschlagen"
 
@@ -4298,55 +4326,55 @@ msgstr "Ordner styletweaks und patches"
 msgid "Kobo eReader.conf (only on a Kobo)"
 msgstr "Kobo eReader.conf (nur beim Kobo)"
 
-#: device.py:221
+#: device.py:222
 msgid "installed"
 msgstr "installiert"
 
-#: device.py:460
+#: device.py:482
 msgid "from the {geraet}"
 msgstr "vom {geraet}"
 
-#: device.py:469
+#: device.py:491
 msgid "from the backup of {datum}"
 msgstr "aus der Sicherung vom {datum}"
 
-#: device.py:603
+#: device.py:625
 msgid "Dolphin (file manager)"
 msgstr "Dolphin (Dateimanager)"
 
-#: device.py:603
+#: device.py:625
 msgid "Files/Nautilus (file manager)"
 msgstr "Dateien/Nautilus (Dateimanager)"
 
-#: device.py:604
+#: device.py:626
 msgid "Nemo (file manager)"
 msgstr "Nemo (Dateimanager)"
 
-#: device.py:604
+#: device.py:626
 msgid "Thunar (file manager)"
 msgstr "Thunar (Dateimanager)"
 
-#: device.py:605 device.py:605
+#: device.py:627 device.py:627
 msgid "PCManFM (file manager)"
 msgstr "PCManFM (Dateimanager)"
 
-#: device.py:606
+#: device.py:628
 msgid "Caja (file manager)"
 msgstr "Caja (Dateimanager)"
 
-#: device.py:606
+#: device.py:628
 msgid "Konsole (terminal)"
 msgstr "Konsole (Terminal)"
 
-#: device.py:607 device.py:607
+#: device.py:629 device.py:629
 msgid "Baloo (KDE file search)"
 msgstr "Baloo (KDE-Dateisuche)"
 
-#: device.py:608 device.py:609 device.py:609
+#: device.py:630 device.py:631 device.py:631
 msgid "Desktop KOReader"
 msgstr "Desktop-KOReader"
 
-#: device.py:616
+#: device.py:638
 msgid ""
 "Terminal panel in a Dolphin window (F4) - open another folder in Dolphin or "
 "close the window"
@@ -4354,23 +4382,23 @@ msgstr ""
 "Terminal-Bereich in einem Dolphin-Fenster (F4) - in Dolphin einen anderen "
 "Ordner öffnen oder das Fenster schließen"
 
-#: device.py:617
+#: device.py:639
 msgid "Terminal panel in Kate - change its folder or close Kate"
 msgstr "Terminal-Bereich in Kate - Ordner wechseln oder Kate schließen"
 
-#: device.py:618
+#: device.py:640
 msgid "Terminal panel in KWrite - change its folder or close KWrite"
 msgstr "Terminal-Bereich in KWrite - Ordner wechseln oder KWrite schließen"
 
-#: device.py:619 device.py:620
+#: device.py:641 device.py:642
 msgid "Terminal in VS Code - change its folder or close the terminal"
 msgstr "Terminal in VS Code - Ordner wechseln oder das Terminal schließen"
 
-#: device.py:621
+#: device.py:643
 msgid "Terminal in VSCodium - change its folder or close the terminal"
 msgstr "Terminal in VSCodium - Ordner wechseln oder das Terminal schließen"
 
-#: device.py:622
+#: device.py:644
 msgid ""
 "Terminal in Yakuake (drop-down terminal) - change its folder or close the "
 "tab"
@@ -4378,11 +4406,11 @@ msgstr ""
 "Terminal in Yakuake (Dropdown-Terminal) - Ordner wechseln oder den Tab "
 "schließen"
 
-#: device.py:652
+#: device.py:674
 msgid "KDE file access ({name}, usually belongs to Dolphin)"
 msgstr "KDE-Dateizugriff ({name}, gehört meist zu Dolphin)"
 
-#: device.py:660
+#: device.py:682
 msgid ""
 "Terminal window ({programm}) with {name} in a folder on the e-reader - cd "
 "elsewhere or close it"
@@ -4390,31 +4418,31 @@ msgstr ""
 "Terminal-Fenster ({programm}) mit {name} in einem Ordner auf dem E-Reader - "
 "mit cd woandershin wechseln oder schließen"
 
-#: device.py:663
+#: device.py:685
 msgid "Terminal ({name} with a folder on the e-reader)"
 msgstr "Terminal ({name} mit einem Ordner auf dem E-Reader)"
 
-#: device.py:716
+#: device.py:738
 msgid "Bookbench itself"
 msgstr "Bookbench selbst"
 
-#: device.py:733 device.py:752
+#: device.py:755 device.py:774
 msgid "ejected"
 msgstr "ausgeworfen"
 
-#: device.py:735
+#: device.py:757
 msgid "Windows did not release the drive (files still open?)"
 msgstr "Windows hat das Laufwerk nicht freigegeben (noch geöffnete Dateien?)"
 
-#: device.py:737
+#: device.py:759
 msgid "udisksctl not found"
 msgstr "udisksctl nicht gefunden"
 
-#: device.py:741
+#: device.py:763
 msgid "device for the mount point not found"
 msgstr "Gerät zum Einhängepunkt nicht gefunden"
 
-#: device.py:750
+#: device.py:772
 msgid "unmounting failed"
 msgstr "Aushängen fehlgeschlagen"
 
@@ -4789,7 +4817,7 @@ msgstr ""
 "Findet auch Kopien unter anderem Namen; liest dazu jede Datei, die gleich "
 "groß ist wie eine andere (auf dem E-Reader langsamer)"
 
-#: duplicates_window.py:55 help_topics.py:1122 listing.py:63 settings.py:54 settings.py:467
+#: duplicates_window.py:55 help_topics.py:1140 listing.py:63 settings.py:54 settings.py:467
 msgid "Chapters"
 msgstr "Kapitel"
 
@@ -4801,7 +4829,7 @@ msgstr "Buch / Datei"
 msgid "Format"
 msgstr "Format"
 
-#: duplicates_window.py:56 help_topics.py:519 listing.py:64 lookup_window.py:281
+#: duplicates_window.py:56 epub_check.py:54 help_topics.py:537 listing.py:64 lookup_window.py:281
 msgid "Cover"
 msgstr "Cover"
 
@@ -4942,15 +4970,217 @@ msgstr "Die Sicherung enthält keine KOReader-Einstellungen."
 msgid "Own size"
 msgstr "Eigene Größe"
 
-#: emulator.py:532 workbench.py:442
+#: emulator.py:536 workbench.py:442
 msgid ""
 "The profile is empty: take it from the e-reader or from a backup first."
 msgstr ""
 "Profil ist leer: erst vom E-Reader oder aus einer Sicherung übernehmen."
 
-#: emulator.py:547 workbench.py:492 workbench.py:503
+#: emulator.py:551 workbench.py:492 workbench.py:503
 msgid "KOReader could not be started: {fehler}"
 msgstr "KOReader ließ sich nicht starten: {fehler}"
+
+#: epub_check.py:52
+msgid "Cannot be opened"
+msgstr "Lässt sich nicht öffnen"
+
+#: epub_check.py:52
+msgid "mimetype file"
+msgstr "Datei mimetype"
+
+#: epub_check.py:52
+msgid "Manifest: file missing"
+msgstr "Manifest: Datei fehlt"
+
+#: epub_check.py:53
+msgid "File not in the manifest"
+msgstr "Datei nicht im Manifest"
+
+#: epub_check.py:53
+msgid "Reading order: unknown entry"
+msgstr "Lesereihenfolge: unbekannter Eintrag"
+
+#: epub_check.py:54
+msgid "OPF: duplicate ID"
+msgstr "OPF: doppelte ID"
+
+#: epub_check.py:54
+msgid "Broken reference"
+msgstr "Kaputter Verweis"
+
+#: epub_check.py:55
+msgid "Link to a missing place"
+msgstr "Link auf eine fehlende Stelle"
+
+#: epub_check.py:55
+msgid "Table of contents: broken entry"
+msgstr "Inhaltsverzeichnis: kaputter Eintrag"
+
+#: epub_check.py:56
+msgid "Duplicate ID"
+msgstr "Doppelte ID"
+
+#: epub_check.py:56
+msgid "Not valid XML"
+msgstr "Kein gültiges XML"
+
+#: epub_check.py:146
+msgid "missing"
+msgstr "fehlt"
+
+#: epub_check.py:151
+msgid "not the first file"
+msgstr "nicht die erste Datei"
+
+#: epub_check.py:153
+msgid "compressed"
+msgstr "komprimiert"
+
+#: epub_check.py:155
+msgid "wrong content"
+msgstr "falscher Inhalt"
+
+#: epub_check.py:274
+msgid "meta cover points to an unknown ID"
+msgstr "meta cover zeigt auf eine unbekannte ID"
+
+#: epub_check.py:278 epub_check.py:280
+msgid "not declared"
+msgstr "nicht angegeben"
+
+#: epub_check_window.py:30
+msgid "only reported"
+msgstr "nur gemeldet"
+
+#: epub_check_window.py:32
+msgid "unlink (the text stays)"
+msgstr "Link auflösen (Text bleibt)"
+
+#: epub_check_window.py:32
+msgid "remove the reference"
+msgstr "Verweis entfernen"
+
+#: epub_check_window.py:34
+msgid "write the file anew"
+msgstr "Datei neu schreiben"
+
+#: epub_check_window.py:35 epub_check_window.py:37
+msgid "remove the entry"
+msgstr "Eintrag entfernen"
+
+#: epub_check_window.py:36
+msgid "add to the manifest"
+msgstr "ins Manifest aufnehmen"
+
+#: epub_check_window.py:38 epub_check_window.py:42
+msgid "rename the later one"
+msgstr "die spätere umbenennen"
+
+#: epub_check_window.py:39
+msgid "declare the cover"
+msgstr "Cover angeben"
+
+#: epub_check_window.py:40 epub_check_window.py:41
+msgid "link to the file only"
+msgstr "nur die Datei anspringen"
+
+#: epub_check_window.py:43
+msgid "repair"
+msgstr "reparieren"
+
+#: epub_check_window.py:55 epub_check_window.py:195 epub_check_window.py:198 epub_check_window.py:229
+msgid "Check EPUB files"
+msgstr "EPUB-Dateien prüfen"
+
+#: epub_check_window.py:59
+msgid "Problem"
+msgstr "Befund"
+
+#: epub_check_window.py:59
+msgid "Repair"
+msgstr "Reparatur"
+
+#: epub_check_window.py:64
+msgid ""
+"Checked are the things that disturb reading or trip up readers and tools - "
+"not a full epubcheck. Repairs change only the affected places, everything "
+"else in the files stays as it is. A backup is made before each book is "
+"written."
+msgstr ""
+"Geprüft wird, was beim Lesen stört oder Reader und Werkzeuge stolpern lässt "
+"- keine vollständige epubcheck-Prüfung. Reparaturen ändern nur die "
+"betroffenen Stellen, alles andere in den Dateien bleibt, wie es ist. Vor "
+"dem Schreiben jedes Buchs wird eine Sicherung angelegt."
+
+#: epub_check_window.py:74
+msgid "Check again"
+msgstr "Erneut prüfen"
+
+#: epub_check_window.py:102
+msgid "Checking … {i}/{n}"
+msgstr "Prüfe … {i}/{n}"
+
+#: epub_check_window.py:122 epub_check_window.py:176
+msgid "{n} problem"
+msgid_plural "{n} problems"
+msgstr[0] "{n} Befund"
+msgstr[1] "{n} Befunde"
+
+#: epub_check_window.py:130
+msgid ""
+"This book has changes that are not saved yet. Save or discard them first, "
+"then check again."
+msgstr ""
+"Dieses Buch hat noch nicht gespeicherte Änderungen. Erst speichern oder "
+"verwerfen, dann erneut prüfen."
+
+#: epub_check_window.py:165
+msgid "Repair {n} problem"
+msgid_plural "Repair {n} problems"
+msgstr[0] "{n} Befund reparieren"
+msgstr[1] "{n} Befunde reparieren"
+
+#: epub_check_window.py:171
+msgid "No problems found in {n} book."
+msgid_plural "No problems found in {n} books."
+msgstr[0] "Keine Befunde in {n} Buch."
+msgstr[1] "Keine Befunde in {n} Büchern."
+
+#: epub_check_window.py:178
+msgid "{n} can be repaired"
+msgid_plural "{n} can be repaired"
+msgstr[0] "{n} reparierbar"
+msgstr[1] "{n} reparierbar"
+
+#: epub_check_window.py:198
+msgid ""
+"Repair {n} problem in {b} book? The book is written right away (a backup is "
+"made first)."
+msgid_plural ""
+"Repair {n} problems in {b} books? The books are written right away (a "
+"backup is made first)."
+msgstr[0] ""
+"{n} Befund in {b} Buch reparieren? Das Buch wird sofort geschrieben (vorher "
+"wird eine Sicherung angelegt)."
+msgstr[1] ""
+"{n} Befunde in {b} Büchern reparieren? Die Bücher werden sofort geschrieben "
+"(vorher wird eine Sicherung angelegt)."
+
+#: epub_check_window.py:210
+msgid "Repairing … {i}/{n}"
+msgstr "Repariere … {i}/{n}"
+
+#: epub_check_window.py:225
+msgid "in {b} book, backups in {ordner}."
+msgid_plural "in {b} books, backups in {ordner}."
+msgstr[0] "in {b} Buch, Sicherungen in {ordner}."
+msgstr[1] "in {b} Büchern, Sicherungen in {ordner}."
+
+#: epub_check_window.py:225
+msgid "{n} problem repaired"
+msgid_plural "{n} problems repaired"
+msgstr[0] "{n} Befund repariert"
+msgstr[1] "{n} Befunde repariert"
 
 #: help.py:70
 msgid "Back"
@@ -5060,6 +5290,8 @@ msgid ""
 "- **Not-equal sign** (orange): title, authors, series or number differ from "
 "Calibre.\n"
 "- **Label with !** (orange): missing language or an invalid ISBN.\n"
+"- **Wrench** (orange, Library only): problems in the EPUB file, mostly "
+"repairable ([[bibliothek_epub]]).\n"
 "- **Two books with a dashed gap** (orange, sidebar and Book series only): "
 "series with missing numbers ([[reihen]]).\n"
 "- **Floppy disk** (yellow, sidebar only): books with changes that are not "
@@ -5111,6 +5343,8 @@ msgstr ""
 "- **Ungleich-Zeichen** (orange): Titel, Autoren, Reihe oder Nummer weichen "
 "von Calibre ab.\n"
 "- **Etikett mit !** (orange): fehlende Sprache oder ungültige ISBN.\n"
+"- **Schraubenschlüssel** (orange, nur Bibliothek): Probleme in der "
+"EPUB-Datei, meist reparierbar ([[bibliothek_epub]]).\n"
 "- **Zwei Bücher mit gestrichelter Lücke** (orange, nur Seitenleiste und "
 "Reihen): Reihen mit fehlenden Nummern ([[reihen]]).\n"
 "- **Diskette** (gelb, nur Seitenleiste): Bücher mit Änderungen, die noch "
@@ -5145,11 +5379,11 @@ msgstr ""
 "(Seitenleiste, Bücherlisten, Statusspalte der Bibliothek): "
 "[[einst_marken]].\n"
 
-#: help_topics.py:71
+#: help_topics.py:72
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: help_topics.py:71
+#: help_topics.py:72
 msgid ""
 "\n"
 "**Everywhere**\n"
@@ -5200,11 +5434,11 @@ msgstr ""
 "- **Enter** = OK, **Esc** = Abbrechen; in der Cover-Auswahl übernimmt ein "
 "**Doppelklick** sofort\n"
 
-#: help_topics.py:89
+#: help_topics.py:90
 msgid "Files and folders"
 msgstr "Dateien und Ordner"
 
-#: help_topics.py:89
+#: help_topics.py:90
 msgid ""
 "\n"
 "**Settings folder** (Windows: %APPDATA%\\Bookbench, Linux: "
@@ -5274,11 +5508,11 @@ msgstr ""
 "Wörterbücher (data/dict im KOReader-Ordner), und die Bücher, wenn der "
 "E-Reader-Ordner geöffnet und gespeichert wird.\n"
 
-#: help_topics.py:109
+#: help_topics.py:110
 msgid "Costs and privacy"
 msgstr "Kosten und Datenschutz"
 
-#: help_topics.py:109
+#: help_topics.py:110
 msgid ""
 "\n"
 "**Free, without a key**\n"
@@ -5344,11 +5578,11 @@ msgstr ""
 "- Alle nachschlagen fragt Claude nur für Bücher, die die kostenlosen "
 "Quellen nicht kennen, und fragt vor dem Start nach.\n"
 
-#: help_topics.py:125
+#: help_topics.py:126
 msgid "Areas"
 msgstr "Bereiche"
 
-#: help_topics.py:125
+#: help_topics.py:126
 msgid ""
 "\n"
 "The sidebar on the left switches between the areas (Ctrl+1 … 8):\n"
@@ -5407,11 +5641,11 @@ msgstr ""
 "Name, der nicht hineinpasst, steht ganz in einem Tooltip, wenn die Maus "
 "darüber ist, zusammen mit der Bedeutung seiner Piktogramme.\n"
 
-#: help_topics.py:140
+#: help_topics.py:141
 msgid "Search and filters in the lists"
 msgstr "Suche und Filter in den Listen"
 
-#: help_topics.py:140
+#: help_topics.py:141
 msgid ""
 "\n"
 "Above the book lists of **Table of contents** and **Metadata** there is a "
@@ -5477,7 +5711,7 @@ msgstr ""
 "Suche und Filter werden nicht gemerkt; nach einem Neustart sind wieder alle "
 "Bücher zu sehen.\n"
 
-#: help_topics.py:156
+#: help_topics.py:157
 msgid ""
 "\n"
 "All books of the opened folder (with all subfolders) with series, number, "
@@ -5501,14 +5735,16 @@ msgid ""
 "- **Several books**: Ctrl+click and Shift+click select more than one; "
 "right-click > **Edit metadata of n books** takes them to the Metadata area "
 "for editing together ([[metadaten_mehrere]]), **Remove advert text from n "
-"books** works on just those; **Look up metadata …** opens the look-up "
-"window for the selected books ([[metadaten_nachschlagen]]).\n"
+"books** and **Check EPUB files of n books** work on just those; **Look up "
+"metadata …** opens the look-up window for the selected books "
+"([[metadaten_nachschlagen]]).\n"
 "- **New books**: File > Add books (Ctrl+I) or drag them onto the window "
 "([[bibliothek_hinzufuegen]]); a library on this computer instead of the "
 "e-reader: [[bibliothek_rechner]].\n"
 "- **Advert lines** like OceanofPDF.com: Edit > Remove advert text … "
 "([[bibliothek_cleaner]]).\n"
 "- **Duplicates**: Edit > Find duplicates … ([[bibliothek_duplikate]]).\n"
+"- **Broken EPUB files**: Edit > Check EPUB files … ([[bibliothek_epub]]).\n"
 "\n"
 "**Columns**\n"
 "- **Chapters**: **suggestions** (the book text has chapter names the table "
@@ -5559,9 +5795,9 @@ msgstr ""
 "- **Mehrere Bücher**: Strg+Klick und Umschalt+Klick wählen mehr als eines; "
 "Rechtsklick > **Metadaten von n Büchern bearbeiten** bringt sie zum "
 "gemeinsamen Bearbeiten in den Bereich Metadaten ([[metadaten_mehrere]]), "
-"**Werbezeilen aus n Büchern entfernen** wirkt nur auf diese; **Metadaten "
-"nachschlagen …** öffnet das Nachschlagefenster für die gewählten Bücher "
-"([[metadaten_nachschlagen]]).\n"
+"**Werbezeilen aus n Büchern entfernen** und **EPUB-Dateien von n Büchern "
+"prüfen** wirken nur auf diese; **Metadaten nachschlagen …** öffnet das "
+"Nachschlagefenster für die gewählten Bücher ([[metadaten_nachschlagen]]).\n"
 "- **Neue Bücher**: Datei > Bücher hinzufügen (Strg+I) oder aufs Fenster "
 "ziehen ([[bibliothek_hinzufuegen]]); eine Bibliothek auf diesem Rechner "
 "statt auf dem E-Reader: [[bibliothek_rechner]].\n"
@@ -5569,6 +5805,8 @@ msgstr ""
 "([[bibliothek_cleaner]]).\n"
 "- **Duplikate**: Bearbeiten > Duplikate suchen … "
 "([[bibliothek_duplikate]]).\n"
+"- **Kaputte EPUB-Dateien**: Bearbeiten > EPUB-Dateien prüfen … "
+"([[bibliothek_epub]]).\n"
 "\n"
 "**Spalten**\n"
 "- **Kapitel**: **Vorschläge** (im Buchtext stehen Kapitelnamen, die das "
@@ -5597,11 +5835,11 @@ msgstr ""
 "Lese ich gerade, Gelesen, Pausiert aus KOReaders Lesestand "
 "([[bibliothek_lesestand]]).\n"
 
-#: help_topics.py:179
+#: help_topics.py:181
 msgid "Adding books"
 msgstr "Bücher hinzufügen"
 
-#: help_topics.py:179
+#: help_topics.py:181
 msgid ""
 "\n"
 "File > **Add books …** (Ctrl+I) opens a window for new books. Put EPUB or "
@@ -5678,11 +5916,11 @@ msgstr ""
 "Bookbench wandelt nicht in KEPUB um: EPUB reicht für KOReader, vorhandene "
 "KEPUB-Dateien werden so genommen, wie sie sind.\n"
 
-#: help_topics.py:197 settings.py:369 settings.py:994 settings.py:1001
+#: help_topics.py:199 settings.py:369 settings.py:996 settings.py:1003
 msgid "Folder scheme"
 msgstr "Ordnerschema"
 
-#: help_topics.py:197
+#: help_topics.py:199
 msgid ""
 "\n"
 "The folder scheme says where a new book goes inside the library, e.g. "
@@ -5738,11 +5976,11 @@ msgstr ""
 "Vorhandene Bücher werden nie verschoben oder umbenannt - auch nicht, wenn "
 "sich das Schema ändert.\n"
 
-#: help_topics.py:212
+#: help_topics.py:214
 msgid "Library on this computer"
 msgstr "Bibliothek auf diesem Rechner"
 
-#: help_topics.py:212
+#: help_topics.py:214
 msgid ""
 "\n"
 "Since 2.1 the main copy of the books can live in a folder on this computer, "
@@ -5785,11 +6023,11 @@ msgstr ""
 "Neue oder geänderte Bücher kommen mit dem Abgleich im Bereich E-Reader auf "
 "den E-Reader (und zurück, [[kobo_abgleich]]).\n"
 
-#: help_topics.py:221
+#: help_topics.py:223
 msgid "Removing advert text"
 msgstr "Werbezeilen entfernen"
 
-#: help_topics.py:221
+#: help_topics.py:223
 msgid ""
 "\n"
 "Some books carry lines like \"OceanofPDF.com\" at the end of each chapter. "
@@ -5848,11 +6086,96 @@ msgstr ""
 "unberührt. KOReader kann ein Lesezeichen oder die Leseposition im selben "
 "Kapitel um eine Zeile verschieben.\n"
 
-#: help_topics.py:235
+#: help_topics.py:237
+msgid "Checking EPUB files"
+msgstr "EPUB-Dateien prüfen"
+
+#: help_topics.py:237
+msgid ""
+"\n"
+"Bookbench checks every book when it reads the library and marks problems "
+"with a **wrench** in the library and the sidebar ([[status]]); hovering "
+"over it lists them. **Edit > Check EPUB files …** opens the window for the "
+"marked books (if none is marked: all), **right-click a book > Check EPUB "
+"…** for the selected ones.\n"
+"\n"
+"Checked is what disturbs reading or trips up KOReader, the Kobo software, "
+"Calibre and other tools - not a complete epubcheck:\n"
+"- **mimetype file** missing, not the first file in the archive, compressed "
+"or with the wrong content - repaired by writing the file anew.\n"
+"- **Manifest**: an entry without its file (removed, also from the reading "
+"order), a file without an entry (added), a duplicate ID (the later one "
+"renamed).\n"
+"- **Reading order** (spine) with an unknown entry: removed.\n"
+"- **Cover** not declared, although the book has a title image: declared, as "
+"KOReader and the Kobo software expect it (meta cover, with EPUB 3 also "
+"cover-image).\n"
+"- **Broken reference**: an image or stylesheet that is not there - the "
+"reference is removed; a link to a missing file - the link is undone, its "
+"text stays.\n"
+"- **Link to a missing place** (#anchor): it then jumps to the start of the "
+"file.\n"
+"- **Table of contents**: an entry pointing to a missing place now points to "
+"the file; one pointing to a missing file is only reported (Table of "
+"contents area: [[kapitel]]).\n"
+"- **Duplicate ID** in one file: the later one is renamed (links keep going "
+"to the first).\n"
+"- **Not valid XML**: only reported - KOReader usually reads such files "
+"anyway. Named entities like &nbsp; are not counted.\n"
+"\n"
+"**The window** lists the findings per book with what the repair does; "
+"repairable ones are checked, untick what should stay. **Repair n problems** "
+"writes the books right away (a backup is made first, [[speichern]]), reads "
+"them again and checks once more. Only the affected places change, "
+"everything else in the files stays byte for byte. Books with unsaved "
+"changes are skipped.\n"
+msgstr ""
+"\n"
+"Bookbench prüft jedes Buch beim Einlesen der Bibliothek und markiert "
+"Probleme mit einem **Schraubenschlüssel** in der Bibliothek und der "
+"Seitenleiste ([[status]]); der Tooltip zählt sie auf. **Bearbeiten > "
+"EPUB-Dateien prüfen …** öffnet das Fenster für die markierten Bücher (ist "
+"keines markiert: alle), **Rechtsklick auf ein Buch > EPUB prüfen …** für "
+"die gewählten.\n"
+"\n"
+"Geprüft wird, was beim Lesen stört oder KOReader, die Kobo-Software, "
+"Calibre und andere Werkzeuge stolpern lässt - keine vollständige "
+"epubcheck-Prüfung:\n"
+"- **Datei mimetype** fehlt, ist nicht die erste Datei im Archiv, ist "
+"komprimiert oder hat den falschen Inhalt - repariert durch neues "
+"Schreiben.\n"
+"- **Manifest**: ein Eintrag ohne seine Datei (entfernt, auch aus der "
+"Lesereihenfolge), eine Datei ohne Eintrag (aufgenommen), eine doppelte ID "
+"(die spätere umbenannt).\n"
+"- **Lesereihenfolge** (Spine) mit unbekanntem Eintrag: entfernt.\n"
+"- **Cover** nicht angegeben, obwohl das Buch ein Titelbild hat: angegeben, "
+"wie KOReader und die Kobo-Software es erwarten (meta cover, bei EPUB 3 auch "
+"cover-image).\n"
+"- **Kaputter Verweis**: ein Bild oder Stylesheet, das es nicht gibt - der "
+"Verweis wird entfernt; ein Link auf eine fehlende Datei - der Link wird "
+"aufgelöst, sein Text bleibt.\n"
+"- **Link auf eine fehlende Stelle** (#Anker): er springt dann an den Anfang "
+"der Datei.\n"
+"- **Inhaltsverzeichnis**: ein Eintrag auf eine fehlende Stelle zeigt danach "
+"auf die Datei; einer auf eine fehlende Datei wird nur gemeldet (Bereich "
+"Inhaltsverzeichnis: [[kapitel]]).\n"
+"- **Doppelte ID** in einer Datei: die spätere wird umbenannt (Links führen "
+"weiter zur ersten).\n"
+"- **Kein gültiges XML**: nur gemeldet - KOReader liest solche Dateien meist "
+"trotzdem. Benannte Entitäten wie &nbsp; zählen nicht.\n"
+"\n"
+"**Das Fenster** zeigt die Befunde je Buch mit dem, was die Reparatur tut; "
+"reparierbare sind angehakt, Haken weg bei dem, was bleiben soll. **n "
+"Befunde reparieren** schreibt die Bücher sofort (vorher eine Sicherung, "
+"[[speichern]]), liest sie neu ein und prüft noch einmal. Nur die "
+"betroffenen Stellen ändern sich, alles andere in den Dateien bleibt Byte "
+"für Byte. Bücher mit ungespeicherten Änderungen werden ausgelassen.\n"
+
+#: help_topics.py:253
 msgid "Finding duplicates"
 msgstr "Duplikate finden"
 
-#: help_topics.py:235
+#: help_topics.py:253
 msgid ""
 "\n"
 "**Edit > Find duplicates …** (in the library) looks for the same book more "
@@ -5911,11 +6234,11 @@ msgstr ""
 "nächste Abgleich an, das Buch auch auf dem E-Reader zu löschen, nicht "
 "angehakt ([[kobo_abgleich]]).\n"
 
-#: help_topics.py:244
+#: help_topics.py:262
 msgid "Reading state from KOReader"
 msgstr "Lesestand aus KOReader"
 
-#: help_topics.py:244
+#: help_topics.py:262
 msgid ""
 "\n"
 "Bookbench shows what KOReader knows about your reading. It only **reads** "
@@ -5989,11 +6312,11 @@ msgstr ""
 "im Bereich Metadaten: gelesen am …, zuletzt, Lesezeit, gelesene Seiten, "
 "Bewertungssterne, Markierungen.\n"
 
-#: help_topics.py:260
+#: help_topics.py:278
 msgid "Columns: sorting, moving, widths"
 msgstr "Spalten: sortieren, verschieben, Breiten"
 
-#: help_topics.py:260
+#: help_topics.py:278
 msgid ""
 "\n"
 "**Sorting**\n"
@@ -6073,11 +6396,11 @@ msgstr ""
 "Reihenfolge, sichtbare Spalten, Breiten und Sortierung werden in den "
 "Einstellungen gemerkt.\n"
 
-#: help_topics.py:283
+#: help_topics.py:301
 msgid "Calibre and series"
 msgstr "Calibre und Reihen"
 
-#: help_topics.py:283
+#: help_topics.py:301
 msgid ""
 "\n"
 "**Series and blurbs from Calibre** (toolbar of the library) takes series, "
@@ -6132,7 +6455,7 @@ msgstr ""
 "Im Bereich Metadaten holt **Aus Calibre** über dem Klappentext die "
 "Beschreibung eines einzelnen Buchs ins Textfeld.\n"
 
-#: help_topics.py:296
+#: help_topics.py:314
 msgid ""
 "\n"
 "The books on the left, the table of contents on the right: **Entry** (as in "
@@ -6186,11 +6509,11 @@ msgstr ""
 "- [[kapitel_ebenen]]\n"
 "- [[kapitel_fragwuerdig]]\n"
 
-#: help_topics.py:314
+#: help_topics.py:332
 msgid "Changing levels"
 msgstr "Ebenen ändern"
 
-#: help_topics.py:314
+#: help_topics.py:332
 msgid ""
 "\n"
 "- Select entries (several with Ctrl- or Shift-click), then **Tab** or "
@@ -6223,11 +6546,11 @@ msgstr ""
 "- Haben nav.xhtml und toc.ncx unterschiedlich viele Einträge, lassen sich "
 "die Ebenen dieses Buchs nicht ändern; die Statuszeile nennt den Grund.\n"
 
-#: help_topics.py:322
+#: help_topics.py:340
 msgid "Questionable names and decisions"
 msgstr "Fragwürdige Namen und Entscheidungen"
 
-#: help_topics.py:322
+#: help_topics.py:340
 msgid ""
 "\n"
 "**Questionable** (red background, ⚠ in the list) are:\n"
@@ -6267,7 +6590,7 @@ msgstr ""
 "andere Kopie, nach neuer Übertragung aus Calibre), werden diese Namen "
 "gleich vorgeschlagen.\n"
 
-#: help_topics.py:335
+#: help_topics.py:353
 msgid ""
 "\n"
 "The books on the left, in the middle a form with the metadata stored in the "
@@ -6445,11 +6768,11 @@ msgstr ""
 "- [[cover]]\n"
 "- [[suche_filter]]\n"
 
-#: help_topics.py:372
+#: help_topics.py:390
 msgid "Looking up metadata"
 msgstr "Metadaten nachschlagen"
 
-#: help_topics.py:372
+#: help_topics.py:390
 msgid ""
 "\n"
 "**Look up …** in the toolbar of the Metadata area (also Edit > Look up "
@@ -6533,11 +6856,11 @@ msgstr ""
 "**Überspringen**. Nach dem letzten Buch schließt es sich; die Statuszeile "
 "sagt, wie viele geändert wurden.\n"
 
-#: help_topics.py:390
+#: help_topics.py:408
 msgid "Several books at once"
 msgstr "Mehrere Bücher auf einmal"
 
-#: help_topics.py:390
+#: help_topics.py:408
 msgid ""
 "\n"
 "Select several books in the list on the left: **Ctrl+click** adds or "
@@ -6568,8 +6891,8 @@ msgid ""
 "edited one book at a time.\n"
 "\n"
 "**Several books ▾** (toolbar)\n"
-"- **Compare blurbs …**: goes through the selected books one after another "
-"in the window for comparing blurbs ([[klappentexte_vergleichen]]).\n"
+"- **Look up blurbs …**: goes through the selected books one after another "
+"in the window for choosing a blurb ([[klappentexte_vergleichen]]).\n"
 "- **Number series …**: numbers the selected books in the order of the list, "
 "from a start value with a step (0.5 gives 1, 1.5, 2 …). Optionally gives "
 "them all the same series; empty keeps each book's series. Sort or filter "
@@ -6614,8 +6937,8 @@ msgstr ""
 "sie werden Buch für Buch bearbeitet.\n"
 "\n"
 "**Mehrere Bücher ▾** (Werkzeugleiste)\n"
-"- **Klappentexte vergleichen …**: geht die gewählten Bücher nacheinander im "
-"Fenster zum Vergleichen der Klappentexte durch "
+"- **Klappentexte nachschlagen …**: geht die gewählten Bücher nacheinander "
+"im Fenster zur Auswahl des Klappentexts durch "
 "([[klappentexte_vergleichen]]).\n"
 "- **Reihe durchnummerieren …**: nummeriert die gewählten Bücher in der "
 "Reihenfolge der Liste, ab einem Startwert mit einer Schrittweite (0,5 "
@@ -6633,11 +6956,11 @@ msgstr ""
 "- Reihe durchnummerieren, Suchen und Ersetzen und Autor-Sortierung zeigen "
 "erst die Vorschau, wie Übernehmen.\n"
 
-#: help_topics.py:408
+#: help_topics.py:426
 msgid "Calibre and KOReader"
 msgstr "Calibre und KOReader"
 
-#: help_topics.py:408
+#: help_topics.py:426
 msgid ""
 "\n"
 "**Calibre**\n"
@@ -6708,11 +7031,11 @@ msgstr ""
 "Damit KOReader wieder die Datei zeigt, die Felder in KOReader "
 "zurücksetzen.\n"
 
-#: help_topics.py:422 settings.py:688
+#: help_topics.py:440 settings.py:688
 msgid "Own fields"
 msgstr "Eigene Felder"
 
-#: help_topics.py:422
+#: help_topics.py:440
 msgid ""
 "\n"
 "In Calibre you can add columns of your own (Preferences > Add your own "
@@ -6765,11 +7088,11 @@ msgstr ""
 "- KOReader kennt nur Titel, Autoren, Reihe, Sprache, Schlagwörter und "
 "Beschreibung; eigene Felder sind für Calibre und für dich.\n"
 
-#: help_topics.py:431
+#: help_topics.py:449
 msgid "Import from Calibre"
 msgstr "Import aus Calibre"
 
-#: help_topics.py:431
+#: help_topics.py:449
 msgid ""
 "\n"
 "If you want to stop using Calibre, take its metadata over once into the "
@@ -6825,7 +7148,7 @@ msgstr ""
 "Hinzugefügt-Datum, Sterne-Bewertung oder Gelesen-Status kommen nur als "
 "eigene Spalten mit.\n"
 
-#: help_topics.py:442
+#: help_topics.py:460
 msgid ""
 "\n"
 "The blurb is below the form in the Metadata area. The text can be edited "
@@ -6839,13 +7162,13 @@ msgid ""
 "- **Apply** (Ctrl+Enter) applies the text together with the form, "
 "**Discard** restores both from the file. An empty field applied = remove "
 "the blurb.\n"
-"- **Look up**, **Compare …** and **From Calibre** are small buttons above "
-"the text; **Complete ▾** in the toolbar looks up all missing blurbs. The "
-"window **Look up …** (toolbar) shows the blurbs of several editions to "
-"choose from, also in another language ([[metadaten_nachschlagen]]). "
-"**Compare …** puts every version of the blurb side by side - file, Calibre, "
-"earlier look-ups, the free sources in several languages and Claude - and "
-"lets you build the text from them ([[klappentexte_vergleichen]]).\n"
+"- **Look up** and **From Calibre** are small buttons above the text. **Look "
+"up** asks the free sources (in the book's language and the preferred one) "
+"and, only if they have nothing, Claude. One blurb found: it goes into the "
+"field. Several: a window shows them side by side with the file, Calibre and "
+"earlier look-ups, and lets you take one or put the text together from them "
+"([[klappentexte_vergleichen]]). **Complete ▾** in the toolbar looks up all "
+"missing blurbs without asking.\n"
 "- Below the text: where it comes from. This is also saved in the EPUB (meta "
 "bookbench:blurb-source) and shown in the Blurb column of the library.\n"
 "\n"
@@ -6873,15 +7196,14 @@ msgstr ""
 "- **Übernehmen** (Strg+Enter) übernimmt den Text zusammen mit dem Formular, "
 "**Verwerfen** stellt beides aus der Datei wieder her. Leeres Feld "
 "übernommen = Klappentext entfernen.\n"
-"- **Nachschlagen**, **Vergleichen …** und **Aus Calibre** sind kleine "
-"Knöpfe über dem Text; **Ergänzen ▾** in der Werkzeugleiste schlägt alle "
-"fehlenden Klappentexte nach. Das Fenster **Nachschlagen …** "
-"(Werkzeugleiste) zeigt die Klappentexte mehrerer Ausgaben zur Auswahl, auch "
-"in einer anderen Sprache ([[metadaten_nachschlagen]]). **Vergleichen …** "
-"stellt alle Fassungen des Klappentexts nebeneinander - Datei, Calibre, "
-"frühere Treffer, die kostenlosen Quellen in mehreren Sprachen und Claude - "
-"und lässt dich den Text daraus zusammensetzen "
-"([[klappentexte_vergleichen]]).\n"
+"- **Nachschlagen** und **Aus Calibre** sind kleine Knöpfe über dem Text. "
+"**Nachschlagen** fragt die kostenlosen Quellen (in der Sprache des Buchs "
+"und der bevorzugten) und nur, wenn die nichts haben, Claude. Ein "
+"Klappentext gefunden: er kommt ins Feld. Mehrere: ein Fenster zeigt sie "
+"nebeneinander mit Datei, Calibre und früheren Treffern und lässt dich einen "
+"nehmen oder den Text daraus zusammensetzen ([[klappentexte_vergleichen]]). "
+"**Ergänzen ▾** in der Werkzeugleiste schlägt alle fehlenden Klappentexte "
+"ohne Rückfrage nach.\n"
 "- Unter dem Text: woher er stammt. Das wird auch im EPUB gespeichert (meta "
 "bookbench:blurb-source) und in der Spalte Klappentext der Bibliothek "
 "gezeigt.\n"
@@ -6896,7 +7218,7 @@ msgstr ""
 "- [[klappentexte_vergleichen]]\n"
 "- [[klappentexte_profile]]\n"
 
-#: help_topics.py:458
+#: help_topics.py:476
 msgid ""
 "\n"
 "**Look up** (one book, above the blurb) and **Complete ▾ > Look up all "
@@ -7006,24 +7328,27 @@ msgstr ""
 "Claude braucht einen API-Schlüssel und das Paket **anthropic** (pip install "
 "anthropic): [[einst_online]].\n"
 
-#: help_topics.py:483
-msgid "Comparing blurbs"
-msgstr "Klappentexte vergleichen"
+#: help_topics.py:501
+msgid "Several blurbs found"
+msgstr "Mehrere Klappentexte gefunden"
 
-#: help_topics.py:483
+#: help_topics.py:501
 msgid ""
 "\n"
-"**Compare …** (above the blurb, Edit menu, or Several books ▾ for the "
-"selected books) opens a window with every version of the blurb of a book:\n"
+"When **Look up** (above the blurb, or Edit > Look up blurb) finds more than "
+"one blurb, a window opens with every version of the blurb of the book - "
+"like choosing a cover. **Several books ▾ > Look up blurbs …** opens it for "
+"the selected books one after another. The window lists:\n"
 "- **Not yet saved** (if you changed it), **In the file**, **Calibre** (with "
 "the Calibre comparison on) and **Earlier look-up** from the cache "
 "([[klappentexte_nachschlagen]]) - shown at once, no network needed.\n"
-"- **Google Books** and **Open Library**: searched when the window opens, in "
-"the book's language and in the preferred language ([[einst_klappentexte]]). "
-"**Search in:** asks them in another language as well. Free.\n"
-"- **Claude**: only when you press **Ask Claude**, with the source profile "
-"that fits the book (the tooltip shows the profile and about what it costs). "
-"A hit goes into the cache, an earlier hit there is not replaced.\n"
+"- **Google Books** and **Open Library**: in the book's language and in the "
+"preferred language ([[einst_klappentexte]]). **Search in:** asks them in "
+"another language as well. Free.\n"
+"- **Claude**: Look up asks it only if the free sources have nothing; in the "
+"window only when you press **Ask Claude**, with the source profile that "
+"fits the book (the tooltip shows the profile and about what it costs). A "
+"hit goes into the cache, an earlier hit there is not replaced.\n"
 "\n"
 "Versions with the same text are one entry (e.g. \"In the file = Calibre\"), "
 "so you see who agrees. Each entry shows its number of words and how close "
@@ -7043,25 +7368,28 @@ msgid ""
 "version you took last. An unchanged result changes nothing.\n"
 "\n"
 "**Several books**: select them in the list (Ctrl/Shift+click), then "
-"**Several books ▾ > Compare blurbs …**. **Apply and next** (Ctrl+Enter) and "
-"**Skip** go through them one after another; the status bar says at the end "
-"how many changed.\n"
+"**Several books ▾ > Look up blurbs …**; the window searches for each book "
+"when it comes up. **Apply and next** (Ctrl+Enter) and **Skip** go through "
+"them one after another; the status bar says at the end how many changed.\n"
 msgstr ""
 "\n"
-"**Vergleichen …** (über dem Klappentext, Menü Bearbeiten oder Mehrere "
-"Bücher ▾ für die gewählten Bücher) öffnet ein Fenster mit allen Fassungen "
-"des Klappentexts eines Buchs:\n"
+"Findet **Nachschlagen** (über dem Klappentext oder Bearbeiten > Klappentext "
+"nachschlagen) mehr als einen Klappentext, öffnet sich ein Fenster mit allen "
+"Fassungen des Klappentexts - wie bei der Cover-Auswahl. **Mehrere Bücher ▾ "
+"> Klappentexte nachschlagen …** öffnet es für die gewählten Bücher "
+"nacheinander. Das Fenster zeigt:\n"
 "- **Noch nicht gespeichert** (wenn du ihn geändert hast), **In der Datei**, "
 "**Calibre** (mit eingeschaltetem Calibre-Abgleich) und **Früher "
 "nachgeschlagen** aus dem Zwischenspeicher ([[klappentexte_nachschlagen]]) - "
 "sofort da, ohne Netz.\n"
-"- **Google Books** und **Open Library**: beim Öffnen gesucht, in der "
-"Sprache des Buchs und in der bevorzugten Sprache ([[einst_klappentexte]]). "
-"**Suchen auf:** fragt sie zusätzlich in einer anderen Sprache. Kostenlos.\n"
-"- **Claude**: nur auf Knopfdruck (**Claude fragen**), mit dem Quellprofil, "
-"das zum Buch passt (der Tooltip zeigt das Profil und ungefähr, was es "
-"kostet). Ein Treffer kommt in den Zwischenspeicher, ein früherer Treffer "
-"dort wird nicht ersetzt.\n"
+"- **Google Books** und **Open Library**: in der Sprache des Buchs und in "
+"der bevorzugten Sprache ([[einst_klappentexte]]). **Suchen auf:** fragt sie "
+"zusätzlich in einer anderen Sprache. Kostenlos.\n"
+"- **Claude**: Nachschlagen fragt es nur, wenn die kostenlosen Quellen "
+"nichts haben; im Fenster nur auf Knopfdruck (**Claude fragen**), mit dem "
+"Quellprofil, das zum Buch passt (der Tooltip zeigt das Profil und ungefähr, "
+"was es kostet). Ein Treffer kommt in den Zwischenspeicher, ein früherer "
+"Treffer dort wird nicht ersetzt.\n"
 "\n"
 "Fassungen mit gleichem Text sind ein Eintrag (z. B. \"In der Datei = "
 "Calibre\"), so siehst du, wer sich einig ist. Jeder Eintrag zeigt seine "
@@ -7083,15 +7411,16 @@ msgstr ""
 "genommenen Fassung gespeichert. Ein unverändertes Ergebnis ändert nichts.\n"
 "\n"
 "**Mehrere Bücher**: in der Liste wählen (Strg/Umschalt+Klick), dann "
-"**Mehrere Bücher ▾ > Klappentexte vergleichen …**. **Übernehmen und "
-"weiter** (Strg+Enter) und **Überspringen** gehen sie nacheinander durch; "
-"die Statuszeile sagt am Ende, wie viele sich geändert haben.\n"
+"**Mehrere Bücher ▾ > Klappentexte nachschlagen …**; das Fenster sucht für "
+"jedes Buch, wenn es an der Reihe ist. **Übernehmen und weiter** "
+"(Strg+Enter) und **Überspringen** gehen sie nacheinander durch; die "
+"Statuszeile sagt am Ende, wie viele sich geändert haben.\n"
 
-#: help_topics.py:498 help_topics.py:1138 settings.py:56 settings.py:508
+#: help_topics.py:516 help_topics.py:1156 settings.py:56 settings.py:508
 msgid "Source profiles"
 msgstr "Quellprofile"
 
-#: help_topics.py:498
+#: help_topics.py:516
 msgid ""
 "\n"
 "A source profile tells Claude where to look for a blurb. They are set up "
@@ -7170,7 +7499,7 @@ msgstr ""
 "- Genaue Profile über allgemeine stellen; das Websuche-Profil gehört nach "
 "unten.\n"
 
-#: help_topics.py:519
+#: help_topics.py:537
 msgid ""
 "\n"
 "The cover is shown right of the form, as large as there is room. **Click on "
@@ -7225,11 +7554,11 @@ msgstr ""
 "- [[cover_aendern]]\n"
 "- [[cover_bild]]\n"
 
-#: help_topics.py:533
+#: help_topics.py:551
 msgid "Changing and looking up covers"
 msgstr "Cover ändern und nachschlagen"
 
-#: help_topics.py:533
+#: help_topics.py:551
 msgid ""
 "\n"
 "- **From file** takes an image file (JPEG, PNG, GIF, WebP).\n"
@@ -7273,11 +7602,11 @@ msgstr ""
 "- Im Menü Bearbeiten stehen dieselben Aktionen, solange Metadaten gezeigt "
 "wird; **Alle fehlenden Cover nachschlagen** auch in der Bibliothek.\n"
 
-#: help_topics.py:545
+#: help_topics.py:563
 msgid "What happens to the image"
 msgstr "Was mit dem Bild passiert"
 
-#: help_topics.py:545
+#: help_topics.py:563
 msgid ""
 "\n"
 "- The new cover keeps the **format** and the **file name** of the old one "
@@ -7310,7 +7639,7 @@ msgstr ""
 "Format unverändert einsetzen.\n"
 "- Durchsichtige Stellen werden beim Umwandeln nach JPEG weiß.\n"
 
-#: help_topics.py:552
+#: help_topics.py:570
 msgid ""
 "\n"
 "All series of the opened folder in one list, each with its books below it "
@@ -7455,7 +7784,7 @@ msgstr ""
 "\n"
 "Übernommene, noch nicht gespeicherte Reihen und Nummern zählen hier schon.\n"
 
-#: help_topics.py:578
+#: help_topics.py:596
 msgid ""
 "\n"
 "KOReader's **collections** are your own lists of books: Favorites, \"To "
@@ -7570,11 +7899,11 @@ msgstr ""
 "**Zu Sammlung hinzufügen** (eine vorhandene oder eine neue); in Reihen auch "
 "**Sammlung aus Reihe**.\n"
 
-#: help_topics.py:601
+#: help_topics.py:619
 msgid "Series, blurb and cover of a collection"
 msgstr "Reihe, Klappentext und Cover einer Sammlung"
 
-#: help_topics.py:601
+#: help_topics.py:619
 msgid ""
 "\n"
 "KOReader itself only knows the name of a collection. Bookbench adds a "
@@ -7657,11 +7986,11 @@ msgstr ""
 "Auf dem E-Reader: settings/bookbench_collections.lua (schreibt Bookbench) "
 "und die Bilder in settings/bookbench_covers.\n"
 
-#: help_topics.py:617
+#: help_topics.py:635
 msgid "Stories in anthologies"
 msgstr "Geschichten in Anthologien"
 
-#: help_topics.py:617
+#: help_topics.py:635
 msgid ""
 "\n"
 "A KOReader collection can only hold whole files. With Bookbench's patch "
@@ -7756,7 +8085,7 @@ msgstr ""
 "schreibt Bookbench), settings/bookbench_stories_state.lua (schreibt der "
 "Patch).\n"
 
-#: help_topics.py:635
+#: help_topics.py:653
 msgid ""
 "\n"
 "Your own dictionaries for KOReader: read, edit, fill missing terms, build "
@@ -7823,11 +8152,11 @@ msgstr ""
 "- [[woerterbuch_aufbau]]\n"
 "- [[woerterbuch_unterwegs]]\n"
 
-#: help_topics.py:651
+#: help_topics.py:669
 msgid "Views and missing terms"
 msgstr "Ansichten und fehlende Begriffe"
 
-#: help_topics.py:651
+#: help_topics.py:669
 msgid ""
 "\n"
 "- **Entries**: everything in the dictionary. The search also finds other "
@@ -7862,11 +8191,11 @@ msgstr ""
 "sie zurück.\n"
 "- **Aufbau** (nur mit Datenbank): [[woerterbuch_aufbau]].\n"
 
-#: help_topics.py:658
+#: help_topics.py:676
 msgid "Editing entries and Claude"
 msgstr "Einträge bearbeiten und Claude"
 
-#: help_topics.py:658
+#: help_topics.py:676
 msgid ""
 "\n"
 "**Editing**\n"
@@ -7920,11 +8249,11 @@ msgstr ""
 "\n"
 "Kosten und was gesendet wird: [[kosten]].\n"
 
-#: help_topics.py:672
+#: help_topics.py:690
 msgid "Steps and building"
 msgstr "Aufbau und Erzeugen"
 
-#: help_topics.py:672
+#: help_topics.py:690
 msgid ""
 "\n"
 "**Steps** (the steps of wikidict.py, with status, options and output; "
@@ -7981,11 +8310,11 @@ msgstr ""
 "wikidict.py auf der Kommandozeile nimmt die eigenen Einträge beim Erzeugen "
 "ebenfalls mit.\n"
 
-#: help_topics.py:686
+#: help_topics.py:704
 msgid "On the go without a database"
 msgstr "Unterwegs ohne Datenbank"
 
-#: help_topics.py:686
+#: help_topics.py:704
 msgid ""
 "\n"
 "Open the StarDict folder (e.g. the copy on the e-reader or on a stick) and "
@@ -8003,7 +8332,7 @@ msgstr ""
 "Zuhause in der Datenbank: Eigenschaften > **Änderungen aus einem "
 "StarDict-Ordner übernehmen**, sonst überschreibt das nächste Erzeugen sie.\n"
 
-#: help_topics.py:691
+#: help_topics.py:709
 msgid ""
 "\n"
 "Shows the connected e-reader with KOReader - Kobo, Kindle or PocketBook: "
@@ -8072,11 +8401,11 @@ msgstr ""
 "- [[kobo_woerterbuecher]]\n"
 "- [[kobo_auswerfen]]\n"
 
-#: help_topics.py:712
+#: help_topics.py:730
 msgid "Syncing books"
 msgstr "Bücher abgleichen"
 
-#: help_topics.py:712
+#: help_topics.py:730
 msgid ""
 "\n"
 "At the top of the E-reader area: the books of the library on this computer "
@@ -8210,11 +8539,11 @@ msgstr ""
 "**Pfeile gegeneinander** (auf beiden Seiten geändert).\n"
 "- Nach dem Speichern in der Bibliothek und mit **Vergleichen**.\n"
 
-#: help_topics.py:739
+#: help_topics.py:757
 msgid "Kobo, Kindle, PocketBook"
 msgstr "Kobo, Kindle, PocketBook"
 
-#: help_topics.py:739
+#: help_topics.py:757
 msgid ""
 "\n"
 "KOReader keeps its settings in its own installation folder. Where that is "
@@ -8270,7 +8599,7 @@ msgstr ""
 "Echt geprüft ist bisher nur der Kobo; Kindle und PocketBook folgen dem "
 "KOReader-Quelltext.\n"
 
-#: help_topics.py:752
+#: help_topics.py:770
 msgid ""
 "\n"
 "- **Back up** packs the parts ticked on the right into a ZIP file in the "
@@ -8341,11 +8670,11 @@ msgstr ""
 "Die Vorschau kann ihr Profil auch aus einer Sicherung nehmen "
 "([[vorschau_profil]]).\n"
 
-#: help_topics.py:770 settings.py:794
+#: help_topics.py:788 settings.py:794
 msgid "Copying dictionaries"
 msgstr "Wörterbücher kopieren"
 
-#: help_topics.py:770
+#: help_topics.py:788
 msgid ""
 "\n"
 "- **Choose source**: a folder on the computer somewhere inside which the "
@@ -8389,11 +8718,11 @@ msgstr ""
 "Rückfrage dort geöffnet; Änderungen werden dann auf dem E-Reader "
 "gespeichert.\n"
 
-#: help_topics.py:776 settings.py:799
+#: help_topics.py:794 settings.py:799
 msgid "Ejecting"
 msgstr "Auswerfen"
 
-#: help_topics.py:776
+#: help_topics.py:794
 msgid ""
 "\n"
 "**Eject** unmounts the e-reader (Linux: udisksctl, Windows: like \"Eject\" "
@@ -8465,7 +8794,7 @@ msgstr ""
 "- Dass KDE beim Anstecken den Dateimanager öffnet, lässt sich in den "
 "KDE-Systemeinstellungen abstellen (Wechselmedien bzw. Geräteaktionen).\n"
 
-#: help_topics.py:792
+#: help_topics.py:810
 msgid ""
 "\n"
 "The **KOReader workbench**: the desktop KOReader runs invisibly in the "
@@ -8523,11 +8852,11 @@ msgstr ""
 "- [[vorschau_starten]]\n"
 "- [[vorschau_bildschirm]]\n"
 
-#: help_topics.py:812
+#: help_topics.py:830
 msgid "Workbench"
 msgstr "Werkbank"
 
-#: help_topics.py:812
+#: help_topics.py:830
 msgid ""
 "\n"
 "**View**\n"
@@ -8651,11 +8980,11 @@ msgstr ""
 "**In KOReader öffnen** (Werkzeugleiste) startet wie bisher den vollen "
 "KOReader im Fenster, zum Ausprobieren der Menüs: [[vorschau_starten]].\n"
 
-#: help_topics.py:836 workbench_reader.py:60
+#: help_topics.py:854 workbench_reader.py:60
 msgid "Font and margins"
 msgstr "Schrift und Ränder"
 
-#: help_topics.py:836
+#: help_topics.py:854
 msgid ""
 "\n"
 "Below Preview, **Font and margins** holds KOReader's own general reading "
@@ -8720,11 +9049,11 @@ msgstr ""
 "sehen. Die Buchdaten des Buchs selbst bleiben unberührt. Der Blindtext hat "
 "nie Buchdaten.\n"
 
-#: help_topics.py:848 workbench_sleep.py:32
+#: help_topics.py:866 workbench_sleep.py:32
 msgid "Sleep screen"
 msgstr "Sperrbildschirm"
 
-#: help_topics.py:848
+#: help_topics.py:866
 msgid ""
 "\n"
 "Below Preview, **Sleep screen** holds KOReader's sleep screen options "
@@ -8842,11 +9171,11 @@ msgstr ""
 "dem Buchcover als Hintergrund. Änderungen sind ein Entwurf bis **Ins "
 "Profil**.\n"
 
-#: help_topics.py:866 transfer.py:42 workbench_reader.py:292 workbench_reader.py:308
+#: help_topics.py:884 transfer.py:42 workbench_reader.py:292 workbench_reader.py:308
 msgid "Patches"
 msgstr "Patches"
 
-#: help_topics.py:866
+#: help_topics.py:884
 msgid ""
 "\n"
 "Below Preview, **Patches** lists the user patches of the profile (folder "
@@ -8962,11 +9291,11 @@ msgstr ""
 "Bookbenchs interne Patches (1-bookbench-desktop, 2-bookbench-workbench) "
 "stehen nicht in der Liste.\n"
 
-#: help_topics.py:883
+#: help_topics.py:901
 msgid "Bookends settings"
 msgstr "Bookends-Einstellungen"
 
-#: help_topics.py:883
+#: help_topics.py:901
 msgid ""
 "\n"
 "If the profile contains the plugin **Bookends**, the sidebar shows "
@@ -9242,11 +9571,11 @@ msgstr ""
 "seine Dateien. Neuere Bookends-Versionen können das Format ändern; "
 "Unbekanntes bleibt, wie es ist.\n"
 
-#: help_topics.py:925
+#: help_topics.py:943
 msgid "Bookshelf settings"
 msgstr "Bookshelf-Einstellungen"
 
-#: help_topics.py:925
+#: help_topics.py:943
 msgid ""
 "\n"
 "If the profile contains the plugin **Bookshelf**, the sidebar shows "
@@ -9507,11 +9836,11 @@ msgstr ""
 "(github.com/AndyHazz/bookshelf.koplugin); Bookbench liest und schreibt nur "
 "seine Einstellungsdatei.\n"
 
-#: help_topics.py:976 settings.py:512 settings.py:1082 transfer_window.py:41
+#: help_topics.py:994 settings.py:512 settings.py:1084 transfer_window.py:41
 msgid "Profile"
 msgstr "Profil"
 
-#: help_topics.py:976
+#: help_topics.py:994
 msgid ""
 "\n"
 "The preview runs in its own profile in the settings folder (subfolder "
@@ -9552,11 +9881,11 @@ msgstr ""
 "Plugin-Pfade und die letzten Dateien/Ordner auf dem E-Reader. Buchdaten "
 "liegen im Profil immer neben dem Buch.\n"
 
-#: help_topics.py:983 transfer_window.py:33 transfer_window.py:202 transfer_window.py:211 transfer_window.py:229
+#: help_topics.py:1001 transfer_window.py:33 transfer_window.py:202 transfer_window.py:211 transfer_window.py:229
 msgid "To the e-reader"
 msgstr "Auf den E-Reader"
 
-#: help_topics.py:983
+#: help_topics.py:1001
 msgid ""
 "\n"
 "**To the e-reader …** (toolbar) writes what you changed in the preview "
@@ -9636,11 +9965,11 @@ msgstr ""
 "nächsten Start. Läuft KOReader auf dem E-Reader, während du überträgst "
 "(über USB selten), kann er settings.reader.lua beim Beenden überschreiben.\n"
 
-#: help_topics.py:999
+#: help_topics.py:1017
 msgid "Starting and output"
 msgstr "Starten und Ausgabe"
 
-#: help_topics.py:999
+#: help_topics.py:1017
 msgid ""
 "\n"
 "**Open in KOReader** (toolbar, always the first button)\n"
@@ -9718,11 +10047,11 @@ msgstr ""
 "Statuszeile die Anzahl der Warnungen und Fehler, etwa ein Patch, der auf "
 "dem Rechner nicht läuft, weil er etwas E-Reader-Eigenes braucht.\n"
 
-#: help_topics.py:1012
+#: help_topics.py:1030
 msgid "Screen and device"
 msgstr "Bildschirm und Gerät"
 
-#: help_topics.py:1012
+#: help_topics.py:1030
 msgid ""
 "\n"
 "The workbench and the window copy the screen of a device: size in pixels, "
@@ -9732,11 +10061,15 @@ msgid ""
 "- **Automatic** (default): the device the profile was taken from (From the "
 "e-reader, or the device noted in the backup), otherwise the connected "
 "e-reader, otherwise the Libra Colour - then with a ⚠.\n"
-"- Kindle and PocketBook note no model, so automatic falls back to the Libra "
-"Colour for them; choose **Own size** there.\n"
-"- **Settings > Device > Preview**: a fixed Kobo or tolino model, or **Own "
-"size** for other e-readers with KOReader (pixels in portrait format and ppi "
-"from the data sheet) - [[einst_vorschau]].\n"
+"- Kindle and PocketBook note no model on the drive; Bookbench reads it, and "
+"the screen size, from KOReader's log (crash.log) there - once KOReader has "
+"run on the device. Before that automatic falls back to the Libra Colour; "
+"choose the model or **Own size** then.\n"
+"- **Settings > Device > Preview**: a fixed Kobo, tolino, Kindle or "
+"PocketBook model (PocketBook models whose screen size is not known only "
+"through automatic), or **Own size** for other e-readers with KOReader "
+"(pixels in portrait format and ppi from the data sheet) - "
+"[[einst_vorschau]].\n"
 "\n"
 "For **Open in KOReader** (window) the size is chosen there: a Libra Colour "
 "has 1264 × 1680 pixels at 300 dpi; hardly any screen is that tall.\n"
@@ -9758,11 +10091,15 @@ msgstr ""
 "- **Automatisch** (Standard): das Gerät, von dem das Profil stammt (Vom "
 "E-Reader, oder das in der Sicherung vermerkte Gerät), sonst der "
 "angeschlossene E-Reader, sonst die Libra Colour - dann mit ⚠.\n"
-"- Kindle und PocketBook vermerken kein Modell, bei ihnen greift deshalb die "
-"Libra Colour; dort **Eigene Größe** wählen.\n"
-"- **Einstellungen > Gerät > Vorschau**: ein festes Kobo- oder "
-"tolino-Modell, oder **Eigene Größe** für andere E-Reader mit KOReader "
-"(Pixel im Hochformat und ppi aus dem Datenblatt) - [[einst_vorschau]].\n"
+"- Kindle und PocketBook vermerken kein Modell auf dem Laufwerk; Bookbench "
+"liest es, und die Bildschirmgröße, aus KOReaders Log (crash.log) dort - "
+"sobald KOReader einmal auf dem Gerät lief. Vorher greift die Libra Colour; "
+"dann das Modell oder **Eigene Größe** wählen.\n"
+"- **Einstellungen > Gerät > Vorschau**: ein festes Kobo-, tolino-, Kindle- "
+"oder PocketBook-Modell (PocketBook-Modelle mit unbekannter Bildschirmgröße "
+"nur über automatisch), oder **Eigene Größe** für andere E-Reader mit "
+"KOReader (Pixel im Hochformat und ppi aus dem Datenblatt) - "
+"[[einst_vorschau]].\n"
 "\n"
 "Für **In KOReader öffnen** (Fenster) wird die Größe dort gewählt: Eine "
 "Libra Colour hat 1264 × 1680 Pixel bei 300 dpi; so hoch ist kaum ein "
@@ -9776,11 +10113,11 @@ msgstr ""
 "Ein Bildschirmfoto aus KOReader (Menü oder Geste) hat immer die volle "
 "Auflösung des Fensters.\n"
 
-#: help_topics.py:1024 help_topics.py:1100 settings.py:50 settings.py:344
+#: help_topics.py:1042 help_topics.py:1118 settings.py:50 settings.py:344
 msgid "Saving and backups"
 msgstr "Speichern und Sicherungen"
 
-#: help_topics.py:1024
+#: help_topics.py:1042
 msgid ""
 "\n"
 "**Save** (Ctrl+S) writes all applied changes (yellow) of all books: chapter "
@@ -9832,7 +10169,7 @@ msgstr ""
 "Nach dem Speichern zeigt KOReader neue Metadaten erst nach dem Neueinlesen "
 "der Buchinfos (Cover-Browser > Extract and cache book information).\n"
 
-#: help_topics.py:1038
+#: help_topics.py:1056
 msgid ""
 "\n"
 "File > **Settings …** opens the settings. The tree on the left has groups "
@@ -9887,11 +10224,11 @@ msgstr ""
 "B. die Tooltip-Verzögerung, das Claude-Modell), erscheinen erst, wenn diese "
 "an ist.\n"
 
-#: help_topics.py:1055 settings.py:45 settings.py:204
+#: help_topics.py:1073 settings.py:45 settings.py:204
 msgid "Language and theme"
 msgstr "Sprache und Farben"
 
-#: help_topics.py:1055
+#: help_topics.py:1073
 msgid ""
 "\n"
 "**Language** (default: automatic)\n"
@@ -9925,11 +10262,11 @@ msgstr ""
 "anderen KDE-Programmen; mit PySide6 aus pip Fusion mit den Farben des "
 "Systems.\n"
 
-#: help_topics.py:1064 settings.py:46 settings.py:223
+#: help_topics.py:1082 settings.py:46 settings.py:223
 msgid "Interface"
 msgstr "Oberfläche"
 
-#: help_topics.py:1064
+#: help_topics.py:1082
 msgid ""
 "\n"
 "- **Status strip next to the lists** (default: on): coloured dots and "
@@ -9967,11 +10304,11 @@ msgstr ""
 "\n"
 "Welche Piktogramme wo erscheinen: [[einst_marken]].\n"
 
-#: help_topics.py:1073 settings.py:47 settings.py:249
+#: help_topics.py:1091 settings.py:47 settings.py:249
 msgid "Status symbols"
 msgstr "Status-Piktogramme"
 
-#: help_topics.py:1073
+#: help_topics.py:1091
 msgid ""
 "\n"
 "One row per pictogram ([[status]]), one column per place:\n"
@@ -10005,11 +10342,11 @@ msgstr ""
 "Wörterbuch, E-Reader und \"angeschlossen\" gibt es nur in der Seitenleiste, "
 "Lücken in einer Reihe nur in der Seitenleiste und in Reihen.\n"
 
-#: help_topics.py:1083 settings.py:48 settings.py:290
+#: help_topics.py:1101 settings.py:48 settings.py:290
 msgid "Startup"
 msgstr "Start"
 
-#: help_topics.py:1083
+#: help_topics.py:1101
 msgid ""
 "\n"
 "- **Open the last folder** (default: on): the books folder that was open "
@@ -10031,11 +10368,11 @@ msgstr ""
 "\n"
 "Ein Ordner auf der Kommandozeile (start.py <Ordner>) wird immer geöffnet.\n"
 
-#: help_topics.py:1089 settings.py:49 settings.py:300 updates.py:82 updates.py:90 updates.py:270
+#: help_topics.py:1107 settings.py:49 settings.py:300 updates.py:82 updates.py:90 updates.py:270
 msgid "Updates"
 msgstr "Updates"
 
-#: help_topics.py:1089
+#: help_topics.py:1107
 msgid ""
 "\n"
 "**This copy** says how Bookbench was installed: with the Windows setup, "
@@ -10083,7 +10420,7 @@ msgstr ""
 "steht fest im Programm. Ohne Anmeldung erlaubt GitHub 60 Anfragen pro "
 "Stunde, weit mehr, als die Suche braucht.\n"
 
-#: help_topics.py:1100
+#: help_topics.py:1118
 msgid ""
 "\n"
 "- **Backup folder** (default: Bookbench Backups in the user folder): books "
@@ -10108,11 +10445,11 @@ msgstr ""
 "einschließlich der Sicherung vor jedem Zurückspielen "
 "([[kobo_sicherungen]]).\n"
 
-#: help_topics.py:1105 settings.py:52 settings.py:368
+#: help_topics.py:1123 settings.py:52 settings.py:368
 msgid "Library and import"
 msgstr "Bibliothek und Import"
 
-#: help_topics.py:1105
+#: help_topics.py:1123
 msgid ""
 "\n"
 "**Folder scheme**\n"
@@ -10156,11 +10493,11 @@ msgstr ""
 "- **Einlese-Zwischenspeicher leeren**: beim nächsten Öffnen werden alle "
 "Bücher neu gelesen.\n"
 
-#: help_topics.py:1114 settings.py:53 settings.py:439 settings.py:987
+#: help_topics.py:1132 settings.py:53 settings.py:439 settings.py:989
 msgid "Advert text"
 msgstr "Werbezeilen"
 
-#: help_topics.py:1114
+#: help_topics.py:1132
 msgid ""
 "\n"
 "Patterns for Remove advert text ([[bibliothek_cleaner]]).\n"
@@ -10185,7 +10522,7 @@ msgstr ""
 "gespeichert.\n"
 "- **Zurück auf die Vorgabe** stellt OceanofPDF.com wieder her.\n"
 
-#: help_topics.py:1122
+#: help_topics.py:1140
 msgid ""
 "\n"
 "- **Subtitle lines per chapter** (default: 1): how many lines below a "
@@ -10209,11 +10546,11 @@ msgstr ""
 "Beides gilt nach dem Neu-Einlesen (F5), weil die Vorschläge beim Einlesen "
 "entstehen. Siehe auch [[kapitel]].\n"
 
-#: help_topics.py:1128 settings.py:55 settings.py:476
+#: help_topics.py:1146 settings.py:55 settings.py:476
 msgid "Blurbs"
 msgstr "Klappentexte"
 
-#: help_topics.py:1128
+#: help_topics.py:1146
 msgid ""
 "\n"
 "The page shows the order of the sources ([[klappentexte_nachschlagen]]).\n"
@@ -10254,7 +10591,7 @@ msgstr ""
 "Die Grenzen gelten für alle Quellen (kostenlose und Claude), nicht für "
 "selbst eingetragenen Text.\n"
 
-#: help_topics.py:1138
+#: help_topics.py:1156
 msgid ""
 "\n"
 "The list of profiles in the order in which they are checked. The first "
@@ -10288,11 +10625,11 @@ msgstr ""
 "Änderungen gelten nach OK. Ändert sich ein Profil, schlägt Claude für "
 "dessen Bücher neu nach; schon gefundene bleiben, wie sie sind.\n"
 
-#: help_topics.py:1148 settings.py:64 settings.py:524
+#: help_topics.py:1166 settings.py:64 settings.py:524
 msgid "Online services"
 msgstr "Online-Dienste"
 
-#: help_topics.py:1148
+#: help_topics.py:1166
 msgid ""
 "\n"
 "Keys for the services Bookbench asks on the internet; both are stored in "
@@ -10351,11 +10688,11 @@ msgstr ""
 "Außerdem nötig: das Paket **anthropic** (pip install anthropic). Was "
 "gesendet wird: [[kosten]].\n"
 
-#: help_topics.py:1161 plugins.py:702 settings.py:58 settings.py:649
+#: help_topics.py:1179 plugins.py:702 settings.py:58 settings.py:649
 msgid "Covers"
 msgstr "Cover"
 
-#: help_topics.py:1161
+#: help_topics.py:1179
 msgid ""
 "\n"
 "**Inserting a new cover** ([[cover_bild]])\n"
@@ -10384,7 +10721,7 @@ msgstr ""
 "- **Cover unter dieser Höhe markieren** (Standard: 800 px, 0 = nie): ⚠ im "
 "Bereich Metadaten und dessen Filter \"Kleines Cover\".\n"
 
-#: help_topics.py:1169
+#: help_topics.py:1187
 msgid ""
 "\n"
 "**Sources** (both free, no key needed; Google Books uses your own key if "
@@ -10414,11 +10751,11 @@ msgstr ""
 "heruntergeladen, mehr dauert also länger. Das Nachschlagen aller fehlenden "
 "Cover nimmt höchstens 3 je Buch und davon das größte.\n"
 
-#: help_topics.py:1178 settings.py:60 settings.py:677
+#: help_topics.py:1196 settings.py:60 settings.py:677
 msgid "Metadata and Calibre"
 msgstr "Metadaten und Calibre"
 
-#: help_topics.py:1178
+#: help_topics.py:1196
 msgid ""
 "\n"
 "**Calibre**\n"
@@ -10479,7 +10816,7 @@ msgstr ""
 "geöffneten Ordners dazu, mit den Bezeichnungen aus Calibre. Die "
 "unerwünschten danach löschen.\n"
 
-#: help_topics.py:1193
+#: help_topics.py:1211
 msgid ""
 "\n"
 "**Detection**\n"
@@ -10523,7 +10860,7 @@ msgstr ""
 "- **Beim Beenden ans Auswerfen erinnern** (Standard: an): nur, wenn in der "
 "Sitzung etwas auf den E-Reader geschrieben wurde ([[kobo_auswerfen]]).\n"
 
-#: help_topics.py:1206
+#: help_topics.py:1224
 msgid ""
 "\n"
 "Only on Linux and macOS.\n"
@@ -10532,10 +10869,10 @@ msgid ""
 "found by itself ([[vorschau]]). **flatpak** always takes the Flatpak "
 "rocks.koreader.KOReader, also when KOReader is installed normally too "
 "([[fehler]]).\n"
-"- **Device shown** (default: automatic): automatic, any Kobo or tolino "
-"model from the list (with size and ppi), or **Own size** with width, height "
-"(pixels in portrait format), ppi and colour screen for other e-readers with "
-"KOReader. See [[vorschau_bildschirm]].\n"
+"- **Device shown** (default: automatic): automatic, any Kobo, tolino, "
+"Kindle or PocketBook model from the list (with size and ppi), or **Own "
+"size** with width, height (pixels in portrait format), ppi and colour "
+"screen for other e-readers with KOReader. See [[vorschau_bildschirm]].\n"
 msgstr ""
 "\n"
 "Nur unter Linux und macOS.\n"
@@ -10544,16 +10881,17 @@ msgstr ""
 "nicht von selbst gefunden wird ([[vorschau]]). **flatpak** nimmt immer das "
 "Flatpak rocks.koreader.KOReader, auch wenn KOReader zusätzlich normal "
 "installiert ist ([[fehler]]).\n"
-"- **Nachgebildetes Gerät** (Standard: automatisch): automatisch, ein Kobo- "
-"oder tolino-Modell aus der Liste (mit Größe und ppi), oder **Eigene Größe** "
-"mit Breite, Höhe (Pixel im Hochformat), ppi und Farbbildschirm für andere "
-"E-Reader mit KOReader. Siehe [[vorschau_bildschirm]].\n"
+"- **Nachgebildetes Gerät** (Standard: automatisch): automatisch, ein Kobo-, "
+"tolino-, Kindle- oder PocketBook-Modell aus der Liste (mit Größe und ppi), "
+"oder **Eigene Größe** mit Breite, Höhe (Pixel im Hochformat), ppi und "
+"Farbbildschirm für andere E-Reader mit KOReader. Siehe "
+"[[vorschau_bildschirm]].\n"
 
-#: help_topics.py:1212 settings.py:65 settings.py:859
+#: help_topics.py:1230 settings.py:65 settings.py:861
 msgid "Advanced"
 msgstr "Erweitert"
 
-#: help_topics.py:1212
+#: help_topics.py:1230
 msgid ""
 "\n"
 "**Files of the program**\n"
@@ -10598,11 +10936,11 @@ msgstr ""
 "Bleiben: geöffnete Ordner, die Liste der Wörterbücher, Fenstergröße, "
 "Sprache und der API-Schlüssel.\n"
 
-#: help_topics.py:1226
+#: help_topics.py:1244
 msgid "Installing and updating"
 msgstr "Installieren und aktualisieren"
 
-#: help_topics.py:1226
+#: help_topics.py:1244
 msgid ""
 "\n"
 "**Installing**\n"
@@ -10700,11 +11038,11 @@ msgstr ""
 "Der **Desktop-KOReader** für die Vorschau (nur Linux) gehört nicht zur "
 "Installation ([[vorschau]]).\n"
 
-#: help_topics.py:1245
+#: help_topics.py:1263
 msgid "Troubleshooting"
 msgstr "Fehlerbehebung"
 
-#: help_topics.py:1245
+#: help_topics.py:1263
 msgid ""
 "\n"
 "**KOReader still shows the old chapter names, blurb or cover**\n"
@@ -10976,7 +11314,7 @@ msgstr "Lese ein …"
 msgid "No new EPUB or KEPUB files found."
 msgstr "Keine neuen EPUB- oder KEPUB-Dateien gefunden."
 
-#: import_window.py:284 library.py:644
+#: import_window.py:284 library.py:651
 msgid "not readable ({fehler})"
 msgstr "nicht lesbar ({fehler})"
 
@@ -11190,75 +11528,75 @@ msgstr "Die Datei ist keine Textdatei."
 msgid "The file only contains data, no patch code."
 msgstr "Die Datei enthält nur Daten, keinen Patch-Code."
 
-#: library.py:188
+#: library.py:190
 msgid "{n} questionable chapter name"
 msgid_plural "{n} questionable chapter names"
 msgstr[0] "{n} fragwürdiger Kapitelname"
 msgstr[1] "{n} fragwürdige Kapitelnamen"
 
-#: library.py:205
+#: library.py:207
 msgid "no table of contents"
 msgstr "kein Verzeichnis"
 
-#: library.py:207
+#: library.py:209
 msgid "no names found"
 msgstr "keine Namen gefunden"
 
-#: library.py:210
+#: library.py:212
 msgid "{n} suggestion"
 msgid_plural "{n} suggestions"
 msgstr[0] "{n} Vorschlag"
 msgstr[1] "{n} Vorschläge"
 
-#: library.py:215
+#: library.py:217
 msgid "without names"
 msgstr "ohne Namen"
 
-#: library.py:215
+#: library.py:217
 msgid "ok ({n} without names)"
 msgstr "ok ({n} ohne Namen)"
 
-#: library.py:464
+#: library.py:466
 msgid "cannot go higher than the top level"
 msgstr "höher als die oberste Ebene geht nicht"
 
-#: library.py:466
+#: library.py:468
 msgid "the first entry must be on the top level"
 msgstr "der erste Eintrag muss auf der obersten Ebene stehen"
 
-#: library.py:468
+#: library.py:470
 msgid "an entry can be at most one level deeper than the one above"
 msgstr "ein Eintrag kann höchstens eine Ebene tiefer stehen als der darüber"
 
-#: library.py:533
+#: library.py:535
 msgid "table of contents not found in nav.xhtml"
 msgstr "Inhaltsverzeichnis in nav.xhtml nicht gefunden"
 
-#: library.py:536 library.py:561 library.py:635
+#: library.py:538 library.py:563 library.py:642
 msgid "{datei} has {n} entries instead of {soll}"
 msgstr "{datei} hat {n} Einträge statt {soll}"
 
-#: library.py:557
+#: library.py:559
 msgid "navMap not found in toc.ncx"
 msgstr "navMap in toc.ncx nicht gefunden"
 
-#: library.py:633
+#: library.py:640
 msgid "{datei} has an unusual structure"
 msgstr "{datei} hat einen ungewöhnlichen Aufbau"
 
-#: library.py:711
+#: library.py:718
 msgid "levels cannot be changed: {grund}"
 msgstr "Ebenen nicht änderbar: {grund}"
 
-#: library.py:725
+#: library.py:732
 msgid "the new cover is not a readable image"
 msgstr "das neue Cover ist kein lesbares Bild"
 
-#: library.py:729
+#: library.py:736
 msgid "the new cover has the wrong format ({neu} instead of {alt})"
 msgstr "das neue Cover hat das falsche Format ({neu} statt {alt})"
 
-#: library.py:735 library.py:754
+#: library.py:742 library.py:761
 msgid "the metadata file has an unusual format"
 msgstr "Metadaten-Datei hat ein ungewöhnliches Format"
 
@@ -11330,7 +11668,7 @@ msgstr "Kapitel geändert"
 msgid "Look up metadata"
 msgstr "Metadaten nachschlagen"
 
-#: lookup_window.py:72 settings.py:1034
+#: lookup_window.py:72 settings.py:1036
 msgid "Author:"
 msgstr "Autor:"
 
@@ -11400,201 +11738,213 @@ msgstr[1] ""
 "Nachschlagen fertig: {erledigt} von {n} Büchern geändert, noch nicht "
 "gespeichert (Strg+S)."
 
-#: markers.py:22
+#: markers.py:23
 msgid "{n} book cannot be read"
 msgstr "{n} Buch nicht lesbar"
 
-#: markers.py:22
+#: markers.py:23
 msgid "{n} books cannot be read"
 msgstr "{n} Bücher nicht lesbar"
 
-#: markers.py:23
+#: markers.py:24
 msgid "{n} book with questionable chapter names"
 msgstr "{n} Buch mit fragwürdigen Kapitelnamen"
 
-#: markers.py:23
+#: markers.py:24
 msgid "{n} books with questionable chapter names"
 msgstr "{n} Bücher mit fragwürdigen Kapitelnamen"
 
-#: markers.py:24
+#: markers.py:25
 msgid "{n} book with chapter suggestions"
 msgstr "{n} Buch mit Kapitelvorschlägen"
 
-#: markers.py:24
+#: markers.py:25
 msgid "{n} books with chapter suggestions"
 msgstr "{n} Bücher mit Kapitelvorschlägen"
 
-#: markers.py:25
+#: markers.py:26
 msgid "{n} book without blurb"
 msgstr "{n} Buch ohne Klappentext"
 
-#: markers.py:25
+#: markers.py:26
 msgid "{n} books without blurb"
 msgstr "{n} Bücher ohne Klappentext"
 
-#: markers.py:26
+#: markers.py:27
 msgid "{n} book without cover"
 msgstr "{n} Buch ohne Cover"
 
-#: markers.py:26
+#: markers.py:27
 msgid "{n} books without cover"
 msgstr "{n} Bücher ohne Cover"
 
-#: markers.py:27
+#: markers.py:28
 msgid "{n} small cover"
 msgstr "{n} kleines Cover"
 
-#: markers.py:27
+#: markers.py:28
 msgid "{n} small covers"
 msgstr "{n} kleine Cover"
 
-#: markers.py:28
+#: markers.py:29
 msgid "{n} book differs from Calibre"
 msgstr "{n} Buch weicht von Calibre ab"
 
-#: markers.py:28
+#: markers.py:29
 msgid "{n} books differ from Calibre"
 msgstr "{n} Bücher weichen von Calibre ab"
 
-#: markers.py:29
+#: markers.py:30
 msgid "{n} book with missing or invalid data (language, ISBN)"
 msgstr "{n} Buch mit fehlenden oder ungültigen Angaben (Sprache, ISBN)"
 
-#: markers.py:30
+#: markers.py:31
 msgid "{n} books with missing or invalid data (language, ISBN)"
 msgstr "{n} Bücher mit fehlenden oder ungültigen Angaben (Sprache, ISBN)"
 
-#: markers.py:31
+#: markers.py:32
+msgid "{n} book with EPUB problems"
+msgstr "{n} Buch mit EPUB-Problemen"
+
+#: markers.py:32
+msgid "{n} books with EPUB problems"
+msgstr "{n} Bücher mit EPUB-Problemen"
+
+#: markers.py:33
 msgid "{n} series with gaps in its numbering"
 msgstr "{n} Reihe mit Lücken in der Nummerierung"
 
-#: markers.py:32
+#: markers.py:34
 msgid "{n} series with gaps in their numbering"
 msgstr "{n} Reihen mit Lücken in der Nummerierung"
 
-#: markers.py:33
+#: markers.py:35
 msgid "{n} word looked up without result"
 msgstr "{n} nachgeschlagenes Wort ohne Eintrag"
 
-#: markers.py:33
+#: markers.py:35
 msgid "{n} words looked up without result"
 msgstr "{n} nachgeschlagene Wörter ohne Eintrag"
 
-#: markers.py:34
+#: markers.py:36
 msgid "{n} dictionary missing or outdated on the e-reader"
 msgstr "{n} Wörterbuch fehlt oder veraltet auf dem E-Reader"
 
-#: markers.py:35
+#: markers.py:37
 msgid "{n} dictionaries missing or outdated on the e-reader"
 msgstr "{n} Wörterbücher fehlen oder sind veraltet auf dem E-Reader"
 
-#: markers.py:36
+#: markers.py:38
 msgid "{n} book changed on the computer and on the e-reader"
 msgstr "{n} Buch auf dem Rechner und dem E-Reader geändert"
 
-#: markers.py:37
+#: markers.py:39
 msgid "{n} books changed on the computer and on the e-reader"
 msgstr "{n} Bücher auf dem Rechner und dem E-Reader geändert"
 
-#: markers.py:38
+#: markers.py:40
 msgid "{n} book to sync between computer and e-reader"
 msgstr "{n} Buch zwischen Rechner und E-Reader abzugleichen"
 
-#: markers.py:39
+#: markers.py:41
 msgid "{n} books to sync between computer and e-reader"
 msgstr "{n} Bücher zwischen Rechner und E-Reader abzugleichen"
 
-#: markers.py:40
+#: markers.py:42
 msgid "{n} book with unsaved changes"
 msgstr "{n} Buch mit ungespeicherten Änderungen"
 
-#: markers.py:40
+#: markers.py:42
 msgid "{n} books with unsaved changes"
 msgstr "{n} Bücher mit ungespeicherten Änderungen"
 
-#: markers.py:41 markers.py:41
+#: markers.py:43 markers.py:43
 msgid "connected"
 msgstr "angeschlossen"
 
-#: markers.py:44 settings.py:243
+#: markers.py:46 settings.py:243
 msgid "Sidebar"
 msgstr "Seitenleiste"
 
-#: markers.py:44
+#: markers.py:46
 msgid "Book lists"
 msgstr "Bücherlisten"
 
-#: markers.py:48
+#: markers.py:50
 msgid "Book cannot be read"
 msgstr "Buch nicht lesbar"
 
-#: markers.py:48
+#: markers.py:50
 msgid "Questionable chapter names"
 msgstr "Fragwürdige Kapitelnamen"
 
-#: markers.py:49
+#: markers.py:51
 msgid "Chapter suggestions"
 msgstr "Kapitelvorschläge"
 
-#: markers.py:51
+#: markers.py:53
 msgid "Language or ISBN missing/invalid"
 msgstr "Sprache oder ISBN fehlt/ungültig"
 
-#: markers.py:51
+#: markers.py:53
+msgid "EPUB problems"
+msgstr "EPUB-Probleme"
+
+#: markers.py:53
 msgid "Gaps in a series"
 msgstr "Lücken in einer Reihe"
 
-#: markers.py:51
+#: markers.py:53
 msgid "Words without result"
 msgstr "Wörter ohne Eintrag"
 
-#: markers.py:52
+#: markers.py:54
 msgid "Dictionaries on the e-reader"
 msgstr "Wörterbücher auf dem E-Reader (fehlen/veraltet)"
 
-#: markers.py:52
+#: markers.py:54
 msgid "Unsaved changes"
 msgstr "Ungespeicherte Änderungen"
 
-#: markers.py:53
+#: markers.py:55
 msgid "E-reader connected"
 msgstr "E-Reader angeschlossen"
 
-#: markers.py:53
+#: markers.py:55
 msgid "Books to sync with the e-reader"
 msgstr "Bücher mit dem E-Reader abzugleichen"
 
-#: markers.py:54
+#: markers.py:56
 msgid "Changed on both sides (sync)"
 msgstr "Auf beiden Seiten geändert (Abgleich)"
 
-#: markers.py:88
+#: markers.py:90
 msgid "{n} chapter suggestion"
 msgid_plural "{n} chapter suggestions"
 msgstr[0] "{n} Kapitelvorschlag"
 msgstr[1] "{n} Kapitelvorschläge"
 
-#: markers.py:117
+#: markers.py:119
 msgid "no blurb (Calibre has one: From Calibre)"
 msgstr "kein Klappentext (in Calibre vorhanden: Aus Calibre)"
 
-#: markers.py:118
+#: markers.py:120
 msgid "no blurb"
 msgstr "kein Klappentext"
 
-#: markers.py:149
+#: markers.py:151
 msgid "small cover ({w} × {h} px)"
 msgstr "kleines Cover ({w} × {h} px)"
 
-#: markers.py:212
+#: markers.py:214
 msgid "differs from Calibre: {felder}"
 msgstr "weicht von Calibre ab: {felder}"
 
-#: markers.py:217
+#: markers.py:219
 msgid "ISBN not valid"
 msgstr "ISBN ungültig"
 
-#: markers.py:219
+#: markers.py:221
 msgid "no language"
 msgstr "keine Sprache"
 
@@ -13080,7 +13430,7 @@ msgstr ""
 "aktive Profil, das zum Buch passt; Reihenfolge mit Höher/Tiefer. "
 "Doppelklick bearbeitet."
 
-#: settings.py:512 settings.py:1030
+#: settings.py:512 settings.py:1032
 msgid "Applies to"
 msgstr "Gilt für"
 
@@ -13474,28 +13824,34 @@ msgstr "Automatisch (Gerät des Profils, sonst der angeschlossene E-Reader)"
 #: settings.py:825
 msgid ""
 "Size and pixel density of the window, and colour or black and white. Tolino "
-"devices from 2024 on are Kobo hardware and are listed too."
+"devices from 2024 on are Kobo hardware and are listed too. Kindle and "
+"PocketBook: Automatic takes the model and screen size from KOReader's log "
+"on the e-reader (once KOReader has run there); models whose screen size is "
+"not known are only available that way."
 msgstr ""
 "Größe und Pixeldichte des Fensters, dazu Farbe oder Schwarzweiß. "
-"Tolino-Geräte ab 2024 sind Kobo-Hardware und stehen mit in der Liste."
+"Tolino-Geräte ab 2024 sind Kobo-Hardware und stehen mit in der Liste. "
+"Kindle und PocketBook: Automatisch nimmt Modell und Bildschirmgröße aus "
+"KOReaders Log auf dem E-Reader (sobald KOReader dort einmal lief); Modelle "
+"mit unbekannter Bildschirmgröße gibt es nur so."
 
-#: settings.py:833
+#: settings.py:835
 msgid "Width:"
 msgstr "Breite:"
 
-#: settings.py:833
+#: settings.py:835
 msgid "Height:"
 msgstr "Höhe:"
 
-#: settings.py:834
+#: settings.py:836
 msgid "ppi:"
 msgstr "ppi:"
 
-#: settings.py:844
+#: settings.py:846
 msgid "Colour screen"
 msgstr "Farbbildschirm"
 
-#: settings.py:847
+#: settings.py:849
 msgid ""
 "Pixels in portrait format. For other e-readers with KOReader: see the "
 "maker's data sheet."
@@ -13503,23 +13859,23 @@ msgstr ""
 "Pixel im Hochformat. Für andere E-Reader mit KOReader: siehe Datenblatt des "
 "Herstellers."
 
-#: settings.py:860
+#: settings.py:862
 msgid "Files of the program"
 msgstr "Dateien des Programms"
 
-#: settings.py:864
+#: settings.py:866
 msgid "Chapter decisions"
 msgstr "Kapitel-Entscheidungen"
 
-#: settings.py:865 settings.py:876 settings.py:902
+#: settings.py:867 settings.py:878 settings.py:904
 msgid "Blurb cache"
 msgstr "Klappentext-Zwischenspeicher"
 
-#: settings.py:871
+#: settings.py:873
 msgid "Open settings folder"
 msgstr "Einstellungsordner öffnen"
 
-#: settings.py:873
+#: settings.py:875
 msgid ""
 "The chapter decisions remember which names were applied, so they are "
 "suggested again for other copies of the same book. The cache holds "
@@ -13531,27 +13887,27 @@ msgstr ""
 "Zwischenspeicher hält nachgeschlagene Klappentexte und was schon versucht "
 "wurde, damit erneutes Nachschlagen nichts kostet."
 
-#: settings.py:880
+#: settings.py:882
 msgid "Empty …"
 msgstr "Leeren …"
 
-#: settings.py:883
+#: settings.py:885
 msgid "Afterwards everything is looked up again (and Claude costs again)."
 msgstr "Danach wird alles neu nachgeschlagen (und Claude kostet wieder)."
 
-#: settings.py:884
+#: settings.py:886
 msgid "Export and import"
 msgstr "Exportieren und Importieren"
 
-#: settings.py:886
+#: settings.py:888
 msgid "Export settings …"
 msgstr "Einstellungen exportieren …"
 
-#: settings.py:887
+#: settings.py:889
 msgid "Import settings …"
 msgstr "Einstellungen importieren …"
 
-#: settings.py:889
+#: settings.py:891
 msgid ""
 "A JSON file, e.g. to take the settings to another computer. It contains the "
 "API keys. Importing replaces the current settings, the language included."
@@ -13560,15 +13916,15 @@ msgstr ""
 "mitzunehmen. Sie enthält die API-Schlüssel. Importieren ersetzt die "
 "aktuellen Einstellungen, auch die Sprache."
 
-#: settings.py:891 settings.py:940
+#: settings.py:893 settings.py:942
 msgid "Reset"
 msgstr "Zurücksetzen"
 
-#: settings.py:892
+#: settings.py:894
 msgid "Reset all settings …"
 msgstr "Alle Einstellungen zurücksetzen …"
 
-#: settings.py:893
+#: settings.py:895
 msgid ""
 "Everything back to the defaults. Kept: opened folders, the list of "
 "dictionaries, window size, language and the API keys."
@@ -13576,62 +13932,62 @@ msgstr ""
 "Alles zurück auf den Standard. Bleiben: geöffnete Ordner, die Liste der "
 "Wörterbücher, Fenstergröße, Sprache und die API-Schlüssel."
 
-#: settings.py:902
+#: settings.py:904
 msgid "Empty the blurb cache?"
 msgstr "Klappentext-Zwischenspeicher leeren?"
 
-#: settings.py:909 settings.py:917
+#: settings.py:911 settings.py:919
 msgid "Export settings"
 msgstr "Einstellungen exportieren"
 
-#: settings.py:919
+#: settings.py:921
 msgid "Settings exported: {datei}"
 msgstr "Einstellungen exportiert: {datei}"
 
-#: settings.py:922 settings.py:931
+#: settings.py:924 settings.py:933
 msgid "Import settings"
 msgstr "Einstellungen importieren"
 
-#: settings.py:929
+#: settings.py:931
 msgid "not a settings file"
 msgstr "keine Einstellungsdatei"
 
-#: settings.py:937
+#: settings.py:939
 msgid "Settings imported from {datei}."
 msgstr "Einstellungen importiert aus {datei}."
 
-#: settings.py:940
+#: settings.py:942
 msgid "Reset all settings to the defaults?"
 msgstr "Alle Einstellungen auf den Standard zurücksetzen?"
 
-#: settings.py:947
+#: settings.py:949
 msgid "All settings reset to the defaults."
 msgstr "Alle Einstellungen auf den Standard zurückgesetzt."
 
-#: settings.py:987
+#: settings.py:989
 msgid "The patterns were not saved: {fehler}"
 msgstr "Die Muster wurden nicht gespeichert: {fehler}"
 
-#: settings.py:994
+#: settings.py:996
 msgid ""
 "The folder scheme of this library is not valid and was not saved: {vorlage}"
 msgstr ""
 "Das Ordnerschema dieser Bibliothek ist ungültig und wurde nicht "
 "gespeichert: {vorlage}"
 
-#: settings.py:1015
+#: settings.py:1017
 msgid "Source profile"
 msgstr "Quellprofil"
 
-#: settings.py:1025
+#: settings.py:1027
 msgid "Active"
 msgstr "Aktiv"
 
-#: settings.py:1034
+#: settings.py:1036
 msgid "Publisher:"
 msgstr "Verlag:"
 
-#: settings.py:1039
+#: settings.py:1041
 msgid ""
 "Parts of names, separated by commas. One match is enough. All empty: every "
 "book."
@@ -13639,15 +13995,15 @@ msgstr ""
 "Namensteile, durch Komma getrennt. Ein Treffer reicht. Alles leer: jedes "
 "Buch."
 
-#: settings.py:1040
+#: settings.py:1042
 msgid "Where Claude looks"
 msgstr "Wo Claude sucht"
 
-#: settings.py:1041
+#: settings.py:1043
 msgid "Pages to fetch (one address per line, in this order):"
 msgstr "Abzurufende Seiten (eine Adresse je Zeile, in dieser Reihenfolge):"
 
-#: settings.py:1046
+#: settings.py:1048
 msgid ""
 "Placeholders: {title}, {author}, {series} as a wiki page name, {title_q} "
 "and {author_q} for search addresses, {base} = title without \"Omnibus\". "
@@ -13657,15 +14013,15 @@ msgstr ""
 "{author_q} für Suchadressen, {base} = Titel ohne \"Omnibus\". Leer: nur "
 "suchen."
 
-#: settings.py:1050
+#: settings.py:1052
 msgid "Further allowed sites:"
 msgstr "Weitere erlaubte Seiten:"
 
-#: settings.py:1051
+#: settings.py:1053
 msgid "Section with the blurb:"
 msgstr "Abschnitt mit dem Klappentext:"
 
-#: settings.py:1056
+#: settings.py:1058
 msgid ""
 "Further sites separated by commas, e.g. tor.com; the sites of the addresses "
 "above are always allowed. Section and topic are optional hints for Claude, "
@@ -13675,11 +14031,11 @@ msgstr ""
 "oben sind immer erlaubt. Abschnitt und Thema sind freiwillige Hinweise für "
 "Claude, z. B. \"Official Description\" oder \"Star Wars\"."
 
-#: settings.py:1059
+#: settings.py:1061
 msgid "Web search if no page fits"
 msgstr "Websuche, wenn keine Seite passt"
 
-#: settings.py:1062
+#: settings.py:1064
 msgid "Only in the allowed sites; without any, on the whole web."
 msgstr "Nur in den erlaubten Seiten; ohne welche im ganzen Netz."
 

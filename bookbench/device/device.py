@@ -199,13 +199,14 @@ def _lesen(pfad):
 
 
 def geraet_info(wurzel):
-    """Angaben zum Gerät als dict; fehlende Werte sind leer. Modell, Seriennummer und
-    Firmware gibt es nur beim Kobo (.kobo/version), Kindle und PocketBook legen dafür
-    nichts Lesbares aufs Laufwerk."""
+    """Angaben zum Gerät als dict; fehlende Werte sind leer. Seriennummer und Firmware gibt es nur beim
+    Kobo (.kobo/version). Das Modell von Kindle und PocketBook und die Auflösung ("WxH", alle Arten) stehen
+    seit 2.5-beta2 aus KOReaders crash.log (device/models.aus_koreader_log), wenn KOReader dort schon lief."""
     w = Path(wurzel)
     art = art_von(w)
     info = {"wurzel": str(w), "art": art, "artname": art_name(art), "seriennummer": "", "firmware": "",
-            "modell": art_name(art), "modellnummer": "", "koreader": "", "frei": None, "gesamt": None}
+            "modell": art_name(art), "modellnummer": "", "aufloesung": "", "koreader": "", "frei": None,
+            "gesamt": None}
     if art == "kobo":
         version = _lesen(w / ".kobo" / "version")
         felder = version.split(",")
@@ -219,12 +220,33 @@ def geraet_info(wurzel):
     if ko.is_dir():
         rev = _lesen(ko / "git-rev")
         info["koreader"] = rev.split("-")[0] if rev else _("installed")
+        name, aufl = "", None
+        for log in ("crash.log", "crash.prev.log"):
+            name, aufl = km.aus_koreader_log(_log_ende(ko / log))
+            if name:
+                break
+        if aufl:
+            info["aufloesung"] = f"{aufl[0]}x{aufl[1]}"
+        if art != "kobo" and name:
+            info["modellnummer"] = name
+            info["modell"] = km.name(name) or f"{art_name(art)} ({name})"
     try:
         du = shutil.disk_usage(w)
         info["frei"], info["gesamt"] = du.free, du.total
     except OSError:
         pass
     return info
+
+
+def _log_ende(pfad, groesse=256 * 1024):
+    """Das Ende einer Logdatei (crash.log kann groß werden), sonst ""."""
+    try:
+        with open(pfad, "rb") as f:
+            f.seek(0, os.SEEK_END)
+            f.seek(max(0, f.tell() - groesse))
+            return f.read().decode("utf-8", "replace")
+    except OSError:
+        return ""
 
 
 def groesse_text(n):

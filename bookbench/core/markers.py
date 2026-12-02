@@ -11,11 +11,12 @@ Texte und welche Marken ein Buch hat - ohne Oberfläche. Zeichnen: ui/markers.py
   kapitel(b)       Marken eines Buchs im Bereich Kapitel (auch Seitenleiste)
   zaehlen(buecher, marken_fn)   [(kennung, anzahl)] für die Seitenleiste
   metadaten(b, e), bibliothek(b, e)   Marken des Bereichs Metadaten bzw. der Bibliothek (seit 2.0-beta2),
+  epub(b)          Marke der EPUB-Prüfung (seit 2.5-beta2, nur Bibliothek)
                    dazu klappentext_*, cover_*, meta_* (Stand eines Buchs ohne Oberfläche)
 """
 from bookbench.i18n import N_, _, ngettext
 
-ORDNUNG = ("unlesbar", "kapitel", "vorschlag", "klappentext", "cover", "cover_klein", "calibre", "angaben", "luecke",
+ORDNUNG = ("unlesbar", "kapitel", "vorschlag", "klappentext", "cover", "cover_klein", "calibre", "angaben", "epub", "luecke",
            "woerterbuch", "ereader", "konflikt", "abgleich", "ungespeichert", "verbunden")
 # Stufe, (Einzahl, Mehrzahl) für die Seitenleiste
 ARTEN = {
@@ -28,6 +29,7 @@ ARTEN = {
     "calibre": ("pruefen", (N_("{n} book differs from Calibre"), N_("{n} books differ from Calibre"))),
     "angaben": ("pruefen", (N_("{n} book with missing or invalid data (language, ISBN)"),
                             N_("{n} books with missing or invalid data (language, ISBN)"))),
+    "epub": ("pruefen", (N_("{n} book with EPUB problems"), N_("{n} books with EPUB problems"))),
     "luecke": ("pruefen", (N_("{n} series with gaps in its numbering"),
                          N_("{n} series with gaps in their numbering"))),
     "woerterbuch": ("pruefen", (N_("{n} word looked up without result"), N_("{n} words looked up without result"))),
@@ -48,7 +50,7 @@ NAMEN = {
     "unlesbar": N_("Book cannot be read"), "kapitel": N_("Questionable chapter names"),
     "vorschlag": N_("Chapter suggestions"), "klappentext": N_("No blurb"), "cover": N_("No cover"),
     "cover_klein": N_("Small cover"), "calibre": N_("Differs from Calibre"),
-    "angaben": N_("Language or ISBN missing/invalid"), "luecke": N_("Gaps in a series"), "woerterbuch": N_("Words without result"),
+    "angaben": N_("Language or ISBN missing/invalid"), "epub": N_("EPUB problems"), "luecke": N_("Gaps in a series"), "woerterbuch": N_("Words without result"),
     "ereader": N_("Dictionaries on the e-reader"), "ungespeichert": N_("Unsaved changes"),
     "verbunden": N_("E-reader connected"), "abgleich": N_("Books to sync with the e-reader"),
     "konflikt": N_("Changed on both sides (sync)"),
@@ -226,4 +228,13 @@ def bibliothek(b, e):
     """Marken in der Bibliothek: alles, was die Bereiche melden (Kapitel ohne Vorschläge, Metadaten)."""
     if b.fehler:
         return [("unlesbar", b.fehler)]
-    return [m for m in kapitel(b) if m[0] != "vorschlag"] + metadaten(b, e)
+    return [m for m in kapitel(b) if m[0] != "vorschlag"] + metadaten(b, e) + epub(b)
+
+
+def epub(b):
+    """Marke "epub" (seit 2.5-beta2): Befunde der EPUB-Prüfung beim Einlesen, Text = Arten mit Anzahl."""
+    from bookbench.core import epub_check
+    probleme = getattr(b, "epub_probleme", None) or []
+    if not probleme or b.fehler:
+        return []
+    return [("epub", ", ".join(f"{_(epub_check.ART_NAMEN.get(k, k))} ({n})" for k, n in probleme))]

@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-blurb_compare_window.py - Fenster „Klappentexte vergleichen“ (seit 2.5-beta1). Logik in core/blurb_compare.py.
+blurb_compare_window.py - Fenster „Klappentext nachschlagen“ (seit 2.5-beta1). Logik in core/blurb_compare.py.
+Öffnet sich wie die Cover-Auswahl, wenn der Knopf „Nachschlagen“ mehr als einen Treffer hat (App.klappentext_
+nachschlagen, Gefundenes kommt als vorab mit, es wird nicht neu gesucht), oder über Mehrere Bücher ▾ >
+Klappentexte nachschlagen … als Durchlauf (dann sucht es je Buch selbst).
 
 Links alle Fassungen des Klappentexts: was noch nicht gespeichert ist, die Datei, Calibre, frühere Treffer aus dem
 Zwischenspeicher und die Treffer von Google Books/Open Library (beim Öffnen in der Sprache des Buchs und der
@@ -14,7 +17,8 @@ als übernommen ein (gelb, Strg+S speichert), wie das Nachschlagefenster.
 
 Mehrere Bücher: Durchlauf mit „Übernehmen und weiter“ (Strg+Enter) bzw. „Überspringen“.
 
-  VergleichFenster(app, bereich, buecher)     bereich = MetadatenBereich; open() zeigt es (modal, nicht blockierend)
+  VergleichFenster(app, bereich, buecher, vorab=None)   bereich = MetadatenBereich; open() zeigt es (modal, nicht
+                                                        blockierend); vorab {"fassungen", "gesucht", "stand"}
 """
 import html
 from types import SimpleNamespace
@@ -39,8 +43,9 @@ def woerter(text):
 
 
 class VergleichFenster(QDialog):
-    def __init__(self, app, bereich, buecher):
+    def __init__(self, app, bereich, buecher, vorab=None):
         super().__init__(app)
+        self.vorab = vorab
         self.app, self.bereich = app, bereich
         self.buecher = [b for b in buecher if not b.fehler]
         self.i = 0
@@ -51,7 +56,7 @@ class VergleichFenster(QDialog):
         self.gesucht = set()                 # Sprachen, in denen schon gesucht wurde
         self.claude_laeuft = False
         self.quelle = ""                     # Herkunft der zuletzt genommenen Fassung
-        self.setWindowTitle(_("Compare blurbs"))
+        self.setWindowTitle(_("Look up blurbs") if len(buecher) > 1 else _("Look up blurb"))
         self.setModal(True)
         self.resize(1100, 720)
         lay = QVBoxLayout(self)
@@ -184,8 +189,22 @@ class VergleichFenster(QDialog):
         self._claude_knopf()
         self._ergebnis_geaendert()
         self.stand.setText("")
+        vorab, self.vorab = self.vorab, None
+        if vorab is not None:                          # schon gesucht (Knopf Nachschlagen): nicht noch einmal
+            self.roh += vorab.get("fassungen", [])
+            self.gesucht = set(vorab.get("gesucht", ()))
+            self._liste_fuellen(waehlen=self._erste_gefundene())
+            self.stand.setText(vorab.get("stand", ""))
+            return
         for sp, abweichend in kbc.sprachen(b, self.app.e):
             self.suchen(sp if abweichend else "")
+
+    def _erste_gefundene(self):
+        """Die erste Fassung, die nicht schon im Buch steht (sonst 0)."""
+        for i, f in enumerate(self.fassungen):
+            if not {kbc.ART_JETZT, kbc.ART_DATEI} & set(f.get("arten", [f["art"]])):
+                return i
+        return 0
 
     # ================================================================ Liste
     def _liste_fuellen(self, waehlen=None):
@@ -317,11 +336,7 @@ class VergleichFenster(QDialog):
             return
         self.gesucht.add(schl)
         lauf = self.lauf
-        w = km.meta_aktuell(b)
-        titel = w.get("titel", "") or b.titel
-        from bookbench.core import metadata as kme
-        autor = kme.liste(w.get("autoren", "") or b.autor)[0] if (w.get("autoren") or b.autor) else ""
-        isbn = w.get("isbn", "")
+        titel, autor, isbn = kbc.suchwerte(b)
         from bookbench.core import blurb_lookup as kbl
         kbl.einstellungen_anwenden(self.app.e)
         self.stand.setText(_("Searching …"))

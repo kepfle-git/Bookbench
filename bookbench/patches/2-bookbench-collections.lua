@@ -24,7 +24,7 @@ order, title, table of contents entry). Reading state of the stories is kept in
 settings/bookbench_stories_state.lua, which Bookbench reads back.
 
 Install: copy into koreader/patches/ on the e-reader and restart KOReader.
-Only for reflowable books (EPUB). Everything is wrapped in pcall: if KOReader changes its
+Only for reflowable books (EPUB, KEPUB). Everything is wrapped in pcall: if KOReader changes its
 insides, the stories simply do not show up, nothing else breaks.
 ]]
 
@@ -50,7 +50,7 @@ local DE = {
     ["Open story"] = "Geschichte öffnen",
     ["Open the book normally"] = "Buch normal öffnen",
     ["Read on in this book"] = "In diesem Buch weiterlesen",
-    ["Stories need a reflowable book (EPUB)."] = "Geschichten brauchen ein Buch mit fließendem Text (EPUB).",
+    ["Stories need a reflowable book (EPUB or KEPUB)."] = "Geschichten brauchen ein Buch mit fließendem Text (EPUB oder KEPUB).",
     ["Story: %1"] = "Geschichte: %1",
     ["in %1"] = "in %1",
     ["story"] = "Geschichte",
@@ -331,7 +331,7 @@ end
 
 function StoryModule:start(s)
     if not self.ui.rolling or not self.ui.toc then
-        UIManager:show(require("ui/widget/infomessage"):new{ text = _("Stories need a reflowable book (EPUB).") })
+        UIManager:show(require("ui/widget/infomessage"):new{ text = _("Stories need a reflowable book (EPUB or KEPUB).") })
         return
     end
     if self.story then                                    -- another story of the same anthology

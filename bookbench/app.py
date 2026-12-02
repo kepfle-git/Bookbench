@@ -265,6 +265,7 @@ class App(QMainWindow):
         b.addSeparator()
         eintrag(_("Look up metadata …"), lambda: self.metadaten_nachschlagen(), (M,))
         eintrag(_("Look up blurb"), self.klappentext_nachschlagen, (M,))
+        eintrag(_("Compare blurbs …"), lambda: self.metadaten.klappentexte_vergleichen(), (M,))
         eintrag(_("Look up all missing blurbs"), self.klappentexte_alle, (M, B))
         b.addSeparator()
         eintrag(_("Cover from file …"), lambda: self.cover_aktion("aus_datei"), (M,))

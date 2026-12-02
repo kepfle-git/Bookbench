@@ -399,10 +399,11 @@ Select several books in the list on the left: **Ctrl+click** adds or removes a b
 - Blurb and cover stay empty while several books are selected; they are edited one book at a time.
 
 **Several books ▾** (toolbar)
+- **Compare blurbs …**: goes through the selected books one after another in the window for comparing blurbs ([[klappentexte_vergleichen]]).
 - **Number series …**: numbers the selected books in the order of the list, from a start value with a step (0.5 gives 1, 1.5, 2 …). Optionally gives them all the same series; empty keeps each book's series. Sort or filter the list first if the order is not right.
 - **Search and replace …**: in one field of the selected books (with one book selected: only that one). Without **regular expression** the text is taken literally; with it, \\1 in the replacement inserts the first group. **Match case** is off by default. The window counts the books with a match.
 - **Author sort from authors**: sets the author sort the way Calibre does by default ("Dan Abnett & Nick Kyme" → "Abnett, Dan & Kyme, Nick").
-- All three show the preview first, like Apply.
+- Number series, search and replace and author sort show the preview first, like Apply.
 """)),
     ("metadaten", "metadaten_calibre", N_("Calibre and KOReader"), N_("""
 **Calibre**
@@ -443,7 +444,7 @@ The blurb is below the form in the Metadata area. The text can be edited directl
 
 - Books without a blurb have a **speech bubble** in the list. If Calibre has a description for the book, the status bar says so when the mouse is over it; the filter **Blurb only in Calibre** lists these books.
 - **Apply** (Ctrl+Enter) applies the text together with the form, **Discard** restores both from the file. An empty field applied = remove the blurb.
-- **Look up** and **From Calibre** are small buttons above the text; **Complete ▾** in the toolbar looks up all missing blurbs. The window **Look up …** (toolbar) shows the blurbs of several editions to choose from, also in another language ([[metadaten_nachschlagen]]).
+- **Look up**, **Compare …** and **From Calibre** are small buttons above the text; **Complete ▾** in the toolbar looks up all missing blurbs. The window **Look up …** (toolbar) shows the blurbs of several editions to choose from, also in another language ([[metadaten_nachschlagen]]). **Compare …** puts every version of the blurb side by side - file, Calibre, earlier look-ups, the free sources in several languages and Claude - and lets you build the text from them ([[klappentexte_vergleichen]]).
 - Below the text: where it comes from. This is also saved in the EPUB (meta bookbench:blurb-source) and shown in the Blurb column of the library.
 
 After saving, re-read the book information in KOReader (Cover browser > Extract and cache book information), otherwise Bookshelf still shows the old state.
@@ -451,6 +452,7 @@ After saving, re-read the book information in KOReader (Cover browser > Extract 
 **More**
 - [[suche_filter]]
 - [[klappentexte_nachschlagen]]
+- [[klappentexte_vergleichen]]
 - [[klappentexte_profile]]
 """)),
     ("klappentexte", "klappentexte_nachschlagen", N_("Looking up blurbs"), N_("""
@@ -477,6 +479,21 @@ A quota or network error is not remembered as tried; the next look-up asks that 
 What was found and what was already tried is in **blurbs_cache.json** ([[dateien]]). Looking up again costs nothing. Another preferred language has entries of its own, so an English hit does not stop the German look-up. If a profile is changed, Claude tries again for the books it covers; the free sources are asked again only after a network error. The cache can be emptied: [[einst_erweitert]].
 
 Claude needs an API key and the package **anthropic** (pip install anthropic): [[einst_online]].
+""")),
+    ("klappentexte", "klappentexte_vergleichen", N_("Comparing blurbs"), N_("""
+**Compare …** (above the blurb, Edit menu, or Several books ▾ for the selected books) opens a window with every version of the blurb of a book:
+- **Not yet saved** (if you changed it), **In the file**, **Calibre** (with the Calibre comparison on) and **Earlier look-up** from the cache ([[klappentexte_nachschlagen]]) - shown at once, no network needed.
+- **Google Books** and **Open Library**: searched when the window opens, in the book's language and in the preferred language ([[einst_klappentexte]]). **Search in:** asks them in another language as well. Free.
+- **Claude**: only when you press **Ask Claude**, with the source profile that fits the book (the tooltip shows the profile and about what it costs). A hit goes into the cache, an earlier hit there is not replaced.
+
+Versions with the same text are one entry (e.g. "In the file = Calibre"), so you see who agrees. Each entry shows its number of words and how close it is to the result.
+
+**Building the result**
+- On the right the chosen version. **Mark differences to the result** highlights the words the result does not have yet; words only in the result are not shown, so the text stays exactly the version.
+- Below it the **result**, at first the book's current blurb, and editable. **Use this version** (or a double-click in the list) replaces it; **Insert selection** puts the text selected above at the cursor - so a blurb can be put together from several versions, e.g. the first paragraph from the publisher and the second from Calibre.
+- **Apply** puts the result into the book like the blurb field (yellow, Ctrl+S saves, with a backup). The source saved with it is the one of the version you took last. An unchanged result changes nothing.
+
+**Several books**: select them in the list (Ctrl/Shift+click), then **Several books ▾ > Compare blurbs …**. **Apply and next** (Ctrl+Enter) and **Skip** go through them one after another; the status bar says at the end how many changed.
 """)),
     ("klappentexte", "klappentexte_profile", N_("Source profiles"), N_("""
 A source profile tells Claude where to look for a blurb. They are set up under Settings > Books > Blurbs > Source profiles ([[einst_klappentexte_profile]]). The **first active profile that fits** the book is used.
@@ -611,7 +628,7 @@ A KOReader collection can only hold whole files. With Bookbench's patch **2-book
 
 **Reading state**: the patch notes progress and "read" per story in settings/bookbench_stories_state.lua on the e-reader. Bookbench shows it in the Collections area when the e-reader is opened directly.
 
-**Limits**: only EPUB (reflowable books). The time KOReader's statistics count goes to the anthology. Bookshelf's collection shelves show only the books, not the stories.
+**Limits**: only reflowable books (EPUB, KEPUB). The time KOReader's statistics count goes to the anthology. Bookshelf's collection shelves show only the books, not the stories.
 
 The files on the e-reader: settings/collection.lua (the books, as KOReader knows them), settings/bookbench_stories.lua (the stories, written by Bookbench), settings/bookbench_stories_state.lua (written by the patch).
 """)),

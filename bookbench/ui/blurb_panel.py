@@ -2,7 +2,7 @@
 """
 blurb_panel.py - Klappentext-Tafel im Bereich Metadaten (Qt; Tk-Vorlage tk/area_blurbs.py).
 
-  KlappentextTafel(app, bereich)   Kopf "Klappentext" mit kleinen Knöpfen Nachschlagen / Aus Calibre,
+  KlappentextTafel(app, bereich)   Kopf "Klappentext" mit kleinen Knöpfen Nachschlagen / Vergleichen / Aus Calibre,
                                    Textfeld, darunter die Quelle (und das letzte Nachschlage-Ergebnis)
     anzeigen(), uebernehmen(b), verwerfen(b), aus_calibre(), text()
 
@@ -36,7 +36,8 @@ class KlappentextTafel(QWidget):
         kopf.addWidget(titel)
         kopf.addStretch(1)
         self.knoepfe = []
-        knoepfe = [(_("Look up"), lambda: self.app.klappentext_nachschlagen())]
+        knoepfe = [(_("Look up"), lambda: self.app.klappentext_nachschlagen()),
+                   (_("Compare …"), lambda: self.bereich.klappentexte_vergleichen())]
         if self.app.e.get("calibre_an", True):
             knoepfe.append((_("From Calibre"), self.aus_calibre))
         for text, fn in knoepfe:

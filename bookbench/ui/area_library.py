@@ -360,6 +360,10 @@ class BibliothekBereich(Bereich):
         else:
             m.addAction(_("Remove advert text …"), lambda: self.app.cleaner([b]))
             m.addAction(_("Check EPUB …"), lambda: self.app.epub_pruefen([b]))
+        from bookbench.core import book_import as bi
+        if self.app.ordner and bi.ist_bibliothek(self.app.ordner):          # seit 2.6-beta2
+            m.addAction(ngettext("Rename by folder scheme …", "Rename {n} books by folder scheme …", len(auswahl))
+                        .format(n=len(auswahl)), lambda: self.app.umbenennen(auswahl))
         self._menue_offen = m                                     # für Tests
         m.popup(self.tabelle.viewport().mapToGlobal(pos))
 

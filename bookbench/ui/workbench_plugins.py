@@ -2581,8 +2581,14 @@ class BookshelfSeite(_SymbolSeite):
 
     def reiter_geaendert(self):
         erg = set()
-        for schl in self.aenderungen:
-            erg |= kpl.bookshelf_reiter(schl)
+        for schl, neu in self.aenderungen.items():
+            if schl == "tabs":                       # feldgenau: ein Theme je Regal ist nur Aussehen (2.6-beta2)
+                alt = (self.datei_werte or {}).get("tabs")
+                if alt is None:
+                    alt = kpl.liste_vorgabe("tabs", self.datei_werte or {})
+                erg |= kpl.bookshelf_reiter(schl, alt, neu, vergleichen=True)
+            else:
+                erg |= kpl.bookshelf_reiter(schl)
         return erg
 
     # ------------------------------------------------------------------ Werkbank

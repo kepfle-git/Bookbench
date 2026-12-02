@@ -507,10 +507,27 @@ def unterschiede(a, b, vorhanden=None):
 
 
 # ------------------------------------------------------------------------------- Abgleich ausführen (core/sync)
-def abgleich_vergleichen(bib, reader, basis, vorhanden):
-    """Für core/sync.vergleichen: ([(name, zustand)], neue Basis oder None). Kaputte collection.lua = nichts tun."""
+def abgleich_vergleichen(bib, reader, basis, vorhanden, umbenannt=None):
+    """Für core/sync.vergleichen: ([(name, zustand)], neue Basis oder None). Kaputte collection.lua = nichts tun.
+    umbenannt {Reader-Pfad: neuer Pfad} (seit 2.6-beta2): Bücher, die nur auf dem Rechner umbenannt sind, gelten
+    in den Sammlungen des Readers schon unter dem neuen Pfad (sonst sähe jede Sammlung mit ihnen geändert aus)."""
     try:
-        return vergleichen(laden(bib), lua_lesen(reader), basis, vorhanden)
+        geraet = lua_lesen(reader)
+        if umbenannt:
+            for s in geraet:
+                for e in s["eintraege"]:
+                    if e.get("rel") in umbenannt:
+                        e["rel"] = umbenannt[e["rel"]]
+            vorhanden = {umbenannt.get(r, r) for r in vorhanden}
+
+            def k(x):                                 # "rel" oder "rel#toc#n" (Geschichte)
+                rel, sep, rest = str(x).partition("#")
+                return umbenannt.get(rel, rel) + sep + rest if rel in umbenannt else x
+            basis = {n: [k(x) for x in liste] if isinstance(liste, list) else liste
+                     for n, liste in (basis or {}).items()} if isinstance(basis, dict) else basis
+            erg, __ = vergleichen(laden(bib), geraet, basis, vorhanden)
+            return erg, None                          # umgehängte Basis nicht speichern (Reader hat die alten Pfade)
+        return vergleichen(laden(bib), geraet, basis, vorhanden)
     except Exception:
         return [], None
 

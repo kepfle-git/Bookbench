@@ -10,6 +10,7 @@ der Basis verglichen:
     Rechner geändert, Reader gleich  → zum Reader      Reader geändert, Rechner gleich → zum Rechner
     beide geändert                   → Konflikt         nur auf einer Seite neu         → hinüber kopieren
     in der Basis, auf einer Seite weg → dort gelöscht: auf der anderen Seite löschen anbieten (nicht angehakt)
+    auf dem Rechner umbenannt (core/rename, "umbenannt" in abgleich.json) → ein Eintrag statt gelöscht + neu
 
 Geändert heißt: Größe oder Zeit weichen von der Basis ab UND die Prüfsumme auch. Die Zeit allein reicht nicht:
 der Reader hat FAT (2-Sekunden-Raster, Ortszeit - nach der Sommerzeit-Umstellung sehen unter Linux alle Dateien
@@ -49,6 +50,7 @@ ZUSTAENDE = {
     "konflikt": ("nichts", False),
     "reader_geloescht": ("loeschen_rechner", False),     # auf dem Reader gelöscht → auf dem Rechner löschen?
     "rechner_geloescht": ("loeschen_reader", False),     # auf dem Rechner gelöscht → auf dem Reader löschen?
+    "rechner_umbenannt": ("nichts", False),              # seit 2.6-beta2; auf dem Reader nachziehen: 2.6-beta3
 }
 AKTIONEN = {
     "neu_rechner": ("zum_reader", "nichts"),
@@ -58,6 +60,7 @@ AKTIONEN = {
     "konflikt": ("nichts", "zum_reader", "zum_rechner"),
     "reader_geloescht": ("loeschen_rechner", "zum_reader", "nichts"),
     "rechner_geloescht": ("loeschen_reader", "zum_rechner", "nichts"),
+    "rechner_umbenannt": ("nichts",),
 }
 
 
@@ -69,6 +72,7 @@ class Eintrag:
         self.rechner = rechner          # (Größe, Zeit) oder None
         self.reader = reader
         self.sammlung = sammlung        # Name einer KOReader-Sammlung statt eines Buchs (seit 2.4-beta2)
+        self.alt = None                 # bei rechner_umbenannt: Pfad auf dem Reader (rel = neuer Pfad)
 
 
 def _stat(p):
@@ -120,8 +124,22 @@ def vergleichen(bib, reader, fortschritt=None):
     basis = d.setdefault("dateien", {})
     rechner = set(_bibliothek_buecher(bib))
     geraet = set(bi.reader_buecher(reader))
-    alle = sorted(rechner | geraet | set(basis), key=str.casefold)
     erg, geaendert = [], False
+    # auf dem Rechner umbenannt (seit 2.6-beta2): Reader-Pfad → neuer Pfad; ein Eintrag, die beiden Pfade sonst nicht
+    umb = d.get("umbenannt") or {}
+    erledigt = set()
+    for alt, neu in list(umb.items()):
+        if alt in geraet and neu in rechner and alt not in rechner and neu not in geraet:
+            e = Eintrag(neu, "rechner_umbenannt", _stat(bib / neu), _stat(reader / alt))
+            e.alt = alt
+            erg.append(e)
+            erledigt |= {alt, neu}
+        elif alt not in geraet or neu not in rechner:    # auf dem Reader weg bzw. auf dem Rechner weg: vergessen
+            del umb[alt]
+            geaendert = True
+    if not umb:
+        d.pop("umbenannt", None)
+    alle = sorted((rechner | geraet | set(basis)) - erledigt, key=str.casefold)
     summen = {}
 
     def sha1(q):                                           # je Lauf höchstens einmal je Datei rechnen
@@ -169,7 +187,7 @@ def vergleichen(bib, reader, fortschritt=None):
             erg.append(Eintrag(rel, "rechner_geloescht" if b is not None else "neu_reader", None, r))
     # Sammlungen (seit 2.4-beta2): eigene Einträge hinter den Büchern, Basis unter "sammlungen"
     from bookbench.core import book_collections as kbc
-    s_erg, s_basis = kbc.abgleich_vergleichen(bib, reader, d.get("sammlungen"), geraet)
+    s_erg, s_basis = kbc.abgleich_vergleichen(bib, reader, d.get("sammlungen"), geraet, d.get("umbenannt"))
     for name, zustand in s_erg:
         erg.append(Eintrag(SAMMLUNG + name, zustand, sammlung=name))
     if s_basis is not None:

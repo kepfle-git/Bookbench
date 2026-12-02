@@ -28,7 +28,8 @@ from bookbench.ui import dialogs, threads
 ZUSTAND_TEXT = {"neu_rechner": N_("new on the computer"), "neu_reader": N_("only on the e-reader"),
                 "rechner_geaendert": N_("changed on the computer"), "reader_geaendert": N_("changed on the e-reader"),
                 "konflikt": N_("changed on both sides"), "reader_geloescht": N_("deleted on the e-reader"),
-                "rechner_geloescht": N_("deleted on the computer")}
+                "rechner_geloescht": N_("deleted on the computer"),
+                "rechner_umbenannt": N_("renamed on the computer")}
 AKTION_TEXT = {"zum_reader": N_("→ to the e-reader"), "zum_rechner": N_("← to the computer"),
                "loeschen_reader": N_("Delete on the e-reader"), "loeschen_rechner": N_("Delete on the computer"),
                "nichts": N_("Leave as it is")}
@@ -136,8 +137,9 @@ class AbgleichTeil:
             it.setText(1, _(ZUSTAND_TEXT[e.zustand]))
             it.setText(3, _stand(e.rechner))
             it.setText(4, _stand(e.reader))
-            it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
-            it.setCheckState(0, Qt.Checked if e.an else Qt.Unchecked)
+            if len(sync.AKTIONEN[e.zustand]) > 1:          # „auf dem Rechner umbenannt“: (noch) nichts zu tun
+                it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
+                it.setCheckState(0, Qt.Checked if e.an else Qt.Unchecked)
             box = QComboBox()
             for a in sync.AKTIONEN[e.zustand]:
                 box.addItem(_(AKTION_TEXT[a]), a)
@@ -154,7 +156,7 @@ class AbgleichTeil:
     def _ab_name(e):
         """Buch: relativer Pfad; Sammlung (seit 2.4-beta2): „Sammlung: Name“."""
         if e.sammlung is None:
-            return e.rel
+            return f"{e.alt} → {e.rel}" if getattr(e, "alt", None) else e.rel
         from bookbench.ui.area_collections import anzeigename
         return _("Collection: {name}").format(name=anzeigename(e.sammlung))
 
@@ -225,6 +227,9 @@ class AbgleichTeil:
                                       "the computer too, or put it back on the e-reader."),
                 "rechner_geloescht": _("Was synced before and has since been deleted on the computer. Delete it on "
                                        "the e-reader too (its KOReader data stays), or bring it back."),
+                "rechner_umbenannt": _("Renamed on the computer by the folder scheme; on the e-reader it is still "
+                                       "{alt}. Bookbench leaves it there for now, so KOReader keeps its reading "
+                                       "data.").format(alt=e.alt or ""),
                 }.get(e.zustand, "")
 
     def _ab_details_text(self, e, u):

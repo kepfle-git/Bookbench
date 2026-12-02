@@ -588,9 +588,31 @@ BOOKSHELF_REITER_GRUPPE = {"leisten": "navigation", "anordnung": "anordnung", "s
                            "cover": "anordnung", "anzeige": "anordnung"}
 
 
-def bookshelf_reiter(schl):
+# Felder eines Regals (tabs), die nicht auf dem Reiter Navigation bearbeitet werden (seit 2.6-beta2)
+REGAL_FELD_REITER = {"theme": "aussehen", "ornament_frequency": "aussehen"}
+
+
+def regale_reiter(alt, neu):
+    """Reiter, die eine Änderung der Regal-Liste betrifft, feldgenau: nur ein anderes Theme je Regal ist Aussehen,
+    nicht Navigation. Regale dazu, weg oder umsortiert, Name, Ansicht, an/aus usw.: Navigation."""
+    alt = [r for r in (alt or []) if isinstance(r, dict)]
+    neu = [r for r in (neu or []) if isinstance(r, dict)]
+    if [r.get("id") for r in alt] != [r.get("id") for r in neu]:
+        return {"navigation"} | ({"aussehen"} if any(r.get(f) for r in alt + neu for f in REGAL_FELD_REITER) else set())
+    erg = set()
+    for a, n in zip(alt, neu):
+        for f in set(a) | set(n):
+            if a.get(f) != n.get(f):
+                erg.add(REGAL_FELD_REITER.get(f, "navigation"))
+    return erg
+
+
+def bookshelf_reiter(schl, alt=None, neu=None, vergleichen=False):
     """Reiter(n) der Bookshelf-Seite, auf denen ein Schlüssel bearbeitet wird (für den Änderungspunkt).
-    Unbekannte Schlüssel gehören zu „Alle Schlüssel“."""
+    Unbekannte Schlüssel gehören zu „Alle Schlüssel“. Mit vergleichen=True und alt/neu wird die Regal-Liste
+    feldgenau zugeordnet (regale_reiter)."""
+    if schl == "tabs" and vergleichen:
+        return regale_reiter(alt, neu)
     gruppe = next((gr for k, gr, *__ in BOOKSHELF_WERTE if k == schl), None)
     if gruppe:
         return {BOOKSHELF_REITER_GRUPPE[gruppe]}

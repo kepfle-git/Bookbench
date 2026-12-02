@@ -279,6 +279,8 @@ class App(QMainWindow):
         eintrag(_("Remove advert text …"), lambda: self.cleaner(), (B,))
         eintrag(_("Check EPUB files …"), lambda: self.epub_pruefen(), (B,))
         eintrag(_("Find duplicates …"), lambda: self.duplikate(), (B,))
+        eintrag(_("Rename by folder scheme …"), lambda: self.umbenennen(), (B,))
+        eintrag(_("Undo last renaming …"), self.umbenennen_rueckgaengig, (B,))
         b.addSeparator()
         eintrag(_("Series and blurbs from Calibre"), self.calibre_uebernehmen, (B,), calibre=True)
         eintrag(_("Metadata from Calibre (this book)"), lambda: self.metadaten_aktion("alle_von_calibre"), (M,),
@@ -1061,6 +1063,60 @@ class App(QMainWindow):
         f.show()
         self._duplikate_fenster = f                     # für Tests
         return f
+
+    # ================================================================ Nach Ordnerschema umbenennen (seit 2.6-beta2)
+    def _bibliothek_auf_rechner(self):
+        from bookbench.core import book_import as bi
+        if not self.ordner or not self.buecher:
+            self.status.set(_("Open a library first."))
+            return False
+        if not bi.ist_bibliothek(self.ordner):
+            self.status.set(_("Renaming by folder scheme works in a library on this computer (File > New library "
+                              "from e-reader …), not in a loose folder or on the e-reader itself."))
+            return False
+        if self._arbeit:
+            self.status.set(_("Still running: {arbeit}.").format(arbeit=self._arbeit))
+            return False
+        return True
+
+    def umbenennen(self, buecher=None):
+        """Fenster „Nach Ordnerschema umbenennen“ (ui/rename_window) für die gewählten Bücher bzw. alle."""
+        if not self._bibliothek_auf_rechner():
+            return None
+        from bookbench.ui import rename_window as krw
+        f = krw.UmbenennenFenster(self, buecher)
+        f.setAttribute(Qt.WA_DeleteOnClose)
+        f.show()
+        self._umbenennen_fenster = f                    # für Tests
+        return f
+
+    def umbenennen_rueckgaengig(self):
+        if not self._bibliothek_auf_rechner():
+            return False
+        from bookbench.core import rename as kr
+        z = kr.zuletzt(self.ordner)
+        if not z:
+            self.status.set(_("Nothing to undo: no renaming remembered in this library."))
+            return False
+        if self.offen():
+            self.status.set(_("Save or discard the unsaved changes first (the library is read in again)."))
+            return False
+        n = len(z["paare"])
+        if not dialogs.frage(self, _("Undo last renaming"), ngettext(
+                "Move {n} book back to where it was before the renaming of {stand}?",
+                "Move {n} books back to where they were before the renaming of {stand}?", n).format(
+                n=n, stand=z.get("stand", "")), standard=False):
+            return False
+        erledigt, fehler, aus = kr.rueckgaengig(self.ordner, self.e.get("sicherungsordner"),
+                                                int(self.e.get("sicherungen_anzahl", 5) or 5))
+        text = ngettext("{n} book moved back.", "{n} books moved back.", len(erledigt)).format(n=len(erledigt))
+        if aus or fehler:
+            text += " " + ngettext("{n} not (moved or deleted since, or the old place is taken).",
+                                   "{n} not (moved or deleted since, or the old place is taken).",
+                                   len(aus) + len(fehler)).format(n=len(aus) + len(fehler))
+        self.nach_vom_reader = text
+        self.laden(self.ordner)
+        return True
 
     def buch_nachladen(self, b):
         """Buch nach einer Änderung an der Datei neu einlesen und überall ersetzen (Rückgabe: das neue Buch)."""

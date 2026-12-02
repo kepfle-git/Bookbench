@@ -166,6 +166,7 @@ All books of the opened folder (with all subfolders) with series, number, author
 - **New books**: File > Add books (Ctrl+I) or drag them onto the window ([[bibliothek_hinzufuegen]]); a library on this computer instead of the e-reader: [[bibliothek_rechner]].
 - **Advert lines** like OceanofPDF.com: Edit > Remove advert text … ([[bibliothek_cleaner]]).
 - **Duplicates**: Edit > Find duplicates … ([[bibliothek_duplikate]]).
+- **Renaming by folder scheme** (library on this computer): Edit > Rename by folder scheme …, or right-click on books ([[bibliothek_umbenennen]]).
 - **Broken EPUB files**: Edit > Check EPUB files … ([[bibliothek_epub]]).
 
 **Columns**
@@ -220,6 +221,32 @@ Since 2.1 the main copy of the books can live in a folder on this computer, like
 **.bookbench folder**: the library folder gets a hidden folder .bookbench with library.json (folder scheme, which e-reader belongs to it). It lies in the library folder on purpose: if the folder moves or is synced between Windows and Linux, this comes along.
 
 New or changed books get to the e-reader (and back) with the sync in the E-reader area ([[kobo_abgleich]]).
+
+Books that lie elsewhere than the folder scheme says can be moved to their place with **Edit > Rename by folder scheme …** ([[bibliothek_umbenennen]]).
+""")),
+    ("bibliothek", "bibliothek_umbenennen", N_("Renaming by folder scheme"), N_("""
+Moves the books of a **library on this computer** ([[bibliothek_rechner]]) to where the folder scheme puts them ([[bibliothek_ordnerschema]]) - after you corrected authors, series or numbers, or to file books Calibre or the e-reader put somewhere else. Not in a loose folder or on the e-reader itself.
+
+**Starting**: **Edit > Rename by folder scheme …** (Library area) for all books, or **right-click** on selected books in the library > Rename … by folder scheme.
+
+**The window**
+- **Folder scheme**: the library's scheme; you can change it here, e.g. to try another one. **Library's scheme** goes back to the saved one; **Save as the library's folder scheme** keeps the changed scheme for this library (new books are filed by it too).
+- **All books** or **Selected books**.
+- The list shows every book that would move, with its path now and the new one; everything is checked, untick what should stay. Books that already lie right are not listed.
+- **name taken - gets a number**: another file already has that name; the book gets " (2)" (" (3)" …) like when adding books.
+- In grey, not renamed: books with **unsaved changes** (the new name would depend on them; save first), unreadable files, books for which the scheme gives no name.
+- While any book has unsaved changes, renaming is not possible: the library is read in again afterwards and the changes would be lost. Save or discard them first.
+
+**What happens**
+- Only the files move, their content stays exactly as it is. Two books can swap names; a change of upper/lower case only works on Windows too.
+- KOReader's data folder (.sdr) next to a book moves with it (if the library has any).
+- **Collections** ([[sammlungen]]) and the **remembered reading state** ([[bibliothek_lesestand]]) follow the books.
+- Folders that become empty are removed.
+- Before that, library.json and the sync state (.bookbench/abgleich.json) are copied to the backup folder.
+
+**Undo**: **Edit > Undo last renaming …** moves the books of the last run back - as far as they still lie at their new place and the old place is free. Only the last run can be undone, and only once.
+
+**The e-reader** keeps the old names for now. The sync in the E-reader area shows such books as **renamed on the computer** ([[kobo_abgleich]]) and leaves them alone - instead of offering to delete the old one and copy a "new" one, which would leave KOReader's reading data behind with the old file. Renaming on the e-reader as well will come in one of the next versions.
 """)),
     ("bibliothek", "bibliothek_cleaner", N_("Removing advert text"), N_("""
 Some books carry lines like "OceanofPDF.com" at the end of each chapter. **Edit > Remove advert text …** (in the Library area) searches all books for them, **right-click a book in the library > Remove advert text …** only that book.
@@ -765,8 +792,9 @@ After every sync Bookbench notes for each book its size and date on both sides a
 - **changed on the computer** / **changed on the e-reader**: copied to the other side (checked).
 - **changed on both sides**: *Leave as it is* by default; choose which side wins. Below the list the differences: title, authors, series and other metadata, chapter names and number, which files in the EPUB differ.
 - **deleted on the e-reader** / **deleted on the computer**: deleting it on the other side is offered, but not checked. Or copy it back.
+- **renamed on the computer** (old name → new name): moved by Rename by folder scheme ([[bibliothek_umbenennen]]). Nothing to do for now; the book stays under its old name on the e-reader.
 - Selecting a row shows what differs or what the state means.
-- **Collections** ([[sammlungen]]) are in the same list, after the books, as "Collection: name", with the same states: new, changed on one side, changed on both sides, deleted. For a collection only the books that are on the e-reader count; a book of the collection that is not synced yet is not a difference (KOReader drops entries whose file it cannot find). Placeholders stay on the computer. Before collection.lua on the e-reader is changed, it is backed up.
+- **Collections** ([[sammlungen]]) are in the same list, after the books, as "Collection: name", with the same states: new, changed on one side, changed on both sides, deleted. For a collection only the books that are on the e-reader count; a book of the collection that is not synced yet is not a difference (KOReader drops entries whose file it cannot find). Before collection.lua on the e-reader is changed, it is backed up.
 
 **Sync n books** (also in the toolbar) asks first, then copies. Always to the same path, so KOReader's .sdr folders (reading position, highlights) fit; they are never touched, not even when deleting. A file that is overwritten or deleted goes to the backup folder first ([[einst_speichern]]). Books with unsaved changes in the open library are not overwritten. Afterwards the library is read again and compared once more.
 

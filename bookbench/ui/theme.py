@@ -1,6 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-theme.py - Darstellung der Qt-Oberfläche: hell, dunkel oder wie das System; Farben und Symbole.
+theme.py - Darstellung der Qt-Oberfläche: hell, dunkel, Grimdark oder wie das System; Farben und Symbole.
+
+Grimdark (seit 2.5-beta3): dunkle Darstellung (modus "dunkel", also dunkle Symbole, Marken- und Warnfarben) mit
+eigener Palette - fast schwarzer, warmer Grund wie verrußter Stein, Pergament als Schrift, Messing als Akzent,
+dunkles Messing für die Auswahl (Rot bleibt Warnungen vorbehalten); Seitenleisten- und Werkzeugleisten-Symbole in
+Pergament/Messing umgefärbt, Überschriften in einer
+Serifenschrift des Systems (keine mitgelieferte Schrift). Die Palette nutzt auch das Grimdark-Theme für Bookshelf.
 
   PALETTE          Farben hell/dunkel aus dem Keller-Designleitfaden (Werte wie keller_theme.PALETTE,
                    hier kopiert: keller_theme braucht tkinter)
@@ -21,7 +27,7 @@ Abstände - beim Umschalten ändern sich nur die Farben (wie bei clam im Tk-Prog
 import base64
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QIcon, QPainter, QPalette, QPixmap
+from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPalette, QPixmap
 from PySide6.QtWidgets import QApplication, QStyleFactory
 
 from bookbench.keller import keller_icons as kic          # nur base64-PNGs, kein tkinter
@@ -42,7 +48,17 @@ PALETTE = {
         "deaktiviert": "#6f737a", "knopf": "#3c3f41", "knopf_aktiv": "#4a4d52",
         "tabellenkopf": "#3c3f41",
     },
+    "grimdark": {
+        "bg": "#1c1915", "fg": "#d9ceb2", "feld": "#13110e", "feld_fg": "#e2d8bf",
+        "sel": "#5e4519", "sel_fg": "#f6ecd0", "rahmen": "#4a3f2f",
+        "kopf": "#29241d", "hinweis": "#9c8f74", "akzent": "#c39a45",
+        "deaktiviert": "#6b6152", "knopf": "#2e2820", "knopf_aktiv": "#3f3527",
+        "tabellenkopf": "#2b251d",
+        "info": "#6fa59a",          # Grünspan: Marken der Stufe "info", Messing wäre vom Orange (prüfen) kaum zu trennen
+    },
 }
+DUNKLE = ("dunkel", "grimdark")                  # Darstellungen mit dunklen Symbolen und Farben
+SERIFEN = '"Cinzel", "Trajan Pro", "Cormorant Garamond", "EB Garamond", Garamond, Georgia, "DejaVu Serif", serif'
 # Stände (Punkt im Statusstreifen) und Warnfarben wie im Tk-Programm
 MARK = {"hell": {"rot": "#d9534f", "gelb": "#e8a317", "gruen": "#4caf50", "warn": "#d9534f"},
         "dunkel": {"rot": "#d9534f", "gelb": "#e8a317", "gruen": "#4caf50", "warn": "#ff6b61"}}
@@ -70,15 +86,15 @@ def merken_beim_start(app):
 def anwenden(app, darstellung):
     if not _start:
         merken_beim_start(app)
-    if darstellung not in ("hell", "dunkel"):
+    if darstellung not in PALETTE:
         darstellung = "system"
         app.setStyle(QStyleFactory.create(_start["stil"]) or QStyleFactory.create("Fusion"))
         app.setPalette(_start["palette"])
         modus = "dunkel" if app.palette().color(QPalette.Window).lightness() < 128 else "hell"
     else:
-        modus = darstellung
+        modus = "dunkel" if darstellung in DUNKLE else "hell"
         app.setStyle(QStyleFactory.create("Fusion"))
-        p = PALETTE[modus]
+        p = PALETTE[darstellung]
         pal = QPalette()
         for rolle, schl in ((QPalette.Window, "bg"), (QPalette.WindowText, "fg"), (QPalette.Base, "feld"),
                             (QPalette.AlternateBase, "kopf"), (QPalette.Text, "feld_fg"),
@@ -99,8 +115,26 @@ def anwenden(app, darstellung):
         "QLabel[rolle=ueberschrift] { font-size: 12pt; font-weight: bold; }"
         "QLabel[rolle=abschnitt] { font-weight: bold; }"
         f"QLabel[rolle=verweis] {{ color: {f['akzent']}; font-weight: bold; }}"
-        f"QToolTip {{ color: {f['fg']}; background: {f['kopf']}; border: 1px solid {f['rahmen']}; padding: 2px 4px; }}")
+        f"QToolTip {{ color: {f['fg']}; background: {f['kopf']}; border: 1px solid {f['rahmen']}; padding: 2px 4px; }}"
+        + (_grimdark_stil(f) if darstellung == "grimdark" else ""))
     return modus
+
+
+def _grimdark_stil(f):
+    """Zusätze für Grimdark: Serifen-Überschriften, Messing-Kanten an Kopfzeilen und Gruppen, dunkles Rot."""
+    return (f"QLabel[rolle=ueberschrift] {{ font-family: {SERIFEN}; font-size: 13pt; letter-spacing: 1px; "
+            f"color: {f['akzent']}; }}"
+            f"QLabel[rolle=abschnitt] {{ font-family: {SERIFEN}; color: {f['akzent']}; }}"
+            f"QHeaderView::section {{ background: {f['tabellenkopf']}; color: {f['fg']}; padding: 3px 4px; "
+            f"border: none; border-right: 1px solid {f['rahmen']}; border-bottom: 1px solid {f['akzent']}; }}"
+            f"QMenuBar {{ border-bottom: 1px solid {f['rahmen']}; }}"
+            f"QMenu {{ border: 1px solid {f['akzent']}; }}"
+            f"QMenu::item:selected {{ background: {f['sel']}; color: {f['sel_fg']}; }}"
+            f"QToolTip {{ border: 1px solid {f['akzent']}; }}")
+
+
+def darstellung():
+    return _zustand["darstellung"]
 
 
 def modus():
@@ -119,7 +153,7 @@ def _mischen(a, b, anteil):
 
 def farben():
     """Farben wie PALETTE; bei "system" aus der Palette, die gerade gilt."""
-    if _zustand["darstellung"] in ("hell", "dunkel"):
+    if _zustand["darstellung"] in PALETTE:
         return dict(PALETTE[_zustand["darstellung"]])
     pal = QApplication.instance().palette()
     c = lambda rolle, gruppe=QPalette.Active: pal.color(gruppe, rolle).name()      # noqa: E731
@@ -156,20 +190,49 @@ _cache = {}
 
 def symbol(name):
     """Werkzeugleisten-Symbol (dieselben PNGs wie im Tk-Programm, Designleitfaden); leeres QIcon, wenn
-    es den Namen nicht gibt."""
+    es den Namen nicht gibt. Grimdark: grau → Pergament, farbig → Messing."""
     d = dunkel()
-    schl = ("wz", name, d)
+    grim = _zustand["darstellung"] == "grimdark"
+    schl = ("wz", name, d, grim)
     if schl not in _cache:
         satz = dict(kic.DUNKEL, **ksy.WZ_DUNKEL) if d else dict(kic.HELL, **ksy.WZ_HELL)
-        _cache[schl] = QIcon(pixmap(satz[name])) if name in satz else QIcon()
+        if name not in satz:
+            _cache[schl] = QIcon()
+        else:
+            pm = pixmap(satz[name])
+            if grim:
+                p = PALETTE["grimdark"]
+                pm = zweifarbig(pm, p["fg"], p["akzent"])
+            _cache[schl] = QIcon(pm)
     return _cache[schl]
+
+
+def zweifarbig(pm, grau, bunt):
+    """Graue Pixel in Farbe grau, farbige (Sättigung > 60) in bunt; Helligkeit und Alpha bleiben anteilig."""
+    bild = pm.toImage().convertToFormat(QImage.Format_ARGB32)
+    g, b = QColor(grau), QColor(bunt)
+    for y in range(bild.height()):
+        for x in range(bild.width()):
+            c = bild.pixelColor(x, y)
+            if c.alpha() == 0:
+                continue
+            ziel = b if c.hsvSaturation() > 60 else g
+            bild.setPixelColor(x, y, QColor(ziel.red(), ziel.green(), ziel.blue(), c.alpha()))
+    neu = QPixmap.fromImage(bild)
+    neu.setDevicePixelRatio(pm.devicePixelRatio())
+    return neu
 
 
 def seitenleiste(kennung, aktiv=False):
     d = dunkel()
-    schl = ("nav", kennung, aktiv, d)
+    grim = _zustand["darstellung"] == "grimdark"
+    schl = ("nav", kennung, aktiv, d, grim)
     if schl not in _cache:
         satz = ksy.DUNKEL if d else ksy.HELL
         name = kennung + ("_aktiv" if aktiv else "")
-        _cache[schl] = pixmap(satz.get(name) or satz.get(kennung) or "")
+        pm = pixmap(satz.get(name) or satz.get(kennung) or "")
+        if grim and not pm.isNull():                    # Pergament, aktiv Messing
+            p = PALETTE["grimdark"]
+            pm = eingefaerbt(pm, p["akzent"] if aktiv else p["fg"])
+        _cache[schl] = pm
     return _cache[schl]

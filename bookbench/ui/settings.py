@@ -214,9 +214,11 @@ class EinstellungsDialog(QDialog):
         f.hinweis(_("Automatic: German if the system language is German, otherwise English. The change applies "
                     "at once; folder, area, selected book and unsaved changes stay as they are."))
         f.abschnitt(_("Theme"))
-        f.auswahl("darstellung", (("hell", _("Light")), ("dunkel", _("Dark")), ("system", _("Like the system"))),
+        f.auswahl("darstellung", (("hell", _("Light")), ("dunkel", _("Dark")), ("grimdark", _("Grimdark")),
+                                  ("system", _("Like the system"))),
                   _("Like the system: the style and colours of your desktop (on KDE with the system's PySide6: "
-                    "Breeze), checked at start. Light and dark use the colours of the Keller design guide."),
+                    "Breeze), checked at start. Light and dark use the colours of the Keller design guide. "
+                    "Grimdark: soot-black stone, parchment and brass, with serif headings."),
                   wert=self._w("darstellung"))
 
     def _seite_oberflaeche(self, f):

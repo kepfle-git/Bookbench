@@ -53,7 +53,8 @@ from bookbench.ui import theme
 from bookbench.ui import threads
 from bookbench.version import PROGRAMM, VERSION
 
-DARSTELLUNGEN = (("hell", N_("Light")), ("dunkel", N_("Dark")), ("system", N_("Like the system")))
+DARSTELLUNGEN = (("hell", N_("Light")), ("dunkel", N_("Dark")), ("grimdark", N_("Grimdark")),
+                 ("system", N_("Like the system")))
 BUCH_BEREICHE = ("bibliothek", "kapitel", "metadaten", "reihen")      # Bereiche mit den Büchern des Ordners (Öffnen/Speichern)
 
 

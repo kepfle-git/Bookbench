@@ -1077,6 +1077,7 @@ Options that only matter with another setting (e.g. the tooltip delay, the Claud
 
 **Theme** (default: like the system)
 - Light and dark use the colours of the Keller design guide (Qt style Fusion).
+- Grimdark: a dark theme of its own - soot-black stone, parchment for the text, brass for highlights and the selection, red only for warnings. Headings use a serif font of the system (Cinzel, Garamond or Georgia if installed). Pictograms and their colours are those of the dark theme, only the blue ones (information) are verdigris green. Also under View.
 - Like the system: style and colours of the desktop, checked at start. On KDE with the system's PySide6 (Arch: pyside6) that is Breeze, as in the other KDE programs; with PySide6 from pip it is Fusion with the colours of the system.
 """)),
     ("einstellungen", "einst_oberflaeche", N_("Interface"), N_("""

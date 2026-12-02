@@ -109,8 +109,10 @@ class HilfeFenster(QDialog):
 
     def farben(self):
         f = theme.farben()
+        zusatz = (f"h1, h2, h3 {{ font-family: {theme.SERIFEN}; color: {f['akzent']}; }}"
+                  if theme.darstellung() == "grimdark" else "")
         self.text.document().setDefaultStyleSheet(
-            f"a {{ color: {f['akzent']}; }} h2 {{ margin-bottom: 8px; }} li {{ margin-bottom: 2px; }}")
+            f"a {{ color: {f['akzent']}; }} h2 {{ margin-bottom: 8px; }} li {{ margin-bottom: 2px; }}" + zusatz)
         if self._aktuell:
             self._anzeigen(merken=False)
 

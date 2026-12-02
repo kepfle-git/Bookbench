@@ -28,7 +28,7 @@ def farbe(stufe):
     if stufe == "offen":
         return theme.MARK[m]["gelb"]
     f = theme.farben()
-    return f["akzent"] if stufe == "info" else f["hinweis"]
+    return f.get("info", f["akzent"]) if stufe == "info" else f["hinweis"]
 
 
 def farbe_von(kennung):

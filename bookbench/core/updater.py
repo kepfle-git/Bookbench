@@ -174,16 +174,49 @@ def release_holen(repo=REPO, vorab=False):
     repo = (repo or REPO).strip().strip("/")
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
         raise UpdateFehler(_("Repository must look like owner/name, not \"{repo}\".").format(repo=repo))
-    if not vorab:
-        return _release(_json(f"{API}/repos/{repo}/releases/latest", repo))
-    liste = [d for d in _json(f"{API}/repos/{repo}/releases?per_page=20", repo) if not d.get("draft")]
-    if not liste:
-        raise UpdateFehler(_fehlertext(urllib.error.HTTPError("", 404, "", {}, None), repo))
-    erg = None
-    for rel in (_release(d) for d in liste):
-        if erg is None or neuer(rel["version"], erg["version"]):
-            erg = rel
-    return erg
+    erg, fehler = None, None
+    try:
+        if not vorab:
+            erg = _release(_json(f"{API}/repos/{repo}/releases/latest", repo))
+        else:
+            for rel in (_release(d) for d in _json(f"{API}/repos/{repo}/releases?per_page=20", repo)
+                        if not d.get("draft")):
+                if erg is None or neuer(rel["version"], erg["version"]):
+                    erg = rel
+    except UpdateFehler as e:
+        fehler = e
+    neuer_tag = _ueber_tags(repo, vorab, erg["version"] if erg else "")
+    if neuer_tag:
+        return neuer_tag
+    if erg:
+        return erg
+    raise fehler or UpdateFehler(_fehlertext(urllib.error.HTTPError("", 404, "", {}, None), repo))
+
+
+TAG_VERSUCHE = 3        # höchstens so viele /releases/tags/…-Abfragen (60 Abfragen pro Stunde ohne Anmeldung)
+
+
+def _ueber_tags(repo, vorab, bisher):
+    """Absicherung seit 2.6-beta1: GitHub hat ein veröffentlichtes Release (2.5-beta5) eine Zeit lang nicht in
+    /releases geführt. Deshalb zusätzlich die Tags ansehen und für Tags, die neuer sind als das Gefundene, das
+    Release direkt über /releases/tags/<tag> holen. Tag ohne Release oder nur als Entwurf: 404, übersprungen.
+    Fehler hier (Netz, Kontingent) zählen nicht - dann bleibt es beim Ergebnis aus /releases."""
+    try:
+        tags = _json(f"{API}/repos/{repo}/tags?per_page=30", repo)
+    except UpdateFehler:
+        return None
+    namen = [t.get("name", "") for t in tags if isinstance(t, dict) and _VERSION.search(t.get("name", ""))]
+    namen = [n for n in namen if (vorab or not _schluessel(n, 1)[1][0] == 0) and (not bisher or neuer(n, bisher))]
+    namen.sort(key=lambda n: _schluessel(n, 4), reverse=True)
+    for name in namen[:TAG_VERSUCHE]:
+        try:
+            daten = _json(f"{API}/repos/{repo}/releases/tags/{urllib.parse.quote(name)}", repo)
+        except UpdateFehler:
+            continue
+        if daten.get("draft") or (daten.get("prerelease") and not vorab):
+            continue
+        return _release(daten)
+    return None
 
 
 def datei_fuer(release, art):

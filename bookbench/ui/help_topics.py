@@ -77,7 +77,7 @@ The strip can be switched off: Settings > General > Interface ([[einst_oberflaec
 - **Ctrl+Enter** apply (current book, or the dictionary form)
 - **Ctrl+F** search field of the current area (Table of contents, Metadata, Book series, Dictionary), otherwise of the library; **Esc** in a search field empties it
 - **Ctrl+B** collapse and expand the sidebar
-- **Ctrl+1 … 8** choose an area in the order of the sidebar (8: Preview, Linux/macOS only)
+- **Ctrl+1 … 9** choose an area in the order of the sidebar (9: Preview, Linux/macOS only)
 - **F1** help for the current area; in the settings: help for the page shown
 
 **Chapter table**
@@ -124,12 +124,13 @@ Until version 0.23 the two JSON files were next to the program; until 0.24 the f
 - Look up all only asks Claude for books the free sources do not know, and asks before it starts.
 """)),
     ("", "bereiche", N_("Areas"), N_("""
-The sidebar on the left switches between the areas (Ctrl+1 … 8):
+The sidebar on the left switches between the areas (Ctrl+1 … 9):
 - [[bibliothek]] - all books in a table
 - [[kapitel]] - table of contents: chapter names and levels
 - [[metadaten]] - title, authors, series, publisher, language, ISBN, tags, own fields, blurb and cover
 - [[reihen]] - all series with their books, missing numbers and reading state
 - [[sammlungen]] - KOReader's collections: own lists of books in your own order
+- [[statistik]] - reading time, pages, finished books and pace per month and year
 - [[woerterbuch]] - your own dictionaries
 - [[kobo]] - the connected e-reader: backups, dictionaries, ejecting
 - [[vorschau]] - a book in the desktop KOReader (Linux/macOS)
@@ -274,6 +275,7 @@ Bookbench shows what KOReader knows about your reading. It only **reads** it and
 **Where you see it**
 - Library: columns **Read status** (unread, 53 %, finished, on hold), **Last read** and **Reading time** (the last two hidden at first: right-click on a header), sortable; filters **Unread**, **Currently reading**, **Finished**, **On hold**.
 - Status bar when a book is selected, and the line above the form in the Metadata area: finished on …, last read, reading time, pages read, rating stars, highlights.
+- [[statistik]]: the history over time - reading time, pages and finished books per month and year, pace.
 """)),
     ("bibliothek", "bibliothek_spalten", N_("Columns: sorting, moving, widths"), N_("""
 **Sorting**
@@ -606,10 +608,6 @@ Every change is saved at once (no Save needed).
 
 **On the right** the entries of the selected collection in reading order, with series and read status. Drag entries to another place, or use **Move up** / **Move down**. **Add books …** chooses books from the library (several with Ctrl+click), **Remove** (or Del) takes entries out of the collection. **Sort by series number** sorts by series and number. A double-click opens a book. Once Bookbench has set the order, KOReader shows the collection sorted by hand, in that order.
 
-**Paste reading order …** (toolbar) creates a collection from a list, e.g. the reading order of an omnibus on heresyomnibus.com: copy the list from the page and paste it. One entry per line like "2. The Wolf of Ash and Fire (EoT) by Graham McNeill"; number, the short name of an anthology in brackets and "by …" are optional, also on lines of their own. Each line is matched to a book of the library by title (a series before a colon, upper/lower case and punctuation do not matter) and author; the window shows the result at once.
-- Lines with the short name of an anthology are **stories in an anthology**: Bookbench looks for the title in the tables of contents of all books and makes it a story entry (see below).
-- What is not found becomes a grey **placeholder** that keeps its place. **Choose …** replaces it with a book, or for a story with an entry of an anthology. Placeholders are not written to the e-reader, but the numbering there leaves their place free.
-
 **Series, blurb and cover** of a collection ([[sammlungen_metadaten]]): the fields above the entries.
 
 **Stories in anthologies** ([[sammlungen_geschichten]]): **Add story …** picks a book and an entry of its table of contents. The story then is an entry of the collection like a book.
@@ -635,7 +633,7 @@ On the e-reader: settings/bookbench_collections.lua (written by Bookbench) and t
     ("sammlungen", "sammlungen_geschichten", N_("Stories in anthologies"), N_("""
 A KOReader collection can only hold whole files. With Bookbench's patch **2-bookbench-collections** on the e-reader it can also hold a story inside an anthology - without cutting the story out into a file of its own.
 
-**In Bookbench**: **Add story …** in the Collections area. On the left the books (the search also looks into their tables of contents), on the right the table of contents of the selected book. One entry = the story runs to the next entry of the same or a higher level; several entries in a row = a story with parts, from the first to the last. The title is that of the entry, it can be changed. Stories from a pasted reading order are found by title. Entries are matched in KOReader by their title (and which one it is, if the title appears more than once), so **save** changed chapter names before syncing.
+**In Bookbench**: **Add story …** in the Collections area. On the left the books (the search also looks into their tables of contents), on the right the table of contents of the selected book. One entry = the story runs to the next entry of the same or a higher level; several entries in a row = a story with parts, from the first to the last. The title is that of the entry, it can be changed. Entries are matched in KOReader by their title (and which one it is, if the title appears more than once), so **save** changed chapter names before syncing.
 
 **On the e-reader** (patch needed - **Install patch** in the Collections area when the e-reader is opened directly, or Preview > Patches; it also removes the older 2-bookbench-stories):
 - The collection shows the story at its place, with "in <anthology>" and ✓ or a percentage once it was read.
@@ -649,6 +647,28 @@ A KOReader collection can only hold whole files. With Bookbench's patch **2-book
 **Limits**: only reflowable books (EPUB, KEPUB). The time KOReader's statistics count goes to the anthology. Bookshelf's collection shelves show only the books, not the stories.
 
 The files on the e-reader: settings/collection.lua (the books, as KOReader knows them), settings/bookbench_stories.lua (the stories, written by Bookbench), settings/bookbench_stories_state.lua (written by the patch).
+""")),
+    ("bereiche", "statistik", N_("Reading statistics"), N_("""
+How much you read, and when: reading time, pages, finished books and pace per month or year, from KOReader's reading statistics. Bookbench only **reads** them, nothing is written to the e-reader.
+
+**Where the numbers come from**
+- **Reading time and pages**: KOReader's statistics plugin records every page you turn, with the time and how long it was open (settings/statistics.sqlite3 in the KOReader folder; the plugin must be on: KOReader > Tools > Reading statistics). Bookbench adds them up per day and book. A page counts once per day and book, even if you go back to it.
+- **Finished books**: from the reading state ([[bibliothek_lesestand]]) - the day KOReader marked the book as finished. Only books of the opened folder count.
+- **Folder on the e-reader** (or the e-reader itself): read fresh. **Library on this computer** linked with the e-reader ([[kobo_abgleich]]): Bookbench notes the statistics in library.json each time the e-reader is connected, so you see them without it; top right says from when and from which e-reader. Other folders: no statistics.
+- **Reload** (toolbar) reads them again.
+
+**Period and bars**
+- **Period**: the last 12 months, a single year (its 12 months) or all years (one bar per year).
+- **Bars show**: reading time, pages, finished books or pages per hour. The tooltip of a bar shows all four values.
+- **Click a bar** to see only that month or year in the figures and the table; click it again or press Esc for the whole period.
+
+**Figures** (for the period or the selected bar)
+- Reading time, pages, finished books.
+- **Pages per hour**: pages divided by reading time. KOReader's pages depend on font size and margins, so the pace changes when you change them.
+- **Reading days**: days with any reading; **per reading day**: average reading time on such a day.
+- **Longest streak**: most reading days in a row within the period. **Current streak**: reading days in a row up to today (or yesterday, if you have not read yet today), always over all days.
+
+**Table**: one line per book read in the period - reading time, pages, pages per hour, number of days, last day read, read status and **time left**: for a book you are reading, the rest of the book at its own pace (or the overall pace if it has too little time recorded). Click a header to sort. A double-click (or Enter) opens the book like in the library. Books shown in grey are only known from the statistics: they are not in the opened folder (deleted, or on the e-reader only).
 """)),
     ("bereiche", "woerterbuch", N_("Dictionary"), N_("""
 Your own dictionaries for KOReader: read, edit, fill missing terms, build from a wiki, build the files. The dictionary is chosen at the top; Bookbench remembers all that were ever opened or created.

@@ -4,20 +4,16 @@ collection_windows.py - Fenster für den Bereich Sammlungen (seit 2.4-beta2).
 
   BuchWahlFenster(eltern, buecher, titel, mehrere=True)   .gewaehlt() -> [Buch]
       Bücherliste mit Suche (Titel, Reihe, Autor); Doppelklick nimmt ein Buch sofort
-  LeseordnungFenster(eltern, app, name="")                .name(), .eintraege() -> [Eintrag]
-      Leseordnung einfügen (z. B. von heresyomnibus.com kopiert): Bookbench liest Nummer, Titel, Kürzel, Autor
-      und zeigt gleich, welches Buch es jeweils gefunden hat; Platzhalter für Geschichten in Anthologien
+  GeschichteFenster(eltern, buecher, wurzel)               .eintrag() -> Eintrag einer Geschichte
+      (LeseordnungFenster bis 2.5: in 2.6-beta1 entfernt)
 """
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QBrush, QColor
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit,
-                               QListWidget, QListWidgetItem, QPlainTextEdit, QSplitter, QTreeWidget, QTreeWidgetItem,
-                               QVBoxLayout, QWidget)
+                               QListWidget, QListWidgetItem, QSplitter, QVBoxLayout)
 
 from bookbench.core import book_collections as kco
 from bookbench.core import listing
-from bookbench.i18n import _, ngettext
-from bookbench.ui import theme
+from bookbench.i18n import _
 
 
 def _knoepfe(fenster, ok_text):
@@ -77,110 +73,19 @@ class BuchWahlFenster(QDialog):
                 if self.liste.item(i).isSelected() and not self.liste.item(i).isHidden()]
 
 
-class LeseordnungFenster(QDialog):
-    def __init__(self, eltern, app, wurzel, name=""):
-        super().__init__(eltern)
-        self.app, self.wurzel = app, wurzel
-        self._erg = []
-        self.setWindowTitle(_("Paste a reading order"))
-        self.resize(900, 620)
-        lay = QVBoxLayout(self)
-        z = QHBoxLayout()
-        z.addWidget(QLabel(_("Collection:")))
-        self.name_feld = QLineEdit(name)
-        self.name_feld.setPlaceholderText(_("Name of the new collection, e.g. Heresy Rising"))
-        z.addWidget(self.name_feld, 1)
-        lay.addLayout(z)
-        lay.addWidget(_hinweis(_("Paste the list, one entry per line, e.g. “2. The Wolf of Ash and Fire (EoT) by "
-                                 "Graham McNeill”. Number, the short name of an anthology in brackets and “by …” "
-                                 "are optional. Each line is matched to a book of the library.")))
-        teil = QSplitter(Qt.Horizontal)
-        self.text = QPlainTextEdit()
-        self.text.setPlaceholderText(_("Paste here (Ctrl+V)"))
-        self.text.textChanged.connect(lambda: self._zeit.start())
-        teil.addWidget(self.text)
-        rechts = QWidget()
-        rl = QVBoxLayout(rechts)
-        rl.setContentsMargins(0, 0, 0, 0)
-        self.baum = QTreeWidget()
-        self.baum.setHeaderLabels([_("No."), _("From the list"), _("Book in the library")])
-        self.baum.setRootIsDecorated(False)
-        self.baum.setColumnWidth(0, 40)
-        self.baum.setColumnWidth(1, 230)
-        rl.addWidget(self.baum, 1)
-        self.zusammen = _hinweis("")
-        rl.addWidget(self.zusammen)
-        teil.addWidget(rechts)
-        teil.setSizes([360, 520])
-        lay.addWidget(teil, 1)
-        self.knoepfe = _knoepfe(self, _("Create collection"))
-        lay.addWidget(self.knoepfe)
-        self._zeit = QTimer(self)
-        self._zeit.setSingleShot(True)
-        self._zeit.setInterval(250)
-        self._zeit.timeout.connect(self.erkennen)
-        self.name_feld.textChanged.connect(lambda *a: self._knopf())
-        self.erkennen()
-
-    def erkennen(self):
-        zeilen = kco.leseordnung_lesen(self.text.toPlainText())
-        self._erg = kco.zuordnen(zeilen, self.app.buecher, self.wurzel)
-        self.baum.clear()
-        grau = QBrush(QColor(theme.farben()["hinweis"]))
-        gefunden = geschichten = fehlt = 0
-        for i, (e, z, b) in enumerate(self._erg, 1):
-            von = z["titel"] + (f" ({z['kuerzel']})" if z["kuerzel"] else "") + (f" - {z['autor']}" if z["autor"] else "")
-            if b is not None and e.get("toc"):
-                ziel = _("story “{toc}” in {buch}").format(toc=e["toc"], buch=b.titel or b.name)
-                gefunden += 1
-            elif b is not None:
-                ziel = buch_text(b)
-                gefunden += 1
-            elif z["kuerzel"]:
-                ziel = _("story ({kuerzel}) not found in an anthology - placeholder").format(kuerzel=z["kuerzel"])
-                geschichten += 1
-            else:
-                ziel = _("not found - placeholder, choose the book later")
-                fehlt += 1
-            it = QTreeWidgetItem(self.baum, [z["nr"] or str(i), von, ziel])
-            it.setToolTip(1, von)
-            it.setToolTip(2, str(b.pfad) if b is not None else ziel)
-            if b is None:
-                it.setForeground(2, grau)
-        teile = [ngettext("{n} found", "{n} found", gefunden).format(n=gefunden)]
-        if geschichten:
-            teile.append(ngettext("{n} story not found in the anthologies", "{n} stories not found in the anthologies",
-                                  geschichten).format(n=geschichten))
-        if fehlt:
-            teile.append(ngettext("{n} not found", "{n} not found", fehlt).format(n=fehlt))
-        self.zusammen.setText(", ".join(teile) + (". " + _("Placeholders keep their place in the order; “Choose …” "
-                                                             "fills them in later.") if geschichten or fehlt else ".")
-                              if self._erg else "")
-        self._knopf()
-
-    def _knopf(self):
-        self.knoepfe.button(QDialogButtonBox.Ok).setEnabled(bool(self._erg) and bool(self.name_feld.text().strip()))
-
-    def name(self):
-        return self.name_feld.text().strip()
-
-    def eintraege(self):
-        return [e for e, __, __ in self._erg]
-
-
 class GeschichteFenster(QDialog):
     """Geschichte in einer Anthologie wählen (seit 2.4-beta3): links das Buch, rechts sein Inhaltsverzeichnis.
     Ein Eintrag = die Geschichte reicht bis zum nächsten Eintrag derselben oder einer höheren Ebene; mehrere
     zusammenhängende Einträge = von erstem bis letztem. Die Suche findet Bücher auch über Einträge ihres
     Inhaltsverzeichnisses."""
 
-    def __init__(self, eltern, buecher, wurzel, vorschlag=""):
+    def __init__(self, eltern, buecher, wurzel):
         super().__init__(eltern)
         self.wurzel = wurzel
         self.setWindowTitle(_("Story in an anthology"))
         self.resize(900, 600)
         lay = QVBoxLayout(self)
-        self.such = QLineEdit(vorschlag)
+        self.such = QLineEdit()
         self.such.setPlaceholderText(_("Search books and their tables of contents …"))
         self.such.setClearButtonEnabled(True)
         self.such.textChanged.connect(self._filtern)
@@ -212,11 +117,7 @@ class GeschichteFenster(QDialog):
         self.knoepfe = _knoepfe(self, _("Add story"))
         lay.addWidget(self.knoepfe)
         self._titel_auto = ""
-        self._filtern(vorschlag)
-        if vorschlag:
-            treffer = kco.geschichte_finden(vorschlag, buecher)
-            if treffer is not None:
-                self.waehlen(treffer[0], treffer[1], treffer[2])
+        self._filtern("")
         self._knopf()
 
     def _filtern(self, text):

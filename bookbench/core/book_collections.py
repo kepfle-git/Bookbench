@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 book_collections.py - Sammlungen (seit 2.4-beta2), Logik ohne Oberfläche: KOReaders Sammlungen lesen und schreiben,
-Bookbenchs Hauptkopie in einer Bibliothek auf dem Rechner, Leseordnung einfügen, Abgleich mit dem Reader.
+Bookbenchs Hauptkopie in einer Bibliothek auf dem Rechner, Abgleich mit dem Reader.
 
 KOReader (frontend/readcollection.lua, settings/collection.lua auf dem Reader):
     return { ["favorites"] = { settings = { order = 1 }, { file = "/mnt/onboard/a.epub", order = 1 }, … }, … }
@@ -15,10 +15,10 @@ Sammlung (dict, so auch in library.json unter "sammlungen" und als Basis des Abg
     eintraege     [Eintrag] in Lesereihenfolge; Eintrag = {"rel": Pfad relativ zur Wurzel} für ein Buch,
                   {"rel", "toc", "toc_nr", "titel", "buch"} für eine Geschichte in einer Anthologie (seit 2.4-beta3:
                   Eintrag im Inhaltsverzeichnis, toc_nr = wievielter mit diesem Titel; KOReader zeigt sie nur mit dem
-                  Patch 2-bookbench-stories, sie stehen in settings/bookbench_stories.lua statt in collection.lua) oder ein
-                  Platzhalter {"titel", "autor", "kuerzel"} aus einer eingefügten Leseordnung (Geschichte in einer
-                  Anthologie oder nicht gefunden); dazu optional "fremd": absoluter Pfad, der nicht unter der Wurzel
-                  liegt (z. B. SD-Karte) - bleibt erhalten, Bookbench zeigt ihn nur
+                  Patch 2-bookbench-stories, sie stehen in settings/bookbench_stories.lua statt in collection.lua); dazu
+                  optional "fremd": absoluter Pfad, der nicht unter der Wurzel liegt (z. B. SD-Karte) - bleibt
+                  erhalten, Bookbench zeigt ihn nur. Platzhalter {"titel", "autor", "kuerzel"} aus „Leseordnung
+                  einfügen“ (bis 2.5) verwirft laden() seit 2.6-beta1 (ohne_platzhalter)
     meta          {"reihe", "nummer", "klappentext", "cover"} (seit 2.4-beta4, alles freiwillig): Reihe der Sammlung
                   (Omnibusse einer Reihe), Nummer darin, Klappentext, Cover = Dateiname im Cover-Ordner
                   (Bibliothek: .bookbench/covers, E-Reader: settings/bookbench_covers); auf dem Reader in
@@ -29,10 +29,8 @@ Sammlung (dict, so auch in library.json unter "sammlungen" und als Basis des Abg
   Ort: ort(ordner) -> ("bibliothek", wurzel) | ("reader", wurzel) | (None, None)
   laden(ordner) -> [Sammlung]; speichern(ordner, sammlungen, sicherung) - schreibt library.json bzw. collection.lua
   von_lua(daten, laufwerk) / nach_lua(sammlungen, laufwerk, alt)   Umwandlung (alt: vorhandene Tabelle)
-  leseordnung_lesen(text) -> [Zeile];  zuordnen(zeilen, buecher, wurzel) -> [Eintrag] mit Treffergüte
   vergleichen(rechner, reader, basis) -> [(name, zustand)];  zusammenfuehren(...)   für core/sync
 """
-import difflib
 import os
 import re
 import unicodedata
@@ -124,8 +122,8 @@ def von_lua(daten, lw):
 
 
 def nach_lua(s, lw):
-    """Tabelle einer Sammlung für collection.lua: settings und die Dateien (Platzhalter fallen weg; order zählt alle
-    Einträge mit, damit ein Platzhalter seinen Platz behält, falls ihn später ein Patch füllt)."""
+    """Tabelle einer Sammlung für collection.lua: settings und die Dateien (Geschichten stehen in der Datei des
+    Patches; order zählt sie mit, damit KOReader die Bücher in derselben Folge zeigt wie Bookbench)."""
     tab = {"settings": dict(s.get("settings") or {})}
     manuell = not tab["settings"].get("collate")
     n = 0
@@ -259,9 +257,14 @@ def laden(ordner):
     return []
 
 
+def ist_platzhalter(e):
+    """Platzhalter aus „Leseordnung einfügen“ (bis 2.5): weder Datei noch fremder Pfad. Seit 2.6-beta1 verworfen."""
+    return not e.get("rel") and not e.get("fremd")
+
+
 def _sauber(s):
     erg = {"name": str(s.get("name") or ""), "settings": dict(s.get("settings") or {}),
-           "eintraege": [dict(e) for e in s.get("eintraege") or [] if isinstance(e, dict)]}
+           "eintraege": [dict(e) for e in s.get("eintraege") or [] if isinstance(e, dict) and not ist_platzhalter(e)]}
     meta = {k: v for k, v in (s.get("meta") or {}).items() if v not in (None, "")}
     if meta:
         erg["meta"] = meta
@@ -377,84 +380,6 @@ def name_frei(sammlungen, wunsch):
     return f"{wunsch} ({i})"
 
 
-# ------------------------------------------------------------------------------- Leseordnung einfügen
-_ZEILE = re.compile(r"^\s*(?:(\d+(?:[.,]\d+)?)\s*[.):\-–]?\s+)?(.+?)\s*$")
-_KUERZEL = re.compile(r"\s*\(([^()]{1,12})\)\s*$")
-_VON = re.compile(r"\s+(?:by|von)\s+(.+)$", re.I)
-
-
-def leseordnung_lesen(text):
-    """Zeilen wie „2. The Wolf of Ash and Fire (EoT) by Graham McNeill“ (Seiten wie heresyomnibus.com) →
-    [{"nr", "titel", "kuerzel", "autor"}]. Tabulatoren gelten als Trenner zwischen Titel und Autor. Zeilen ohne
-    Buchstaben, Überschriften wie „Reading Order“ oder „Legend: …“ fallen weg."""
-    erg = []
-    for roh in (text or "").splitlines():
-        z = roh.replace(" ", " ").strip()
-        if not z or not re.search(r"[^\W\d_]", z) or re.match(r"(?i)(legend|legende|reading order|leseordnung)\b", z):
-            continue
-        mv = re.match(r"(?i)^(?:by|von)\s+(.+)$", z)
-        if mv and erg and not erg[-1]["autor"]:        # Autor in einer eigenen Zeile (kopiert aus einer Webseite)
-            erg[-1]["autor"] = mv.group(1).strip()
-            continue
-        if _KUERZEL.fullmatch(" " + z) and erg and not erg[-1]["kuerzel"]:     # „(EoT)“ allein in einer Zeile
-            erg[-1]["kuerzel"] = _KUERZEL.fullmatch(" " + z).group(1)
-            continue
-        m = _ZEILE.match(z)
-        nr, rest = m.group(1), m.group(2)
-        autor = ""
-        if "\t" in rest:
-            rest, autor = (t.strip() for t in rest.split("\t", 1))
-            autor = re.sub(r"(?i)^(by|von)\s+", "", autor)
-        else:
-            mv = _VON.search(rest)
-            if mv:
-                autor, rest = mv.group(1).strip(), rest[:mv.start()].strip()
-        kuerzel = ""
-        mk = _KUERZEL.search(rest)
-        if mk and len(mk.group(1).split()) == 1:
-            kuerzel, rest = mk.group(1), rest[:mk.start()].strip()
-        if rest:
-            erg.append({"nr": (nr or "").replace(",", "."), "titel": rest, "kuerzel": kuerzel, "autor": autor})
-    return erg
-
-
-def _norm(t):
-    t = unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().casefold()
-    t = re.sub(r"[’'`]", "", t)
-    t = re.sub(r"[^a-z0-9]+", " ", t).strip()
-    return re.sub(r"^(the|a|an|der|die|das)\s+", "", t)
-
-
-def _titel_varianten(titel):
-    """„Eisenhorn: Xenos“ passt auch auf „Xenos“ (Reihe vor dem Doppelpunkt)."""
-    v = {_norm(titel)}
-    if ":" in titel:
-        v.add(_norm(titel.split(":", 1)[1]))
-    return {x for x in v if x}
-
-
-def _treffer(zeile, buecher):
-    """(Buch, Güte 0..1) des besten Treffers oder (None, 0)."""
-    gesucht = _titel_varianten(zeile["titel"])
-    autor = _norm(zeile.get("autor", ""))
-    best, guete = None, 0.0
-    for b in buecher:
-        if getattr(b, "fehler", None):
-            continue
-        kand = _titel_varianten(b.titel or "")
-        g = max((1.0 if a == k else difflib.SequenceMatcher(None, a, k).ratio()) for a in gesucht for k in kand) \
-            if kand else 0.0
-        if autor and g >= 0.8:
-            ba = _norm(b.autor or "")
-            if ba and (autor in ba or ba in autor):
-                g += 0.05
-            elif ba:
-                g -= 0.1
-        if g > guete:
-            best, guete = b, g
-    return (best, guete) if guete >= 0.86 else (None, guete)
-
-
 def _toc_titel(b):
     """[(Titel wie in der Datei bzw. übernommen, Tiefe, Nummer des Vorkommens)] des Inhaltsverzeichnisses."""
     neu = getattr(b, "neu", None) or {}
@@ -471,26 +396,6 @@ def toc_eintraege(b):
     return [(i, t, tiefe, nr) for i, (t, tiefe, nr) in enumerate(_toc_titel(b))]
 
 
-def geschichte_finden(titel, buecher):
-    """(Buch, Titel, nr) des besten Treffers im Inhaltsverzeichnis aller Bücher oder None (Geschichte in einer
-    Anthologie aus einer Leseordnung)."""
-    gesucht = _norm(titel)
-    if not gesucht:
-        return None
-    best, guete = None, 0.0
-    for b in buecher:
-        if getattr(b, "fehler", None):
-            continue
-        for t, __, nr in _toc_titel(b):
-            n = _norm(t)
-            if not n:
-                continue
-            g = 1.0 if n == gesucht else difflib.SequenceMatcher(None, n, gesucht).ratio()
-            if g > guete:
-                best, guete = (b, t, nr), g
-    return best if guete >= 0.9 else None
-
-
 def geschichte_eintrag(b, toc, nr, wurzel, titel=None, ende=None):
     """Eintrag für eine Geschichte im Buch b (Inhaltsverzeichnis-Eintrag toc, nr-tes Vorkommen)."""
     rel = Path(b.pfad).resolve().relative_to(Path(wurzel).resolve()).as_posix()
@@ -498,32 +403,6 @@ def geschichte_eintrag(b, toc, nr, wurzel, titel=None, ende=None):
     if ende:
         e["toc_ende"], e["toc_ende_nr"] = ende[0], int(ende[1] or 1)
     return e
-
-
-def zuordnen(zeilen, buecher, wurzel):
-    """[(Eintrag, Zeile, Buch oder None)]: gefundene Bücher als {"rel"}, sonst Platzhalter {"titel", "autor",
-    "kuerzel"} (mit Kürzel: Geschichte in einer Anthologie, kommt mit dem Patch in beta3)."""
-    wurzel = Path(wurzel)
-    erg = []
-    for z in zeilen:
-        b, __ = _treffer(z, buecher)
-        if b is not None:
-            try:
-                erg.append(({"rel": Path(b.pfad).resolve().relative_to(wurzel.resolve()).as_posix()}, z, b))
-                continue
-            except ValueError:
-                pass
-        if z.get("kuerzel"):                     # Geschichte: im Inhaltsverzeichnis der Anthologien suchen
-            treffer = geschichte_finden(z["titel"], buecher)
-            if treffer is not None:
-                b, t, nr = treffer
-                try:
-                    erg.append((geschichte_eintrag(b, t, nr, wurzel, z["titel"]), z, b))
-                    continue
-                except ValueError:
-                    pass
-        erg.append(({"titel": z["titel"], "autor": z.get("autor", ""), "kuerzel": z.get("kuerzel", "")}, z, None))
-    return erg
 
 
 # ------------------------------------------------------------------------------- Abgleich

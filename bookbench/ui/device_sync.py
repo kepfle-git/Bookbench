@@ -292,6 +292,8 @@ class AbgleichTeil:
             try:
                 eintraege = reading.vom_reader(wurzel)
                 herkunft = reading.merken(bib, eintraege, reader)
+                from bookbench.core import reading_stats         # seit 2.6-beta1: Verlauf für den Bereich Lesestatistik
+                reading_stats.merken(bib, reading_stats.vom_reader(wurzel), reader)
             except OSError:
                 return
             threads.im_hauptthread(lambda: self.app.lesestand_anwenden(

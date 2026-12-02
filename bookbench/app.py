@@ -44,6 +44,7 @@ from bookbench.ui import area_preview as kpv
 from bookbench.ui import area_dictionary as kwo
 from bookbench.ui import area_metadata as kme
 from bookbench.ui import area_collections as kco
+from bookbench.ui import area_stats as kls
 from bookbench.ui import area_series as kse
 from bookbench.ui import dialogs
 from bookbench.ui import help_topics
@@ -126,13 +127,14 @@ class App(QMainWindow):
 
         # Bereiche: leben so lange wie das Fenster (die Vorschau nur, wo es den Desktop-KOReader gibt)
         arten = (kbi.BibliothekBereich, kch.KapitelBereich, kme.MetadatenBereich, kse.ReihenBereich,
-                 kco.SammlungenBereich, kwo.WoerterbuchBereich, kdev.EReaderBereich) + ((kpv.VorschauBereich,) if kv.verfuegbar() else ())
+                 kco.SammlungenBereich, kls.StatistikBereich, kwo.WoerterbuchBereich, kdev.EReaderBereich) + ((kpv.VorschauBereich,) if kv.verfuegbar() else ())
         self.bereiche = [art(self) for art in arten]
         self.bibliothek = self.bereich_obj("bibliothek")
         self.kapitel = self.bereich_obj("kapitel")
         self.metadaten = self.bereich_obj("metadaten")
         self.reihen = self.bereich_obj("reihen")
         self.sammlungen = self.bereich_obj("sammlungen")
+        self.statistik = self.bereich_obj("statistik")
         self.woerterbuch = self.bereich_obj("woerterbuch")
         self.kobo = self.bereich_obj("kobo")
         self.vorschau = self.bereich_obj("vorschau")     # None, wo es keine Vorschau gibt (Windows)
@@ -788,6 +790,7 @@ class App(QMainWindow):
                 continue
             b.lesen = eintraege.get(rel, {} if not b.fehler else None)
         self.lesestand_herkunft = herkunft
+        self.statistik.veraltet()
         self.bibliothek.neu_zeichnen()
         if self.metadaten.seite is not None:
             self.metadaten.anzeigen()

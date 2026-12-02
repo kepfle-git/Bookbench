@@ -4,9 +4,9 @@ area_collections.py - Bereich Sammlungen (seit 2.4-beta2): KOReaders Sammlungen 
 bzw. des E-Readers bearbeiten. Logik: core/book_collections.py.
 
   links       die Sammlungen (Favoriten zuerst), Neu, Umbenennen, Löschen
-  rechts      die Einträge der gewählten Sammlung in Lesereihenfolge: Bücher, dazu grau Platzhalter aus einer
-              eingefügten Leseordnung (Geschichte in einer Anthologie, nicht gefunden); Ziehen, Hoch/Runter,
-              Bücher hinzufügen, Entfernen, nach Reihennummer sortieren, Platzhalter einem Buch zuordnen
+  rechts      die Einträge der gewählten Sammlung in Lesereihenfolge: Bücher und Geschichten in Anthologien;
+              Ziehen, Hoch/Runter, Bücher hinzufügen, Entfernen, nach Reihennummer sortieren
+              („Leseordnung einfügen“ und ihre Platzhalter gibt es seit 2.6-beta1 nicht mehr)
   Speichern   sofort (wie Wörterbuch und E-Reader): Bibliothek auf dem Rechner → .bookbench/library.json, später
               mit dem Abgleich auf den Reader; E-Reader direkt → settings/collection.lua (vorher Sicherung)
 """
@@ -183,12 +183,9 @@ class SammlungenBereich(Bereich):
         self.k_geschichte = QPushButton(_("Add story …"))
         self.k_geschichte.setToolTip(_("A story inside an anthology (an entry of its table of contents)"))
         self.k_geschichte.clicked.connect(lambda: self.geschichte_dazu())
-        self.k_zuordnen = QPushButton(_("Choose …"))
-        self.k_zuordnen.setToolTip(_("Replace the selected placeholder with a book or a story of the library"))
-        self.k_zuordnen.clicked.connect(self.zuordnen)
         self.k_sortieren = QPushButton(_("Sort by series number"))
         self.k_sortieren.clicked.connect(self.nach_nummer)
-        for k in (self.k_dazu, self.k_geschichte, self.k_zuordnen, self.k_weg):
+        for k in (self.k_dazu, self.k_geschichte, self.k_weg):
             z.addWidget(k)
         z.addStretch(1)
         ul.addLayout(z)
@@ -225,19 +222,19 @@ class SammlungenBereich(Bereich):
         self.m_reihe = QComboBox()
         self.m_reihe.setEditable(True)
         self.m_reihe.lineEdit().setPlaceholderText(_("(none) - e.g. Horus Heresy Omnibus"))
-        self.m_reihe.setMinimumWidth(240)
+        self.m_reihe.setMinimumWidth(180)
         g.addWidget(self.m_reihe, 0, 1)
-        g.addWidget(QLabel(_("Number:")), 0, 2)
+        g.addWidget(QLabel(_("Number:")), 1, 0)            # eigene Zeile seit 2.6-beta1 (neben dem Cover zu eng)
         from bookbench.ui.area_metadata import _Nummer       # wie die Reihennummer im Bereich Metadaten
         self.m_nummer = _Nummer()
         self.m_nummer.setFixedWidth(80)
-        g.addWidget(self.m_nummer, 0, 3)
-        g.addWidget(QLabel(_("Blurb:")), 1, 0, Qt.AlignTop)
+        g.addWidget(self.m_nummer, 1, 1, Qt.AlignLeft)
+        g.addWidget(QLabel(_("Blurb:")), 2, 0, Qt.AlignTop)
         self.m_text = QPlainTextEdit()
         self.m_text.setMinimumHeight(48)
         self.m_text.setPlaceholderText(_("Shown in KOReader under “About this collection” (patch needed)"))
-        g.addWidget(self.m_text, 1, 1, 1, 3)
-        g.setRowStretch(1, 1)
+        g.addWidget(self.m_text, 2, 1)
+        g.setRowStretch(2, 1)
         g.setColumnStretch(1, 1)
         lay.addLayout(g, 1)
         k = QVBoxLayout()
@@ -340,9 +337,7 @@ class SammlungenBereich(Bereich):
 
     def werkzeug(self):
         return [("neu", _("New collection …"), lambda: self.neue_sammlung(),
-                 _("A new, empty collection")),
-                ("einfuegen", _("Paste reading order …"), self.leseordnung,
-                 _("Create a collection from a pasted list, e.g. an omnibus of heresyomnibus.com"))]
+                 _("A new, empty collection"))]
 
     def zaehler(self):
         self._aktuell()
@@ -454,16 +449,9 @@ class SammlungenBereich(Bereich):
                 elif e.get("fremd"):
                     text, tipp = Path(e["fremd"]).stem, _("Outside the e-reader's main storage (e.g. SD card): {pfad}"
                                                           ).format(pfad=e["fremd"])
-                elif e.get("kuerzel"):
-                    text = e.get("titel", "")
-                    tipp = _("Story in an anthology ({kuerzel}), not found in the tables of contents of the "
-                             "library. “Choose …” picks the anthology and its entry.").format(kuerzel=e["kuerzel"])
-                    it.setText(2, _("in anthology {kuerzel}").format(kuerzel=e["kuerzel"]))
-                else:
-                    text = e.get("titel", "")
-                    tipp = _("Not found in the library. Choose the book with “Choose …”.")
-                    it.setText(2, _("not found"))
-                it.setText(1, text + (f" - {e['autor']}" if e.get("autor") else ""))
+                else:                                # nicht mehr erzeugt (laden verwirft Platzhalter)
+                    text, tipp = e.get("titel", ""), ""
+                it.setText(1, text)
                 it.setToolTip(1, tipp)
                 for sp in range(4):
                     it.setForeground(sp, grau)
@@ -545,8 +533,6 @@ class SammlungenBereich(Bereich):
         self.k_sortieren.setEnabled(an and len(s["eintraege"]) > 1)
         for k in (self.k_hoch, self.k_runter, self.k_weg):
             k.setEnabled(an and bool(gew))
-        platz = len(gew) == 1 and an and not s["eintraege"][gew[0]].get("rel") and not s["eintraege"][gew[0]].get("fremd")
-        self.k_zuordnen.setEnabled(platz)
 
     def _gewaehlte_indizes(self):
         if self.seite is None:
@@ -615,22 +601,9 @@ class SammlungenBereich(Bereich):
         self._speichern([], [s["name"]])
         self._fuellen()
 
-    def leseordnung(self):
-        if not self._bereit():
-            return
-        from bookbench.ui.collection_windows import LeseordnungFenster
-        f = LeseordnungFenster(self.app, self.app, self.wurzel)
-        self._fenster_offen = f                        # für Tests
-        if f.exec() != QDialog.Accepted:
-            return
-        name = self.neue_sammlung(f.eintraege(), f.name())
-        if name:
-            self.app.bereich_zeigen(self.kennung)
-
     def _listenmenue(self, pos):
         m = QMenu(self.liste)
         m.addAction(_("New collection …"), lambda: self.neue_sammlung())
-        m.addAction(_("Paste reading order …"), self.leseordnung)
         it = self.liste.itemAt(pos)
         if it is not None and it.data(ROLLE) != kco.FAVORITEN:
             self.liste.setCurrentItem(it)
@@ -735,34 +708,13 @@ class SammlungenBereich(Bereich):
                             _("Already in “{name}”.").format(name=anzeigename(name)))
         return n
 
-    def zuordnen(self):
-        s = self._sammlung()
-        gew = self._gewaehlte_indizes()
-        if s is None or len(gew) != 1:
-            return
-        e = s["eintraege"][gew[0]]
-        if e.get("kuerzel"):                         # Geschichte in einer Anthologie
-            self.geschichte_dazu(gew[0], e.get("titel", ""))
-            return
-        from bookbench.ui.collection_windows import BuchWahlFenster
-        f = BuchWahlFenster(self.app, self.app.buecher, _("Book for “{titel}”").format(titel=e.get("titel", "")),
-                            mehrere=False)
-        f.such.setText(e.get("titel", ""))
-        self._fenster_offen = f
-        if f.exec() != QDialog.Accepted or not f.gewaehlt():
-            return
-        rel = self._rels(f.gewaehlt()[:1])
-        if rel:
-            s["eintraege"][gew[0]] = {"rel": rel[0]}
-            self._geaendert([gew[0]])
-
-    def geschichte_dazu(self, ersetzen=None, vorschlag=""):
-        """Geschichte aus einer Anthologie hinten anhängen bzw. den Platzhalter ersetzen bei Index ersetzen."""
+    def geschichte_dazu(self):
+        """Geschichte aus einer Anthologie hinten anhängen."""
         s = self._sammlung()
         if s is None:
             return
         from bookbench.ui.collection_windows import GeschichteFenster
-        f = GeschichteFenster(self.app, self.app.buecher, self.wurzel, vorschlag)
+        f = GeschichteFenster(self.app, self.app.buecher, self.wurzel)
         self._fenster_offen = f
         if f.exec() != QDialog.Accepted:
             return
@@ -772,16 +724,12 @@ class SammlungenBereich(Bereich):
             e = None
         if e is None:
             return
-        if ersetzen is not None:
-            s["eintraege"][ersetzen] = e
-            self._geaendert([ersetzen])
-        else:
-            s["eintraege"].append(e)
-            self._geaendert([len(s["eintraege"]) - 1])
+        s["eintraege"].append(e)
+        self._geaendert([len(s["eintraege"]) - 1])
         self.app.status.set(_("Story “{titel}” added.").format(titel=e["titel"]))
 
     def nach_nummer(self):
-        """Nach Reihe und Nummer sortieren (Bücher ohne Reihe und Platzhalter behalten ihre Folge am Ende)."""
+        """Nach Reihe und Nummer sortieren (Bücher ohne Reihe und Geschichten behalten ihre Folge am Ende)."""
         s = self._sammlung()
         if s is None:
             return
@@ -819,8 +767,6 @@ class SammlungenBereich(Bereich):
             m.addAction(_("Show in Library"), lambda: (self.app.bereich_zeigen("bibliothek"),
                                                         self.app.bibliothek.auswaehlen(x)))
             m.addSeparator()
-        if self.k_zuordnen.isEnabled():
-            m.addAction(_("Choose …"), self.zuordnen)
         m.addAction(_("Move up"), lambda: self.verschieben(-1))
         m.addAction(_("Move down"), lambda: self.verschieben(1))
         m.addAction(_("Remove"), self.entfernen)

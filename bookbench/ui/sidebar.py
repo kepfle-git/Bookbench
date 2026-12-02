@@ -13,8 +13,13 @@ der Bereich gewählt oder aufgeklappt ist (Pfeil ▸/▾).
                         "kinder": [{"id", "name", "zaehler"}]}] - nach jeder Änderung neu übergeben
   waehlen(id, kind)   zeigt die Auswahl (ohne Signal)
   gewaehlt            Signal(id, kind) bei Klick oder Strg+1 … 9
+  marke_doppelklick   Signal(id, marke) bei Doppelklick auf ein Piktogramm (seit 2.5-beta4: Filter dazu setzen)
   umschalten()        ein-/ausklappen; zustand_geaendert(schlüssel, wert) zum Merken in den Einstellungen
+  siegel_an           Grimdark (seit 2.5-beta4): Wachssiegel mit Pergament (ui/seal.png, tools/make_seal.py) unten in
+                      der Leiste, wenn ausgeklappt und Platz ist; Tooltip mit der Übersetzung des Schwurs
 """
+from pathlib import Path
+
 from PySide6.QtCore import QPoint, QRect, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QToolTip, QWidget
@@ -33,8 +38,16 @@ ZWEITE_H = 18        # zusätzliche Höhe der zweiten Zeile (Marken)
 BALKEN = 3           # Markierung links am gewählten Eintrag
 
 
+def SCHWUR_TIPP():
+    """Übersetzung des Schwurs auf dem Siegel (Text: tools/make_seal.SCHWUR)."""
+    return _("Oath of the librarian\n\nI will name the chapters.\nI will put the books in order.\n"
+             "I will leave no chapter without a name.\nI will stay faithful to the last page.\n\n"
+             "In the name of the Book")
+
+
 class Seitenleiste(QWidget):
     gewaehlt = Signal(str, str)
+    marke_doppelklick = Signal(str, str)
     zustand_geaendert = Signal(str, object)
 
     def __init__(self, ausgeklappt=True, offen=()):
@@ -46,8 +59,12 @@ class Seitenleiste(QWidget):
         self.bereiche = []
         self.aktuell, self.kind = None, None
         self._zeilen = []                  # [(QRect, art, daten)] nach dem Layout
+        self._markenorte = []              # [(QRect, Bereich, Marke)] beim Zeichnen, für den Doppelklick
         self._hover = None
         self.breite = GRUND
+        self.siegel_an = True
+        self._siegel = None                # QPixmap (geladen beim ersten Zeichnen)
+        self._siegel_ort = None            # QRect, wo es zuletzt gezeichnet wurde
         self._schriften()
 
     def _schriften(self):
@@ -154,6 +171,7 @@ class Seitenleiste(QWidget):
         m = QPainter(self)
         m.setRenderHint(QPainter.Antialiasing)
         m.fillRect(self.rect(), QColor(p["kopf"]))
+        self._markenorte = []
         m.fillRect(QRect(self.width() - 1, 0, 1, self.height()), QColor(p["rahmen"]))
         for r, art, d in self._zeilen:
             if art == "knopf":
@@ -165,7 +183,30 @@ class Seitenleiste(QWidget):
                 self._zeile_bereich(m, r, d, p)
             else:
                 self._zeile_kind(m, r, *d, p=p)
+        self._siegel_zeichnen(m)
         m.end()
+
+    def _siegel_zeichnen(self, m):
+        self._siegel_ort = None
+        if not (self.siegel_an and self.ausgeklappt and theme.darstellung() == "grimdark"):
+            return
+        if self._siegel is None:
+            from PySide6.QtGui import QPixmap
+            self._siegel = QPixmap(str(Path(__file__).resolve().parent / "seal.png"))
+            self._siegel.setDevicePixelRatio(2)
+        if self._siegel.isNull():
+            return
+        dpr = self._siegel.devicePixelRatio()
+        w, h = self._siegel.width() / dpr, self._siegel.height() / dpr
+        frei = self.height() - getattr(self, "_hoehe", 0) - 16
+        if frei < h * .55:                                  # zu wenig Platz: lieber nichts als ein Krümel
+            return
+        faktor = min(1.0, frei / h, (self.breite - 24) / w)
+        zw, zh = int(w * faktor), int(h * faktor)
+        ziel = QRect((self.breite - zw) // 2, self.height() - zh - 10, zw, zh)
+        m.setRenderHint(QPainter.SmoothPixmapTransform)
+        m.drawPixmap(ziel, self._siegel)
+        self._siegel_ort = ziel
 
     def _hintergrund(self, m, r, markiert, d):
         p = theme.farben()
@@ -211,6 +252,8 @@ class Seitenleiste(QWidget):
             for k, n in marken:
                 f = mk.farbe_von(k)
                 m.drawPixmap(x, y, mk.bild(k, f))
+                breite = 16 + (fm.horizontalAdvance(str(n)) + 4 if k != "verbunden" else 0)
+                self._markenorte.append((QRect(x - 2, y - 2, breite + 2, 20), b["id"], k))
                 x += 16
                 if k != "verbunden":
                     m.setPen(QColor(f))
@@ -229,6 +272,8 @@ class Seitenleiste(QWidget):
                     m.drawText(QRect(x - w, oben.y(), w, ZEILE_H), Qt.AlignVCenter | Qt.AlignRight, str(n))
                     x -= w + 2
                 m.drawPixmap(x - 14, oben.center().y() - 7, mk.bild(k, f))
+                ende = x + (fm.horizontalAdvance(str(n)) + 2 if k != "verbunden" else 0)
+                self._markenorte.append((QRect(x - 16, oben.y() + 4, ende - x + 18, ZEILE_H - 8), b["id"], k))
                 x -= 14 + 7
             if b.get("zaehler"):
                 m.setPen(QColor(p["hinweis"]))
@@ -286,8 +331,25 @@ class Seitenleiste(QWidget):
         else:
             self._klick_bereich(d[0]["id"], d[1]["id"])
 
+    def marke_an(self, pos):
+        """(Bereich, Marke) des Piktogramms an einer Stelle oder None (nur ausgeklappt sichtbar)."""
+        for r, bereich, k in self._markenorte:
+            if r.contains(pos):
+                return bereich, k
+        return None
+
+    def mouseDoubleClickEvent(self, ev):
+        if ev.button() == Qt.LeftButton:
+            treffer = self.marke_an(ev.position().toPoint())
+            if treffer:
+                self.marke_doppelklick.emit(*treffer)
+                return
+        super().mouseDoubleClickEvent(ev)
+
     def tipp(self, pos):
         """Text des Tooltips an einer Stelle (auch für Tests)."""
+        if self._siegel_ort is not None and self._siegel_ort.contains(pos):
+            return SCHWUR_TIPP()
         t = self._treffer(pos)
         if not t:
             return ""
@@ -297,7 +359,8 @@ class Seitenleiste(QWidget):
         if art == "kind":
             return ""
         if d["marken"]:
-            return d["name"] + ": " + ", ".join(marken_text(k, n) for k, n in d["marken"])
+            text = d["name"] + ": " + ", ".join(marken_text(k, n) for k, n in d["marken"])
+            return text + ("\n" + _("Double-click a pictogram to filter by it.") if self.ausgeklappt else "")
         if not self.ausgeklappt:
             return d["name"] + (f" ({d['zaehler']})" if d.get("zaehler") else "")
         return ""

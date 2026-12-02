@@ -46,6 +46,19 @@ class Bereich:
     def marken(self):
         return []
 
+    MARKEN_FILTER = {}      # Marke -> Filter des Bereichs (Doppelklick auf das Piktogramm in der Seitenleiste)
+
+    def marke_filtern(self, kennung):
+        """Seit 2.5-beta4: Filter zur Marke setzen; True, wenn es einen gibt."""
+        f = self.MARKEN_FILTER.get(kennung)
+        if not f or self.seite is None:
+            return False
+        self.filter_setzen(f)
+        return True
+
+    def filter_setzen(self, filter_kennung):
+        pass
+
     def zaehler(self):
         return ""
 

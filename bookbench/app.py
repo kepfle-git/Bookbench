@@ -202,6 +202,7 @@ class App(QMainWindow):
         self.leiste = ksb.Seitenleiste(ausgeklappt=bool(self.e.get("navi_ausgeklappt", True)),
                                        offen=self.e.get("navi_offen") or [])
         self.leiste.gewaehlt.connect(lambda k, kind: self.bereich_zeigen(k, kind or None))
+        self.leiste.marke_doppelklick.connect(self.marke_filtern)
         self.leiste.zustand_geaendert.connect(lambda k, w: self.e.__setitem__("navi_" + k, w))
         innen.addWidget(self.leiste)
         self.stapel = QStackedWidget()
@@ -806,9 +807,36 @@ class App(QMainWindow):
         self.bereich_zeigen("metadaten")
         self.metadaten.mehrere_waehlen(buecher)
 
-    def in_reihe_verschieben(self, buecher):
+    def menue_reihe(self, menue, buecher, text=None):
+        """Untermenü „In Reihe verschieben“ (seit 2.5-beta4, wie „Zu Sammlung hinzufügen“): die vorhandenen Reihen
+        (Bücher kommen ans Ende, gleich zur Vorschau), „Aus der Reihe nehmen“ und „Andere Reihe oder Nummern …“ (das
+        Fenster mit allen Möglichkeiten)."""
+        from bookbench.core import series as kse
+        buecher = [b for b in buecher if not b.fehler]
+        unter = menue.addMenu(text or ngettext("Move to series", "Move {n} books to series", len(buecher))
+                              .format(n=len(buecher)))
+        if not buecher:
+            unter.setEnabled(False)
+            return unter
+        eigene = {kse.reihe_nummer(b)[0] for b in buecher}
+        andere = [b for b in self.buecher if b not in buecher]
+        namen = sorted({r.name for r in kse.reihen(andere) if not getattr(r, "ist_sammlung", False)}
+                       | (eigene - {""}), key=str.casefold)
+        for name in namen:
+            a = unter.addAction(name, lambda n=name: self.in_reihe_verschieben(buecher, n, "anhaengen"))
+            if eigene == {name}:                          # alle schon in dieser Reihe
+                a.setEnabled(False)
+        if namen:
+            unter.addSeparator()
+        if eigene - {""}:
+            unter.addAction(_("Remove from series"), lambda: self.in_reihe_verschieben(buecher, "", "behalten"))
+        unter.addAction(_("Other series or numbering …"), lambda: self.in_reihe_verschieben(buecher))
+        return unter
+
+    def in_reihe_verschieben(self, buecher, reihe=None, modus=None, start=1):
         """Rechtsklick in Bibliothek und Reihen (seit 2.4-beta2): Bücher in eine (andere oder neue) Reihe, mit
-        Vorschau wie die Massenbearbeitung; übernommen (gelb), gespeichert wird mit Strg+S."""
+        Vorschau wie die Massenbearbeitung; übernommen (gelb), gespeichert wird mit Strg+S. Mit reihe und modus
+        (Untermenü, seit 2.5-beta4) ohne das Fenster gleich zur Vorschau."""
         from bookbench.core import bulk_edit as kbe
         from bookbench.core import listing
         from bookbench.core import series as kse
@@ -816,14 +844,19 @@ class App(QMainWindow):
         buecher = [b for b in listing.links_sortiert(buecher) if not b.fehler]
         if not buecher:
             return
-        andere = [b for b in self.buecher if b not in buecher]
-        reihen = {r.name: r.hoechste for r in kse.reihen(andere)}
-        eigene = {kse.reihe_nummer(b)[0] for b in buecher}
-        f = ReiheFenster(self, len(buecher), reihen, eigene.pop() if len(eigene) == 1 else "")
-        self._fenster_offen = f                                       # für Tests
-        if f.exec() != QDialog.Accepted:
-            return
-        reihe, modus, start = f.werte()
+        if reihe is None or modus is None:
+            andere = [b for b in self.buecher if b not in buecher]
+            reihen = {r.name: r.hoechste for r in kse.reihen(andere)}
+            eigene = {kse.reihe_nummer(b)[0] for b in buecher}
+            f = ReiheFenster(self, len(buecher), reihen, eigene.pop() if len(eigene) == 1 else "")
+            self._fenster_offen = f                                       # für Tests
+            if f.exec() != QDialog.Accepted:
+                return
+            reihe, modus, start = f.werte()
+        elif modus == "anhaengen":                        # Untermenü: hinter die höchste Nummer der Reihe
+            andere = [b for b in self.buecher if b not in buecher]
+            hoechste = next((r.hoechste for r in kse.reihen(andere) if r.name.casefold() == reihe.casefold()), None)
+            modus, start = "ab", (int(hoechste) + 1 if hoechste is not None else 1.0)
         werte = [km.meta_aktuell(b) for b in buecher]
         plan = list(zip(buecher, werte, kbe.in_reihe(werte, reihe, modus, start)))
         self.metadaten._mit_vorschau(plan, ["reihe", "nummer", "nummer_bis"])
@@ -1195,8 +1228,17 @@ class App(QMainWindow):
             marken = [(k, n) for k, n in self._seitenleiste_marken(b) if km.sichtbar(self.e, "seitenleiste", k)]
             eintraege.append({"id": b.kennung, "name": b.name(), "symbol": b.symbol, "marken": marken,
                               "zaehler": b.zaehler(), "kinder": b.kinder()})
+        self.leiste.siegel_an = bool(self.e.get("grimdark_siegel", True))
         self.leiste.setzen(eintraege)
         self.setWindowTitle(f"{PROGRAMM} {VERSION}" + (" *" if self.offen() else ""))
+
+    def marke_filtern(self, bereich, marke):
+        """Doppelklick auf ein Piktogramm der Seitenleiste (seit 2.5-beta4): Bereich zeigen, passenden Filter setzen."""
+        self.bereich_zeigen(bereich)
+        b = self.bereich_obj(bereich)
+        if b is not None and b.marke_filtern(marke):
+            self.status.set(_("Filtered: {marke}").format(marke=_(km.NAMEN.get(marke, marke))))
+        return b
 
     # -- Darstellung ----------------------------------------------------------------------
     def darstellung_setzen(self, wert):

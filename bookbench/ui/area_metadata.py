@@ -476,6 +476,12 @@ class MetadatenBereich(Bereich):
         self.liste.waehlen(b)
 
     # ================================================================ Liste
+    MARKEN_FILTER = {"klappentext": "ohne", "cover": "fehlt", "cover_klein": "klein", "calibre": "calibre",
+                     "angaben": "angaben"}
+
+    def filter_setzen(self, filter_kennung):
+        self.liste.setzen(filter_kennung, "")
+
     def filter(self):
         e = self.app.e
         return [("alle", N_("All books"), None),
@@ -490,6 +496,8 @@ class MetadatenBereich(Bereich):
                 ("sort", N_("No author sort"), lambda b: not b.fehler and not km.meta_aktuell(b).get("autor_sort")),
                 ("sprache", N_("No language"), lambda b: not b.fehler and not km.meta_aktuell(b).get("sprache")),
                 ("isbn", N_("No ISBN"), lambda b: not b.fehler and not km.meta_aktuell(b).get("isbn")),
+                ("angaben", N_("Language or ISBN missing/invalid"),
+                 lambda b: any(m[0] == "angaben" for m in km.metadaten(b, e))),
                 ("koreader", N_("Edited in KOReader"), lambda b: bool(getattr(b, "meta_koreader", None))),
                 ("fehlt", N_("No cover"), km.cover_fehlt),
                 ("klein", N_("Small cover"), lambda b: km.cover_klein(b, e))]

@@ -209,6 +209,14 @@ class BibliothekBereich(Bereich):
                      _("Take series, number and blurb from metadata.calibre where the EPUB lacks them"))]
         return []
 
+    MARKEN_FILTER = {"unlesbar": "unlesbar", "epub": "epub", "ungespeichert": "geaendert"}
+
+    def filter_setzen(self, filter_kennung):
+        i = self.filterwahl.findData(filter_kennung)
+        if i >= 0:
+            self.suchfeld.clear()
+            self.filterwahl.setCurrentIndex(i)
+
     def marken(self):
         erg = [("unlesbar", sum(1 for b in self.app.buecher if b.fehler)),
                ("epub", sum(1 for b in self.app.buecher if km.epub(b))),      # seit 2.5-beta2
@@ -337,8 +345,7 @@ class BibliothekBereich(Bereich):
                 a.setFont(f)
         if (b.reihe or "").strip():                 # seit 2.4-beta1: Reihe im Bereich Reihen zeigen
             m.addAction(_("Show series"), lambda: (self.app.bereich_zeigen("reihen"), self.app.reihen.auswaehlen(b)))
-        m.addAction(ngettext("Move to series …", "Move {n} books to series …", len(auswahl)).format(n=len(auswahl)),
-                    lambda: self.app.in_reihe_verschieben(auswahl))
+        self.app.menue_reihe(m, auswahl)
         self.app.sammlungen.menue_hinzufuegen(m, auswahl)
         m.addSeparator()
         m.addAction(ngettext("Look up metadata …", "Look up metadata of {n} books …", len(auswahl))

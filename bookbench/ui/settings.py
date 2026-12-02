@@ -66,7 +66,7 @@ class EinstellungsDialog(QDialog):
     )
     UEBERSICHT = {"allgemein", "buecher", "geraet"}          # nur Übersicht, keine eigenen Einstellungen
     # Einstellungen mit einfachem Wert; der Typ richtet sich nach STANDARD
-    EINFACH = ("darstellung", "tooltips", "status_liste", "cover", "cover_kopf_hoehe", "tooltip_verzoegerung",
+    EINFACH = ("darstellung", "grimdark_siegel", "tooltips", "status_liste", "cover", "cover_kopf_hoehe", "tooltip_verzoegerung",
                "navi_ausgeklappt", "start_ordner", "start_bereich", "sicherungsordner", "sicherungen_anzahl",
                "max_sub", "caps", "api_key", "modell", "kt_kosten", "kostenlos", "google_key", "kt_min", "kt_max",
                "cover_max_hoehe", "cover_qualitaet", "cover_klein", "cover_openlibrary", "cover_google",
@@ -214,12 +214,17 @@ class EinstellungsDialog(QDialog):
         f.hinweis(_("Automatic: German if the system language is German, otherwise English. The change applies "
                     "at once; folder, area, selected book and unsaved changes stay as they are."))
         f.abschnitt(_("Theme"))
-        f.auswahl("darstellung", (("hell", _("Light")), ("dunkel", _("Dark")), ("grimdark", _("Grimdark")),
+        gruppe = f.auswahl("darstellung", (("hell", _("Light")), ("dunkel", _("Dark")), ("grimdark", _("Grimdark")),
                                   ("system", _("Like the system"))),
                   _("Like the system: the style and colours of your desktop (on KDE with the system's PySide6: "
                     "Breeze), checked at start. Light and dark use the colours of the Keller design guide. "
                     "Grimdark: soot-black stone, parchment and brass, with serif headings."),
                   wert=self._w("darstellung"))
+        u = f.unter(bedingung=lambda: gruppe.knoepfe["grimdark"].isChecked())      # seit 2.5-beta4
+        gruppe.buttonToggled.connect(lambda *a: u.pruefen())
+        u.schalter("grimdark_siegel", _("Seal with the oath in the sidebar"),
+                   _("A wax seal with a parchment strip below the areas, if there is room."),
+                   self._w("grimdark_siegel"))
 
     def _seite_oberflaeche(self, f):
         f.ueberschrift(_("Interface"))

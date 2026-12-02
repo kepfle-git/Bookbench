@@ -45,7 +45,7 @@ The strip to the right of the book lists shows the status of each book:
 - **yellow** ●: applied, not yet saved
 - **green** ●: saved (since opening)
 
-Next to the dot small **pictograms** show what is missing or needs a look - each list only those that belong to its area. The **sidebar** shows the same pictograms per area, each with the number of books.
+Next to the dot small **pictograms** show what is missing or needs a look - each list only those that belong to its area. The **sidebar** shows the same pictograms per area, each with the number of books; a **double-click on a pictogram** opens the area with the matching filter (e.g. the wrench: Library, filter EPUB problems; the speech bubble: Metadata, filter No blurb).
 
 - **Torn page** (red): the file cannot be read.
 - **Question mark** (orange): questionable chapter names, not yet decided.
@@ -176,7 +176,7 @@ All books of the opened folder (with all subfolders) with series, number, author
 - **Read status**, **Last read**, **Reading time**: what KOReader knows about your reading - unread, 53 %, finished, on hold ([[bibliothek_lesestand]]). Last read and Reading time are hidden at first.
 - **Status** (left): the coloured dot and the pictograms of each book ([[status]]).
 
-**Filters** All books, Changed (anything not yet saved, or saved since opening), Unreadable files, No series in the EPUB; Unread, Currently reading, Finished, On hold from KOReader's reading state ([[bibliothek_lesestand]]).
+**Filters** All books, Changed (anything not yet saved, or saved since opening), Unreadable files, EPUB problems ([[bibliothek_epub]]), No series in the EPUB; Unread, Currently reading, Finished, On hold from KOReader's reading state ([[bibliothek_lesestand]]).
 """)),
     ("bibliothek", "bibliothek_hinzufuegen", N_("Adding books"), N_("""
 File > **Add books …** (Ctrl+I) opens a window for new books. Put EPUB or KEPUB files in with **Add files …**, **Add folder …** (with all subfolders) or simply drag them onto the window or the main window.
@@ -584,7 +584,7 @@ All series of the opened folder in one list, each with its books below it (click
 **Commands**
 - **Number series …** (toolbar, or right-click on a series): selects the books of the series in the [[metadaten]] area in the order of their numbers and opens Number series there ([[metadaten_mehrere]]). After the preview the new numbers are applied (yellow) and shown here right away; **Save** (Ctrl+S) writes them.
 - Right-click on a series: **Edit metadata of n books** (all books of the series in the Metadata area), **Show series in Library** (library search set to the series name), **Move whole series …** (rename it, or merge it into another), **Collection from series** (a collection with its books in number order, [[sammlungen]]) and **Add to collection**.
-- **Move to series …** (right-click on books, several with Ctrl+click or Shift+click; also in the library): choose a series from the list or type a new one, and what happens to the numbers - keep them, add the books at the end of the series (after its highest number) or number them from a start value. A collection (omnibus 1–3) keeps its range. An empty series removes series and number. The preview shows every change first; Save (Ctrl+S) writes it.
+- **Move to series ▸** (right-click on books, several with Ctrl+click or Shift+click; also in the library): a submenu with the series - one click puts the books at the end of that series and shows the preview. **Remove from series** takes them out. **Other series or numbering …** opens the window: choose a series from the list or type a new one, and what happens to the numbers - keep them, add the books at the end of the series (after its highest number) or number them from a start value. A collection (omnibus 1–3) keeps its range. An empty series removes series and number. The preview shows every change first; Save (Ctrl+S) writes it.
 - Double-click (or Enter) on a book opens it like in the library ([[einst_oberflaeche]]); right-click offers the other places and **Show in Library**. In the library, right-click > **Show series** jumps here.
 
 **Collections (omnibus)**: a book with a range in Metadata (number 1, to 3) covers 1, 2 and 3. It shows "1–3", and below it the books it contains, named after the top entries of its table of contents when there are enough of them (otherwise "in this collection"). Having book 2 on its own as well does not count as a duplicate.
@@ -1077,7 +1077,7 @@ Options that only matter with another setting (e.g. the tooltip delay, the Claud
 
 **Theme** (default: like the system)
 - Light and dark use the colours of the Keller design guide (Qt style Fusion).
-- Grimdark: a dark theme of its own - soot-black stone, parchment for the text, brass for highlights and the selection, red only for warnings. Headings use Cinzel, a font after Roman inscriptions that comes with Bookbench (SIL Open Font License, see THIRD_PARTY_LICENSES.txt). Pictograms and their colours are those of the dark theme, only the blue ones (information) are verdigris green. Also under View.
+- Grimdark: a dark theme of its own - soot-black stone, parchment for the text, brass for highlights and the selection, red only for warnings. Headings use Cinzel, a font after Roman inscriptions that comes with Bookbench (SIL Open Font License, see THIRD_PARTY_LICENSES.txt). Pictograms and their colours are those of the dark theme, only the blue ones (information) are verdigris green. Also under View. **Seal with the oath in the sidebar** (default: on, only with Grimdark): a wax seal with the Bookbench sign and a parchment strip with a librarian's oath in Latin below the areas, if there is room; hovering over it shows the translation.
 - Like the system: style and colours of the desktop, checked at start. On KDE with the system's PySide6 (Arch: pyside6) that is Breeze, as in the other KDE programs; with PySide6 from pip it is Fusion with the colours of the system.
 """)),
     ("einstellungen", "einst_oberflaeche", N_("Interface"), N_("""

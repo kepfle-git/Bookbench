@@ -69,6 +69,7 @@ SPALTEN_AUS = ("verlag", "sprache", "isbn", "datum", "zuletzt", "lesezeit")
 FILTER = (("alle", N_("All books"), None),
           ("geaendert", N_("Changed"), lambda b: b.stand() is not None),
           ("unlesbar", N_("Unreadable files"), lambda b: bool(b.fehler)),
+          ("epub", N_("EPUB problems"), lambda b: bool(km.epub(b))),                 # seit 2.5-beta4
           ("ohne_reihe", N_("No series in the EPUB"), lambda b: not b.reihe_datei[0] and b.reihe_neu is None),
           # Lesestand aus KOReader (seit 2.3-beta3); ohne bekannten Stand (lesen None) passt keiner
           ("ungelesen", N_("Unread"), lambda b: getattr(b, "lesen", None) is not None and not b.lesen.get("status")),

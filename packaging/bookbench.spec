@@ -52,6 +52,7 @@ def _vorhanden(paket):
 datas = [
     (os.path.join(BOOK, "locale"), os.path.join("bookbench", "locale")),
     (os.path.join(BOOK, "ui", "bookbench.png"), os.path.join("bookbench", "ui")),
+    (os.path.join(BOOK, "ui", "seal.png"), os.path.join("bookbench", "ui")),             # Grimdark-Siegel, 2.5-beta4
     (os.path.join(BOOK, "ui", "fonts"), os.path.join("bookbench", "ui", "fonts")),       # Cinzel (OFL), seit 2.5-beta3
 ]
 if _vorhanden("wordfreq"):

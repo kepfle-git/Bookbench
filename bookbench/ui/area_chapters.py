@@ -160,6 +160,11 @@ class KapitelBereich(Bereich):
                 ("rueckgaengig", _("Suggestions"), self.vorschlaege, _("Reset the book to the suggestions")),
                 ("zurueckschreiben", _("Original"), self.original, _("Reset the book to the unchanged table of contents"))]
 
+    MARKEN_FILTER = {"kapitel": "fragwuerdig", "vorschlag": "vorschlaege"}
+
+    def filter_setzen(self, filter_kennung):
+        self.liste.setzen(filter_kennung, "")
+
     def marken(self):
         return [m for m in km.zaehlen(self.app.buecher, km.kapitel) if m[0] != "unlesbar"]
 

@@ -6,7 +6,8 @@ Grimdark (seit 2.5-beta3): dunkle Darstellung (modus "dunkel", also dunkle Symbo
 eigener Palette - fast schwarzer, warmer Grund wie verrußter Stein, Pergament als Schrift, Messing als Akzent,
 dunkles Messing für die Auswahl (Rot bleibt Warnungen vorbehalten); Seitenleisten- und Werkzeugleisten-Symbole in
 Pergament/Messing umgefärbt, Überschriften in einer
-Serifenschrift des Systems (keine mitgelieferte Schrift). Die Palette nutzt auch das Grimdark-Theme für Bookshelf.
+Cinzel (mitgeliefert unter ui/fonts, SIL Open Font License 1.1, aus github.com/google/fonts ofl/cinzel; beim Start
+mit QFontDatabase geladen, sonst Serifen des Systems). Die Palette nutzt auch das Grimdark-Theme für Bookshelf.
 
   PALETTE          Farben hell/dunkel aus dem Keller-Designleitfaden (Werte wie keller_theme.PALETTE,
                    hier kopiert: keller_theme braucht tkinter)
@@ -58,7 +59,7 @@ PALETTE = {
     },
 }
 DUNKLE = ("dunkel", "grimdark")                  # Darstellungen mit dunklen Symbolen und Farben
-SERIFEN = '"Cinzel", "Trajan Pro", "Cormorant Garamond", "EB Garamond", Garamond, Georgia, "DejaVu Serif", serif'
+SERIFEN = '"Cinzel", Garamond, Georgia, "DejaVu Serif", serif'      # Cinzel liegt bei (ui/fonts)
 # Stände (Punkt im Statusstreifen) und Warnfarben wie im Tk-Programm
 MARK = {"hell": {"rot": "#d9534f", "gelb": "#e8a317", "gruen": "#4caf50", "warn": "#d9534f"},
         "dunkel": {"rot": "#d9534f", "gelb": "#e8a317", "gruen": "#4caf50", "warn": "#ff6b61"}}
@@ -78,9 +79,23 @@ def stilname(stil=None):
 
 
 def merken_beim_start(app):
-    """Einmal nach dem Anlegen der QApplication: was Qt von sich aus gewählt hat."""
+    """Einmal nach dem Anlegen der QApplication: was Qt von sich aus gewählt hat; mitgelieferte Schriften laden."""
     _start["stil"] = stilname(app.style())
     _start["palette"] = QPalette(app.palette())
+    schriften_laden()
+
+
+def schriften_laden():
+    """Mitgelieferte Schriften (ui/fonts/*.ttf, seit 2.5-beta3: Cinzel) für die Anwendung anmelden.
+    Rückgabe: geladene Familiennamen."""
+    from pathlib import Path
+    from PySide6.QtGui import QFontDatabase
+    namen = []
+    for datei in sorted((Path(__file__).resolve().parent / "fonts").glob("*.ttf")):
+        i = QFontDatabase.addApplicationFont(str(datei))
+        if i >= 0:
+            namen += QFontDatabase.applicationFontFamilies(i)
+    return namen
 
 
 def anwenden(app, darstellung):

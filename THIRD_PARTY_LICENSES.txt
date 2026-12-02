@@ -17,6 +17,12 @@ Python
   License: Python Software Foundation License
   https://docs.python.org/3/license.html
 
+Cinzel (font, bookbench/ui/fonts/Cinzel.ttf - shipped on all systems, used by the Grimdark theme)
+  Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel), designed by Natanael Gama
+  License: SIL Open Font License 1.1 (OFL-1.1), full text in bookbench/ui/fonts/Cinzel-OFL.txt
+  Source: https://github.com/google/fonts/tree/main/ofl/cinzel (variable font Cinzel[wght].ttf, unmodified,
+  only the file renamed)
+
 Pillow (optional, if installed when building)
   License: MIT-CMU (HPND)
   https://github.com/python-pillow/Pillow/blob/main/LICENSE

@@ -954,6 +954,7 @@ The page has five tabs: **Appearance** (theme, wallpaper, plank, decoration, col
 - **Light or dark**: automatic (like KOReader's night mode) or fixed.
 - **Theme per shelf**: each shelf can wear its own theme or follow the default.
 - Theme packs are folders in settings/bookshelf/ornaments with a theme/theme.json. New ones come from Bookshelf's theme library on the e-reader; take the profile again afterwards.
+- **Add the Grimdark theme** copies Bookbench's own theme pack into the profile and chooses it as the default theme: a wall of soot-black stone, an iron-bound plank with chains hanging below and stone brackets at its ends, colours to match (parchment text, brass, dark red), and four ornaments - candles, a skull on tomes, an hourglass and a wax seal with a parchment strip that hangs from the shelf above. All drawn by code for Bookbench and readable in greyscale. Like wallpapers and ornaments it gets to the e-reader with **To the e-reader …**. Pressed again (**Update the Grimdark theme**), it replaces the pack with the one of this Bookbench version.
 
 **Wallpaper, plank, colours** (of the custom theme)
 - **Wallpaper**: a picture from settings/bookshelf/wallpapers, a second one for full screen shelves, how strongly the panels over it are shaded, transparent buttons, blur under the panels, inverting in night mode. **Add picture …** copies a picture into the profile at once.
@@ -1077,7 +1078,7 @@ Options that only matter with another setting (e.g. the tooltip delay, the Claud
 
 **Theme** (default: like the system)
 - Light and dark use the colours of the Keller design guide (Qt style Fusion).
-- Grimdark: a dark theme of its own - soot-black stone, parchment for the text, brass for highlights and the selection, red only for warnings. Headings use Cinzel, a font after Roman inscriptions that comes with Bookbench (SIL Open Font License, see THIRD_PARTY_LICENSES.txt). Pictograms and their colours are those of the dark theme, only the blue ones (information) are verdigris green. Also under View. **Seal with the oath in the sidebar** (default: on, only with Grimdark): a wax seal with the Bookbench sign and a parchment strip with a librarian's oath in Latin below the areas, if there is room; hovering over it shows the translation.
+- Grimdark: a dark theme of its own - soot-black stone, parchment for the text, brass for highlights and the selection, red only for warnings. Headings use Cinzel, a font after Roman inscriptions that comes with Bookbench (SIL Open Font License, see THIRD_PARTY_LICENSES.txt). Pictograms and their colours are those of the dark theme, only the blue ones (information) are verdigris green. Also under View. **Seal with the oath in the sidebar** (default: on, only with Grimdark): a wax seal with the Bookbench sign and a parchment strip with a librarian's oath in Latin right below the areas, if there is room; hovering over it shows the translation.
 - Like the system: style and colours of the desktop, checked at start. On KDE with the system's PySide6 (Arch: pyside6) that is Breeze, as in the other KDE programs; with PySide6 from pip it is Fusion with the colours of the system.
 """)),
     ("einstellungen", "einst_oberflaeche", N_("Interface"), N_("""

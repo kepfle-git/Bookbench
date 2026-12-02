@@ -1,0 +1,8 @@
+{
+  "name": "Grimdark",
+  "description": "Soot-black stone, an iron-bound plank, candles, a skull and a wax seal. Drawn by code for Bookbench.",
+  "shelf": "dark",
+  "plank": "iron",
+  "hero": "Candles",
+  "panel_shading": "moderate"
+}

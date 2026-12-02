@@ -1147,6 +1147,30 @@ def themes(ko):
     return sorted(erg.items(), key=lambda x: x[1].lower())
 
 
+GRIMDARK_PAKET = "bookbench-grimdark"
+
+
+def grimdark_quelle():
+    """Ordner des mitgelieferten Theme-Pakets „Grimdark“ (seit 2.5-beta5, gezeichnet von tools/make_bookshelf_theme.py)."""
+    return Path(__file__).resolve().parent / "themes" / GRIMDARK_PAKET
+
+
+def grimdark_installiert(ko):
+    return (Path(ko) / "settings" / "bookshelf" / "ornaments" / GRIMDARK_PAKET / "theme" / "theme.json").is_file()
+
+
+def grimdark_installieren(ko):
+    """Kopiert das Paket nach settings/bookshelf/ornaments/bookbench-grimdark (ein älteres wird ersetzt).
+    Rückgabe: der Wert für library_theme bzw. tab.theme."""
+    import shutil
+    ziel = Path(ko) / "settings" / "bookshelf" / "ornaments" / GRIMDARK_PAKET
+    if ziel.exists():
+        shutil.rmtree(ziel)
+    ziel.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(grimdark_quelle(), ziel)
+    return GRIMDARK_PAKET
+
+
 def hintergrundbilder(ko):
     """Dateinamen in settings/bookshelf/wallpapers (Wert für wallpaper_default/wallpaper_full)."""
     d = Path(ko) / "settings" / "bookshelf" / "wallpapers"

@@ -1361,7 +1361,10 @@ def _leeren(lay):
     while lay.count():
         it = lay.takeAt(0)
         if it.widget():
-            it.widget().deleteLater()
+            w = it.widget()
+            w.hide()                                  # sofort weg, nicht erst beim Löschen (2.5-beta5)
+            w.setParent(None)
+            w.deleteLater()
         elif it.layout():
             _leeren(it.layout())
 
@@ -2246,6 +2249,14 @@ class BookshelfSeite(_SymbolSeite):
                            lambda n=n: self._regal_nr(n).get("theme"),
                            lambda w, n=n: self._regal_setzen(n, "theme", w))
                 r += 1
+        k = QPushButton(_("Update the Grimdark theme") if kpl.grimdark_installiert(ko) else _("Add the Grimdark theme"))
+        k.setToolTip(_("Bookbench's own theme pack: soot-black stone, an iron-bound plank with chains, candles, a "
+                       "skull on tomes, an hourglass and a hanging wax seal. Copied into the profile and chosen as "
+                       "the default theme."))
+        k.clicked.connect(self.grimdark_installieren)
+        g.addWidget(k, r, 0, Qt.AlignLeft)
+        self.k_grimdark = k
+        r += 1
         g.addWidget(hinweis(_("Theme packs are folders in settings/bookshelf/ornaments with a theme/theme.json; new ones "
                               "come from Bookshelf's theme library. Wallpaper, plank and colours below belong to the "
                               "custom theme; a theme pack lays its own parts over it.") +
@@ -2407,6 +2418,19 @@ class BookshelfSeite(_SymbolSeite):
         erg = QColorDialog.getColor(QColor(alt or "#808080"), self.app, _("Colour"))
         if erg.isValid():
             self._setzen(schl, kpl.farbe_wert(erg.name()))
+
+    def grimdark_installieren(self):
+        """Theme-Paket „Grimdark“ (seit 2.5-beta5) ins Profil kopieren und als Standard-Theme wählen; zum E-Reader
+        kommt es wie Bilder und Ornamente über „Zum E-Reader …“."""
+        try:
+            wert = kpl.grimdark_installieren(self.ko)
+        except OSError as e:
+            self.app.status.set(str(e))
+            return
+        kpl._profil_geaendert(self.bereich.profil, "bookshelf")
+        self._dynamisch_bauen()
+        self._setzen("library_theme", wert)
+        self.app.status.set(_("Grimdark theme added to the profile and chosen; it still has to get to the e-reader."))
 
     def bild_hinzufuegen(self):
         import shutil

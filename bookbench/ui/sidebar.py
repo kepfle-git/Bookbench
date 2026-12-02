@@ -16,7 +16,7 @@ der Bereich gewählt oder aufgeklappt ist (Pfeil ▸/▾).
   marke_doppelklick   Signal(id, marke) bei Doppelklick auf ein Piktogramm (seit 2.5-beta4: Filter dazu setzen)
   umschalten()        ein-/ausklappen; zustand_geaendert(schlüssel, wert) zum Merken in den Einstellungen
   siegel_an           Grimdark (seit 2.5-beta4): Wachssiegel mit Pergament (ui/seal.png, tools/make_seal.py) unten in
-                      der Leiste, wenn ausgeklappt und Platz ist; Tooltip mit der Übersetzung des Schwurs
+                      der Leiste (oben an den Bereichen verankert), wenn ausgeklappt und Platz ist; Tooltip mit Übersetzung
 """
 from pathlib import Path
 
@@ -203,7 +203,8 @@ class Seitenleiste(QWidget):
             return
         faktor = min(1.0, frei / h, (self.breite - 24) / w)
         zw, zh = int(w * faktor), int(h * faktor)
-        ziel = QRect((self.breite - zw) // 2, self.height() - zh - 10, zw, zh)
+        oben = getattr(self, "_hoehe", 0) + 16             # oben verankert, gleich unter den Bereichen (2.5-beta5)
+        ziel = QRect((self.breite - zw) // 2, oben, zw, zh)
         m.setRenderHint(QPainter.SmoothPixmapTransform)
         m.drawPixmap(ziel, self._siegel)
         self._siegel_ort = ziel

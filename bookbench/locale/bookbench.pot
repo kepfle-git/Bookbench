@@ -237,7 +237,7 @@ msgstr ""
 msgid "Metadata"
 msgstr ""
 
-#: app.py:506 area_preview.py:161 area_preview.py:477 help_topics.py:810 help_topics.py:1225 settings.py:63
+#: app.py:506 area_preview.py:161 area_preview.py:477 help_topics.py:810 help_topics.py:1226 settings.py:63
 msgid "Preview"
 msgstr ""
 
@@ -577,7 +577,7 @@ msgstr ""
 msgid "Apply the suggestions of all books without questionable entries"
 msgstr ""
 
-#: area_chapters.py:155 settings.py:523 settings.py:702 workbench_plugins.py:1727 workbench_plugins.py:1917 workbench_plugins.py:2051
+#: area_chapters.py:155 settings.py:523 settings.py:702 workbench_plugins.py:1730 workbench_plugins.py:1920 workbench_plugins.py:2054
 msgid "Up"
 msgstr ""
 
@@ -586,7 +586,7 @@ msgid ""
 "Move the selected entries with their sub-entries one level up (Shift+Tab)"
 msgstr ""
 
-#: area_chapters.py:157 settings.py:524 settings.py:703 workbench_plugins.py:1728 workbench_plugins.py:1918 workbench_plugins.py:2052
+#: area_chapters.py:157 settings.py:524 settings.py:703 workbench_plugins.py:1731 workbench_plugins.py:1921 workbench_plugins.py:2055
 msgid "Down"
 msgstr ""
 
@@ -713,7 +713,7 @@ msgstr ""
 msgid "New …"
 msgstr ""
 
-#: area_collections.py:112 area_collections.py:638 workbench_plugins.py:1919 workbench_plugins.py:2052
+#: area_collections.py:112 area_collections.py:638 workbench_plugins.py:1922 workbench_plugins.py:2055
 msgid "Rename …"
 msgstr ""
 
@@ -755,7 +755,7 @@ msgstr ""
 msgid "Move down"
 msgstr ""
 
-#: area_collections.py:181 area_collections.py:826 area_dictionary.py:471 area_metadata.py:52 workbench_plugins.py:1728 workbench_plugins.py:1919
+#: area_collections.py:181 area_collections.py:826 area_dictionary.py:471 area_metadata.py:52 workbench_plugins.py:1731 workbench_plugins.py:1922
 msgid "Remove"
 msgstr ""
 
@@ -1002,7 +1002,7 @@ msgstr[1] ""
 msgid "Collections need a library on this computer or the e-reader."
 msgstr ""
 
-#: area_device.py:36 device.py:87 help_topics.py:1056 settings.py:83 settings.py:786 settings.py:872
+#: area_device.py:36 device.py:87 help_topics.py:1057 settings.py:83 settings.py:786 settings.py:872
 msgid "Settings"
 msgstr ""
 
@@ -1046,7 +1046,7 @@ msgstr ""
 msgid "before writing from the preview"
 msgstr ""
 
-#: area_device.py:59 area_device.py:215 device_sync.py:88 help_topics.py:709 help_topics.py:1212 settings.py:62
+#: area_device.py:59 area_device.py:215 device_sync.py:88 help_topics.py:709 help_topics.py:1213 settings.py:62
 msgid "E-reader"
 msgstr ""
 
@@ -1070,7 +1070,7 @@ msgstr ""
 msgid "Contents"
 msgstr ""
 
-#: area_device.py:121 duplicates_window.py:55 workbench_plugins.py:221 workbench_plugins.py:1519
+#: area_device.py:121 duplicates_window.py:55 workbench_plugins.py:221 workbench_plugins.py:1522
 msgid "Size"
 msgstr ""
 
@@ -2240,7 +2240,7 @@ msgstr ""
 msgid "Replace"
 msgstr ""
 
-#: area_metadata.py:52 import_window.py:26 workbench_plugins.py:1727 workbench_plugins.py:1730 workbench_plugins.py:1917 workbench_plugins.py:1920
+#: area_metadata.py:52 import_window.py:26 workbench_plugins.py:1730 workbench_plugins.py:1733 workbench_plugins.py:1920 workbench_plugins.py:1923
 msgid "Add"
 msgstr ""
 
@@ -2909,7 +2909,7 @@ msgstr ""
 msgid "Book for the preview"
 msgstr ""
 
-#: area_preview.py:993 dialogs.py:73 workbench_plugins.py:2416 workbench_reader.py:519 workbench_sleep.py:359
+#: area_preview.py:993 dialogs.py:73 workbench_plugins.py:2440 workbench_reader.py:519 workbench_sleep.py:359
 msgid "All files"
 msgstr ""
 
@@ -3946,7 +3946,7 @@ msgstr ""
 msgid "looking for covers …"
 msgstr ""
 
-#: cover_panel.py:283 cover_panel.py:323 help_topics.py:1188 settings.py:59 settings.py:670
+#: cover_panel.py:283 cover_panel.py:323 help_topics.py:1189 settings.py:59 settings.py:670
 msgid "Looking up covers"
 msgstr ""
 
@@ -4216,7 +4216,7 @@ msgstr ""
 msgid "Tags"
 msgstr ""
 
-#: device_sync.py:38 settings.py:100 workbench_plugins.py:1512
+#: device_sync.py:38 settings.py:100 workbench_plugins.py:1515
 msgid "Subtitle"
 msgstr ""
 
@@ -4489,7 +4489,7 @@ msgid ""
 "another one (slower on the e-reader)"
 msgstr ""
 
-#: duplicates_window.py:55 help_topics.py:1141 listing.py:63 settings.py:54 settings.py:474
+#: duplicates_window.py:55 help_topics.py:1142 listing.py:63 settings.py:54 settings.py:474
 msgid "Chapters"
 msgstr ""
 
@@ -6017,7 +6017,7 @@ msgid ""
 "them one after another; the status bar says at the end how many changed.\n"
 msgstr ""
 
-#: help_topics.py:516 help_topics.py:1157 settings.py:56 settings.py:515
+#: help_topics.py:516 help_topics.py:1158 settings.py:56 settings.py:515
 msgid "Source profiles"
 msgstr ""
 
@@ -7191,6 +7191,15 @@ msgid ""
 "- Theme packs are folders in settings/bookshelf/ornaments with a "
 "theme/theme.json. New ones come from Bookshelf's theme library on the "
 "e-reader; take the profile again afterwards.\n"
+"- **Add the Grimdark theme** copies Bookbench's own theme pack into the "
+"profile and chooses it as the default theme: a wall of soot-black stone, an "
+"iron-bound plank with chains hanging below and stone brackets at its ends, "
+"colours to match (parchment text, brass, dark red), and four ornaments - "
+"candles, a skull on tomes, an hourglass and a wax seal with a parchment "
+"strip that hangs from the shelf above. All drawn by code for Bookbench and "
+"readable in greyscale. Like wallpapers and ornaments it gets to the "
+"e-reader with **To the e-reader …**. Pressed again (**Update the Grimdark "
+"theme**), it replaces the pack with the one of this Bookbench version.\n"
 "\n"
 "**Wallpaper, plank, colours** (of the custom theme)\n"
 "- **Wallpaper**: a picture from settings/bookshelf/wallpapers, a second one "
@@ -7285,11 +7294,11 @@ msgid ""
 "Bookbench only reads and writes its settings file.\n"
 msgstr ""
 
-#: help_topics.py:994 settings.py:519 settings.py:1091 transfer_window.py:41
+#: help_topics.py:995 settings.py:519 settings.py:1091 transfer_window.py:41
 msgid "Profile"
 msgstr ""
 
-#: help_topics.py:994
+#: help_topics.py:995
 msgid ""
 "\n"
 "The preview runs in its own profile in the settings folder (subfolder "
@@ -7311,11 +7320,11 @@ msgid ""
 "profile, book data is always next to the book.\n"
 msgstr ""
 
-#: help_topics.py:1001 transfer_window.py:33 transfer_window.py:202 transfer_window.py:211 transfer_window.py:229
+#: help_topics.py:1002 transfer_window.py:33 transfer_window.py:202 transfer_window.py:211 transfer_window.py:229
 msgid "To the e-reader"
 msgstr ""
 
-#: help_topics.py:1001
+#: help_topics.py:1002
 msgid ""
 "\n"
 "**To the e-reader …** (toolbar) writes what you changed in the preview "
@@ -7355,11 +7364,11 @@ msgid ""
 "USB), it may overwrite settings.reader.lua when it closes.\n"
 msgstr ""
 
-#: help_topics.py:1017
+#: help_topics.py:1018
 msgid "Starting and output"
 msgstr ""
 
-#: help_topics.py:1017
+#: help_topics.py:1018
 msgid ""
 "\n"
 "**Open in KOReader** (toolbar, always the first button)\n"
@@ -7400,11 +7409,11 @@ msgid ""
 "run on the computer because it needs something specific to the e-reader.\n"
 msgstr ""
 
-#: help_topics.py:1030
+#: help_topics.py:1031
 msgid "Screen and device"
 msgstr ""
 
-#: help_topics.py:1030
+#: help_topics.py:1031
 msgid ""
 "\n"
 "The workbench and the window copy the screen of a device: size in pixels, "
@@ -7436,11 +7445,11 @@ msgid ""
 "of the window.\n"
 msgstr ""
 
-#: help_topics.py:1042 help_topics.py:1119 settings.py:50 settings.py:351
+#: help_topics.py:1043 help_topics.py:1120 settings.py:50 settings.py:351
 msgid "Saving and backups"
 msgstr ""
 
-#: help_topics.py:1042
+#: help_topics.py:1043
 msgid ""
 "\n"
 "**Save** (Ctrl+S) writes all applied changes (yellow) of all books: chapter "
@@ -7467,7 +7476,7 @@ msgid ""
 "information (Cover browser > Extract and cache book information).\n"
 msgstr ""
 
-#: help_topics.py:1056
+#: help_topics.py:1057
 msgid ""
 "\n"
 "File > **Settings …** opens the settings. The tree on the left has groups "
@@ -7495,11 +7504,11 @@ msgid ""
 "Claude model) only appear when that setting is on.\n"
 msgstr ""
 
-#: help_topics.py:1073 settings.py:45 settings.py:204
+#: help_topics.py:1074 settings.py:45 settings.py:204
 msgid "Language and theme"
 msgstr ""
 
-#: help_topics.py:1073
+#: help_topics.py:1074
 msgid ""
 "\n"
 "**Language** (default: automatic)\n"
@@ -7519,19 +7528,19 @@ msgid ""
 "and their colours are those of the dark theme, only the blue ones "
 "(information) are verdigris green. Also under View. **Seal with the oath in "
 "the sidebar** (default: on, only with Grimdark): a wax seal with the "
-"Bookbench sign and a parchment strip with a librarian's oath in Latin below "
-"the areas, if there is room; hovering over it shows the translation.\n"
+"Bookbench sign and a parchment strip with a librarian's oath in Latin right "
+"below the areas, if there is room; hovering over it shows the translation.\n"
 "- Like the system: style and colours of the desktop, checked at start. On "
 "KDE with the system's PySide6 (Arch: pyside6) that is Breeze, as in the "
 "other KDE programs; with PySide6 from pip it is Fusion with the colours of "
 "the system.\n"
 msgstr ""
 
-#: help_topics.py:1083 settings.py:46 settings.py:230
+#: help_topics.py:1084 settings.py:46 settings.py:230
 msgid "Interface"
 msgstr ""
 
-#: help_topics.py:1083
+#: help_topics.py:1084
 msgid ""
 "\n"
 "- **Status strip next to the lists** (default: on): coloured dots and "
@@ -7552,11 +7561,11 @@ msgid ""
 "Which pictograms are shown where: [[einst_marken]].\n"
 msgstr ""
 
-#: help_topics.py:1092 settings.py:47 settings.py:256
+#: help_topics.py:1093 settings.py:47 settings.py:256
 msgid "Status symbols"
 msgstr ""
 
-#: help_topics.py:1092
+#: help_topics.py:1093
 msgid ""
 "\n"
 "One row per pictogram ([[status]]), one column per place:\n"
@@ -7575,11 +7584,11 @@ msgid ""
 "series only in the sidebar and in Book series.\n"
 msgstr ""
 
-#: help_topics.py:1102 settings.py:48 settings.py:297
+#: help_topics.py:1103 settings.py:48 settings.py:297
 msgid "Startup"
 msgstr ""
 
-#: help_topics.py:1102
+#: help_topics.py:1103
 msgid ""
 "\n"
 "- **Open the last folder** (default: on): the books folder that was open "
@@ -7592,11 +7601,11 @@ msgid ""
 "A folder given on the command line (start.py <folder>) is always opened.\n"
 msgstr ""
 
-#: help_topics.py:1108 settings.py:49 settings.py:307 updates.py:82 updates.py:90 updates.py:270
+#: help_topics.py:1109 settings.py:49 settings.py:307 updates.py:82 updates.py:90 updates.py:270
 msgid "Updates"
 msgstr ""
 
-#: help_topics.py:1108
+#: help_topics.py:1109
 msgid ""
 "\n"
 "**This copy** says how Bookbench was installed: with the Windows setup, "
@@ -7621,7 +7630,7 @@ msgid ""
 "more than the check needs.\n"
 msgstr ""
 
-#: help_topics.py:1119
+#: help_topics.py:1120
 msgid ""
 "\n"
 "- **Backup folder** (default: Bookbench Backups in the user folder): books "
@@ -7635,11 +7644,11 @@ msgid ""
 "backup before each restore ([[kobo_sicherungen]]).\n"
 msgstr ""
 
-#: help_topics.py:1124 settings.py:52 settings.py:375
+#: help_topics.py:1125 settings.py:52 settings.py:375
 msgid "Library and import"
 msgstr ""
 
-#: help_topics.py:1124
+#: help_topics.py:1125
 msgid ""
 "\n"
 "**Folder scheme**\n"
@@ -7662,11 +7671,11 @@ msgid ""
 "- **Empty reading cache**: the next opening reads all books again.\n"
 msgstr ""
 
-#: help_topics.py:1133 settings.py:53 settings.py:446 settings.py:996
+#: help_topics.py:1134 settings.py:53 settings.py:446 settings.py:996
 msgid "Advert text"
 msgstr ""
 
-#: help_topics.py:1133
+#: help_topics.py:1134
 msgid ""
 "\n"
 "Patterns for Remove advert text ([[bibliothek_cleaner]]).\n"
@@ -7679,7 +7688,7 @@ msgid ""
 "- **Reset to default** puts back OceanofPDF.com.\n"
 msgstr ""
 
-#: help_topics.py:1141
+#: help_topics.py:1142
 msgid ""
 "\n"
 "- **Subtitle lines per chapter** (default: 1): how many lines below a "
@@ -7693,11 +7702,11 @@ msgid ""
 "reading the books. See also [[kapitel]].\n"
 msgstr ""
 
-#: help_topics.py:1147 settings.py:55 settings.py:483
+#: help_topics.py:1148 settings.py:55 settings.py:483
 msgid "Blurbs"
 msgstr ""
 
-#: help_topics.py:1147
+#: help_topics.py:1148
 msgid ""
 "\n"
 "The page shows the order of the sources ([[klappentexte_nachschlagen]]).\n"
@@ -7719,7 +7728,7 @@ msgid ""
 "enter yourself.\n"
 msgstr ""
 
-#: help_topics.py:1157
+#: help_topics.py:1158
 msgid ""
 "\n"
 "The list of profiles in the order in which they are checked. The first "
@@ -7738,11 +7747,11 @@ msgid ""
 "books; books it already found stay as they are.\n"
 msgstr ""
 
-#: help_topics.py:1167 settings.py:64 settings.py:531
+#: help_topics.py:1168 settings.py:64 settings.py:531
 msgid "Online services"
 msgstr ""
 
-#: help_topics.py:1167
+#: help_topics.py:1168
 msgid ""
 "\n"
 "Keys for the services Bookbench asks on the internet; both are stored in "
@@ -7773,11 +7782,11 @@ msgid ""
 "sent: [[kosten]].\n"
 msgstr ""
 
-#: help_topics.py:1180 plugins.py:702 settings.py:58 settings.py:656
+#: help_topics.py:1181 plugins.py:702 settings.py:58 settings.py:656
 msgid "Covers"
 msgstr ""
 
-#: help_topics.py:1180
+#: help_topics.py:1181
 msgid ""
 "\n"
 "**Inserting a new cover** ([[cover_bild]])\n"
@@ -7793,7 +7802,7 @@ msgid ""
 "Metadata area and its filter \"Small cover\".\n"
 msgstr ""
 
-#: help_topics.py:1188
+#: help_topics.py:1189
 msgid ""
 "\n"
 "**Sources** (both free, no key needed; Google Books uses your own key if "
@@ -7810,11 +7819,11 @@ msgid ""
 "most 3 per book and uses the largest.\n"
 msgstr ""
 
-#: help_topics.py:1197 settings.py:60 settings.py:684
+#: help_topics.py:1198 settings.py:60 settings.py:684
 msgid "Metadata and Calibre"
 msgstr ""
 
-#: help_topics.py:1197
+#: help_topics.py:1198
 msgid ""
 "\n"
 "**Calibre**\n"
@@ -7845,7 +7854,7 @@ msgid ""
 "the opened folder, with Calibre's labels. Delete the ones you do not want.\n"
 msgstr ""
 
-#: help_topics.py:1212
+#: help_topics.py:1213
 msgid ""
 "\n"
 "**Detection**\n"
@@ -7869,7 +7878,7 @@ msgid ""
 "written to the e-reader in this session ([[kobo_auswerfen]]).\n"
 msgstr ""
 
-#: help_topics.py:1225
+#: help_topics.py:1226
 msgid ""
 "\n"
 "Only on Linux and macOS.\n"
@@ -7884,11 +7893,11 @@ msgid ""
 "screen for other e-readers with KOReader. See [[vorschau_bildschirm]].\n"
 msgstr ""
 
-#: help_topics.py:1231 settings.py:65 settings.py:868
+#: help_topics.py:1232 settings.py:65 settings.py:868
 msgid "Advanced"
 msgstr ""
 
-#: help_topics.py:1231
+#: help_topics.py:1232
 msgid ""
 "\n"
 "**Files of the program**\n"
@@ -7911,11 +7920,11 @@ msgid ""
 "key.\n"
 msgstr ""
 
-#: help_topics.py:1245
+#: help_topics.py:1246
 msgid "Installing and updating"
 msgstr ""
 
-#: help_topics.py:1245
+#: help_topics.py:1246
 msgid ""
 "\n"
 "**Installing**\n"
@@ -7964,11 +7973,11 @@ msgid ""
 "installation ([[vorschau]]).\n"
 msgstr ""
 
-#: help_topics.py:1264
+#: help_topics.py:1265
 msgid "Troubleshooting"
 msgstr ""
 
-#: help_topics.py:1264
+#: help_topics.py:1265
 msgid ""
 "\n"
 "**KOReader still shows the old chapter names, blurb or cover**\n"
@@ -8092,7 +8101,7 @@ msgstr ""
 msgid "Add books"
 msgstr ""
 
-#: import_window.py:69 workbench_plugins.py:1471
+#: import_window.py:69 workbench_plugins.py:1474
 msgid "Change …"
 msgstr ""
 
@@ -8892,7 +8901,7 @@ msgstr ""
 msgid "Regular"
 msgstr ""
 
-#: plugins.py:44 plugins.py:340 workbench_plugins.py:193 workbench_plugins.py:1520
+#: plugins.py:44 plugins.py:340 workbench_plugins.py:193 workbench_plugins.py:1523
 msgid "Bold"
 msgstr ""
 
@@ -9196,7 +9205,7 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: plugins.py:570 workbench_plugins.py:1449 workbench_plugins.py:1997 workbench_plugins.py:2009 workbench_plugins.py:2034
+#: plugins.py:570 workbench_plugins.py:1452 workbench_plugins.py:2000 workbench_plugins.py:2012 workbench_plugins.py:2037
 msgid "Start menu"
 msgstr ""
 
@@ -9216,7 +9225,7 @@ msgstr ""
 msgid "Modules in the hero card"
 msgstr ""
 
-#: plugins.py:575 workbench_plugins.py:2259
+#: plugins.py:575 workbench_plugins.py:2270
 msgid "Full screen shelves"
 msgstr ""
 
@@ -9292,7 +9301,7 @@ msgstr ""
 msgid "Genres"
 msgstr ""
 
-#: plugins.py:626 plugins.py:802 workbench_plugins.py:1918 workbench_plugins.py:1920 workbench_shelves.py:76
+#: plugins.py:626 plugins.py:802 workbench_plugins.py:1921 workbench_plugins.py:1923 workbench_shelves.py:76
 msgid "Folder"
 msgstr ""
 
@@ -9304,7 +9313,7 @@ msgstr ""
 msgid "Automatic"
 msgstr ""
 
-#: plugins.py:706 workbench_plugins.py:1445
+#: plugins.py:706 workbench_plugins.py:1448
 msgid "Home"
 msgstr ""
 
@@ -9456,7 +9465,7 @@ msgstr ""
 msgid "Heavy"
 msgstr ""
 
-#: plugins.py:1106 transfer_window.py:54 workbench_plugins.py:2257
+#: plugins.py:1106 transfer_window.py:54 workbench_plugins.py:2268
 msgid "None"
 msgstr ""
 
@@ -9540,7 +9549,7 @@ msgstr ""
 msgid "Cover shadow"
 msgstr ""
 
-#: plugins.py:1115 workbench_plugins.py:1442 workbench_plugins.py:2280
+#: plugins.py:1115 workbench_plugins.py:1445 workbench_plugins.py:2291
 msgid "Plank"
 msgstr ""
 
@@ -9560,11 +9569,11 @@ msgstr ""
 msgid "Selected shelf text"
 msgstr ""
 
-#: plugins.py:1118 workbench_plugins.py:1736
+#: plugins.py:1118 workbench_plugins.py:1739
 msgid "Page"
 msgstr ""
 
-#: plugins.py:1169
+#: plugins.py:1193
 msgid "plank"
 msgstr ""
 
@@ -10708,15 +10717,15 @@ msgid ""
 "In the name of the Book"
 msgstr ""
 
-#: sidebar.py:358
+#: sidebar.py:359
 msgid "Collapse the sidebar (Ctrl+B)"
 msgstr ""
 
-#: sidebar.py:358
+#: sidebar.py:359
 msgid "Expand the sidebar (Ctrl+B)"
 msgstr ""
 
-#: sidebar.py:363
+#: sidebar.py:364
 msgid "Double-click a pictogram to filter by it."
 msgstr ""
 
@@ -10752,7 +10761,7 @@ msgstr ""
 msgid "white"
 msgstr ""
 
-#: sleep_screen.py:35 workbench_plugins.py:1441 workbench_sleep.py:59
+#: sleep_screen.py:35 workbench_plugins.py:1444 workbench_sleep.py:59
 msgid "Wallpaper"
 msgstr ""
 
@@ -11153,11 +11162,11 @@ msgstr ""
 msgid "KOReader window"
 msgstr ""
 
-#: transfer_window.py:53 workbench_plugins.py:2051 workbench_reader.py:322
+#: transfer_window.py:53 workbench_plugins.py:2054 workbench_reader.py:322
 msgid "On/off"
 msgstr ""
 
-#: transfer_window.py:53 workbench_plugins.py:1458
+#: transfer_window.py:53 workbench_plugins.py:1461
 msgid "All"
 msgstr ""
 
@@ -11863,7 +11872,7 @@ msgstr ""
 msgid "{farbe}, on this e-reader {grau}"
 msgstr ""
 
-#: workbench_colors.py:79 workbench_colors.py:84 workbench_plugins.py:948 workbench_plugins.py:1471 workbench_plugins.py:1514
+#: workbench_colors.py:79 workbench_colors.py:84 workbench_plugins.py:948 workbench_plugins.py:1474 workbench_plugins.py:1517
 msgid "Default"
 msgstr ""
 
@@ -11875,7 +11884,7 @@ msgstr ""
 msgid "Choose colour …"
 msgstr ""
 
-#: workbench_colors.py:97 workbench_colors.py:215 workbench_plugins.py:1013 workbench_plugins.py:2407
+#: workbench_colors.py:97 workbench_colors.py:215 workbench_plugins.py:1013 workbench_plugins.py:2418
 msgid "Colour"
 msgstr ""
 
@@ -11999,7 +12008,7 @@ msgstr ""
 msgid "Lines"
 msgstr ""
 
-#: workbench_plugins.py:130 workbench_plugins.py:1511
+#: workbench_plugins.py:130 workbench_plugins.py:1514
 msgid "Insert token"
 msgstr ""
 
@@ -12062,7 +12071,7 @@ msgstr ""
 msgid "Font"
 msgstr ""
 
-#: workbench_plugins.py:227 workbench_plugins.py:1520
+#: workbench_plugins.py:227 workbench_plugins.py:1523
 msgid "Capitals"
 msgstr ""
 
@@ -12153,7 +12162,7 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: workbench_plugins.py:369 workbench_plugins.py:1444
+#: workbench_plugins.py:369 workbench_plugins.py:1447
 msgid "Colours"
 msgstr ""
 
@@ -12303,153 +12312,153 @@ msgstr ""
 msgid "Bookends preset \"{name}\" saved in the profile."
 msgstr ""
 
-#: workbench_plugins.py:1396
+#: workbench_plugins.py:1399
 msgid ""
 "Bookshelf has no way to reload its settings while running: after a change "
 "the workbench restarts on the start screen (about a second)."
 msgstr ""
 
-#: workbench_plugins.py:1398
+#: workbench_plugins.py:1401
 msgid "Start screen shows:"
 msgstr ""
 
-#: workbench_plugins.py:1401
+#: workbench_plugins.py:1404
 msgid "sample books"
 msgstr ""
 
-#: workbench_plugins.py:1401
+#: workbench_plugins.py:1404
 msgid "the opened library"
 msgstr ""
 
-#: workbench_plugins.py:1439
+#: workbench_plugins.py:1442
 msgid "Appearance"
 msgstr ""
 
-#: workbench_plugins.py:1440
+#: workbench_plugins.py:1443
 msgid "Themes"
 msgstr ""
 
-#: workbench_plugins.py:1443
+#: workbench_plugins.py:1446
 msgid "Decoration (ornaments)"
 msgstr ""
 
-#: workbench_plugins.py:1446
+#: workbench_plugins.py:1449
 msgid "Top panel"
 msgstr ""
 
-#: workbench_plugins.py:1447
+#: workbench_plugins.py:1450
 msgid "Modules in the top panel"
 msgstr ""
 
-#: workbench_plugins.py:1448
+#: workbench_plugins.py:1451
 msgid "Navigation"
 msgstr ""
 
-#: workbench_plugins.py:1450 workbench_plugins.py:2134 workbench_plugins.py:2166
+#: workbench_plugins.py:1453 workbench_plugins.py:2137 workbench_plugins.py:2169
 msgid "Shelves"
 msgstr ""
 
-#: workbench_plugins.py:1452
+#: workbench_plugins.py:1455
 msgid "Layout"
 msgstr ""
 
-#: workbench_plugins.py:1462
+#: workbench_plugins.py:1465
 msgid ""
 "For everything not on the other tabs. Double-click a simple value to change "
 "it; tables (shelves, modules) only on the other tabs or in Bookshelf "
 "itself. \"Default\" removes the key, then Bookshelf's default applies."
 msgstr ""
 
-#: workbench_plugins.py:1467
+#: workbench_plugins.py:1470
 msgid "Key"
 msgstr ""
 
-#: workbench_plugins.py:1467
+#: workbench_plugins.py:1470
 msgid "Value"
 msgstr ""
 
-#: workbench_plugins.py:1499
+#: workbench_plugins.py:1502
 msgid "Shows"
 msgstr ""
 
-#: workbench_plugins.py:1500
+#: workbench_plugins.py:1503
 msgid "Lines of the hero card (the current book):"
 msgstr ""
 
-#: workbench_plugins.py:1503
+#: workbench_plugins.py:1506
 msgid "Shown"
 msgstr ""
 
-#: workbench_plugins.py:1533
+#: workbench_plugins.py:1536
 msgid "Rows at most"
 msgstr ""
 
-#: workbench_plugins.py:1578
+#: workbench_plugins.py:1581
 msgid "Stars to tap; only on/off, size and alignment."
 msgstr ""
 
-#: workbench_plugins.py:1579
+#: workbench_plugins.py:1582
 msgid ""
 "Buttons for author, series, collections, genres and folder, each can be "
 "hidden."
 msgstr ""
 
-#: workbench_plugins.py:1580
+#: workbench_plugins.py:1583
 msgid ""
 "An extra line between author and description; Bookshelf puts the series "
 "here by default. \"Subtitle\" puts the book's subtitle here (needs the "
 "Bookbench patch 2-bookbench-subtitle, page Patches)."
 msgstr ""
 
-#: workbench_plugins.py:1583
+#: workbench_plugins.py:1586
 msgid ""
 "Tokens like in Bookshelf's line editor, [if:token]…[/if] shows a part only "
 "if the token has a value. Empty = the line is left out."
 msgstr ""
 
-#: workbench_plugins.py:1586
+#: workbench_plugins.py:1589
 msgid ""
 "⚠ %subtitle needs the patch 2-bookbench-subtitle in the profile (page "
 "Patches)."
 msgstr ""
 
-#: workbench_plugins.py:1600
+#: workbench_plugins.py:1603
 msgid "Subtitle from the EPUB (needs the Bookbench patch)"
 msgstr ""
 
-#: workbench_plugins.py:1723 workbench_plugins.py:1963
+#: workbench_plugins.py:1726 workbench_plugins.py:1966
 msgid "Module"
 msgstr ""
 
-#: workbench_plugins.py:1723
+#: workbench_plugins.py:1726
 msgid "Position"
 msgstr ""
 
-#: workbench_plugins.py:1729 workbench_plugins.py:1730
+#: workbench_plugins.py:1732 workbench_plugins.py:1733
 msgid "Choice"
 msgstr ""
 
-#: workbench_plugins.py:1731
+#: workbench_plugins.py:1734
 msgid "Place automatically"
 msgstr ""
 
-#: workbench_plugins.py:1736
+#: workbench_plugins.py:1739
 msgid "Column"
 msgstr ""
 
-#: workbench_plugins.py:1736
+#: workbench_plugins.py:1739
 msgid "Row"
 msgstr ""
 
-#: workbench_plugins.py:1736
+#: workbench_plugins.py:1739
 msgid "Width"
 msgstr ""
 
-#: workbench_plugins.py:1737
+#: workbench_plugins.py:1740
 msgid "Height"
 msgstr ""
 
-#: workbench_plugins.py:1745
+#: workbench_plugins.py:1748
 msgid ""
 "Positions in grid cells. The top panel has 1 or 2 rows and 2 to 8 columns, "
 "depending on the screen; Bookshelf moves a module that does not fit or "
@@ -12457,136 +12466,151 @@ msgid ""
 "added; \"Choice\" changes it."
 msgstr ""
 
-#: workbench_plugins.py:1768
+#: workbench_plugins.py:1771
 msgid ""
 "Bookshelf's defaults - not in the file yet; the first change here writes "
 "them (with the names in Bookbench's language)."
 msgstr ""
 
-#: workbench_plugins.py:1783
+#: workbench_plugins.py:1786
 msgid "page {seite}: {spalte}/{reihe}, {w}×{h}"
 msgstr ""
 
-#: workbench_plugins.py:1785
+#: workbench_plugins.py:1788
 msgid "automatic"
 msgstr ""
 
-#: workbench_plugins.py:1858
+#: workbench_plugins.py:1861
 msgid "(hidden)"
 msgstr ""
 
-#: workbench_plugins.py:1861
+#: workbench_plugins.py:1864
 msgid "No shelf with books (stacks don't count)."
 msgstr ""
 
-#: workbench_plugins.py:1869 workbench_plugins.py:2310
+#: workbench_plugins.py:1872 workbench_plugins.py:2321
 msgid "No ornaments in the profile."
 msgstr ""
 
-#: workbench_plugins.py:1921
+#: workbench_plugins.py:1924
 msgid ""
 "A folder holds entries, one level deep as in Bookshelf. New entries are "
 "Bookshelf's standard ones; other actions and icons are set in Bookshelf's "
 "start menu editor."
 msgstr ""
 
-#: workbench_plugins.py:1961
+#: workbench_plugins.py:1964
 msgid "Folder …"
 msgstr ""
 
-#: workbench_plugins.py:1962
+#: workbench_plugins.py:1965
 msgid "Divider"
 msgstr ""
 
-#: workbench_plugins.py:1968
+#: workbench_plugins.py:1971
 msgid "Standard entry"
 msgstr ""
 
-#: workbench_plugins.py:1975
+#: workbench_plugins.py:1978
 msgid "Into \"{name}\""
 msgstr ""
 
-#: workbench_plugins.py:1977
+#: workbench_plugins.py:1980
 msgid "Out of the folder"
 msgstr ""
 
-#: workbench_plugins.py:1997
+#: workbench_plugins.py:2000
 msgid "Name of the folder:"
 msgstr ""
 
-#: workbench_plugins.py:2007
+#: workbench_plugins.py:2010
 msgid "Only entries and folders have a name."
 msgstr ""
 
-#: workbench_plugins.py:2009 workbench_plugins.py:2134
+#: workbench_plugins.py:2012 workbench_plugins.py:2137
 msgid "New name:"
 msgstr ""
 
-#: workbench_plugins.py:2024
+#: workbench_plugins.py:2027
 msgid "Folders and dividers stay at the top level."
 msgstr ""
 
-#: workbench_plugins.py:2034
+#: workbench_plugins.py:2037
 msgid "Remove the folder with its {n} entries?"
 msgstr ""
 
-#: workbench_plugins.py:2046
+#: workbench_plugins.py:2049
 msgid "Shelf"
 msgstr ""
 
-#: workbench_plugins.py:2046 workbench_plugins.py:2057
+#: workbench_plugins.py:2049 workbench_plugins.py:2060
 msgid "Shown as"
 msgstr ""
 
-#: workbench_plugins.py:2058
+#: workbench_plugins.py:2061
 msgid ""
 "☑ shown as a button above the shelf, ☐ hidden. Add > New shelf … makes one "
 "from a folder, a collection, a stack per series and more; removed standard "
 "shelves can be added again. Sorting and filters are set in Bookshelf."
 msgstr ""
 
-#: workbench_plugins.py:2082
+#: workbench_plugins.py:2085
 msgid "New shelf …"
 msgstr ""
 
-#: workbench_plugins.py:2089
+#: workbench_plugins.py:2092
 msgid "All standard shelves are there."
 msgstr ""
 
-#: workbench_plugins.py:2120 workbench_plugins.py:2164
+#: workbench_plugins.py:2123 workbench_plugins.py:2167
 msgid "At least one shelf stays shown."
 msgstr ""
 
-#: workbench_plugins.py:2166
+#: workbench_plugins.py:2169
 msgid ""
 "Remove the shelf? Its settings (sorting, filters) are gone; the books stay."
 msgstr ""
 
-#: workbench_plugins.py:2232 workbench_plugins.py:2243
+#: workbench_plugins.py:2235 workbench_plugins.py:2246
 msgid "Custom theme"
 msgstr ""
 
-#: workbench_plugins.py:2232 workbench_plugins.py:2243
+#: workbench_plugins.py:2235 workbench_plugins.py:2246
 msgid "Plain"
 msgstr ""
 
-#: workbench_plugins.py:2233
+#: workbench_plugins.py:2236
 msgid "Default theme"
 msgstr ""
 
-#: workbench_plugins.py:2235
+#: workbench_plugins.py:2238
 msgid "Light or dark"
 msgstr ""
 
-#: workbench_plugins.py:2239
+#: workbench_plugins.py:2242
 msgid "Theme per shelf"
 msgstr ""
 
-#: workbench_plugins.py:2243
+#: workbench_plugins.py:2246
 msgid "Like the default"
 msgstr ""
 
-#: workbench_plugins.py:2249
+#: workbench_plugins.py:2252
+msgid "Update the Grimdark theme"
+msgstr ""
+
+#: workbench_plugins.py:2252
+msgid "Add the Grimdark theme"
+msgstr ""
+
+#: workbench_plugins.py:2253
+msgid ""
+"Bookbench's own theme pack: soot-black stone, an iron-bound plank with "
+"chains, candles, a skull on tomes, an hourglass and a hanging wax seal. "
+"Copied into the profile and chosen as the default theme."
+msgstr ""
+
+#: workbench_plugins.py:2260
 msgid ""
 "Theme packs are folders in settings/bookshelf/ornaments with a "
 "theme/theme.json; new ones come from Bookshelf's theme library. Wallpaper, "
@@ -12594,117 +12618,123 @@ msgid ""
 "own parts over it."
 msgstr ""
 
-#: workbench_plugins.py:2252
+#: workbench_plugins.py:2263
 msgid "No theme pack in the profile."
 msgstr ""
 
-#: workbench_plugins.py:2257
+#: workbench_plugins.py:2268
 msgid "Picture"
 msgstr ""
 
-#: workbench_plugins.py:2259
+#: workbench_plugins.py:2270
 msgid "Same as above"
 msgstr ""
 
-#: workbench_plugins.py:2261
+#: workbench_plugins.py:2272
 msgid "Panel shading"
 msgstr ""
 
-#: workbench_plugins.py:2264
+#: workbench_plugins.py:2275
 msgid "Transparent buttons"
 msgstr ""
 
-#: workbench_plugins.py:2265
+#: workbench_plugins.py:2276
 msgid "Blur the picture under panels"
 msgstr ""
 
-#: workbench_plugins.py:2266
+#: workbench_plugins.py:2277
 msgid "Invert the picture in night mode"
 msgstr ""
 
-#: workbench_plugins.py:2267
+#: workbench_plugins.py:2278
 msgid "One panel over the whole covers shelf"
 msgstr ""
 
-#: workbench_plugins.py:2272
+#: workbench_plugins.py:2283
 msgid "Add picture …"
 msgstr ""
 
-#: workbench_plugins.py:2275
+#: workbench_plugins.py:2286
 msgid ""
 "Pictures are in settings/bookshelf/wallpapers of the profile. \"Add "
 "picture\" copies one there at once (it still has to get to the e-reader)."
 msgstr ""
 
-#: workbench_plugins.py:2280
+#: workbench_plugins.py:2291
 msgid "Default (oak, unless you chose a plank colour)"
 msgstr ""
 
-#: workbench_plugins.py:2281
+#: workbench_plugins.py:2292
 msgid "Oak"
 msgstr ""
 
-#: workbench_plugins.py:2281
+#: workbench_plugins.py:2292
 msgid "Colour only"
 msgstr ""
 
-#: workbench_plugins.py:2283
+#: workbench_plugins.py:2294
 msgid "The plank colour is under Colours (Plank)."
 msgstr ""
 
-#: workbench_plugins.py:2289
+#: workbench_plugins.py:2300
 msgid "How often per shelf"
 msgstr ""
 
-#: workbench_plugins.py:2299
+#: workbench_plugins.py:2310
 msgid "Ornaments (double-click switches on/off)"
 msgstr ""
 
-#: workbench_plugins.py:2308
+#: workbench_plugins.py:2319
 msgid ""
 "Ornaments stand in the gaps of spine shelves only. Their files are in "
 "settings/bookshelf/ornaments (one level of packs)."
 msgstr ""
 
-#: workbench_plugins.py:2315
+#: workbench_plugins.py:2326
 msgid "Day"
 msgstr ""
 
-#: workbench_plugins.py:2316
+#: workbench_plugins.py:2327
 msgid "Night"
 msgstr ""
 
-#: workbench_plugins.py:2329
+#: workbench_plugins.py:2340
 msgid ""
 "Click a field to choose a colour; \"-\" = the default. ✕ resets day and "
 "night. Colours belong to the custom theme."
 msgstr ""
 
-#: workbench_plugins.py:2414
+#: workbench_plugins.py:2433
+msgid ""
+"Grimdark theme added to the profile and chosen; it still has to get to the "
+"e-reader."
+msgstr ""
+
+#: workbench_plugins.py:2438
 msgid "Wallpaper for Bookshelf"
 msgstr ""
 
-#: workbench_plugins.py:2415
+#: workbench_plugins.py:2439
 msgid "Pictures"
 msgstr ""
 
-#: workbench_plugins.py:2442
+#: workbench_plugins.py:2466
 msgid "Bookshelf {version} in the profile ({datei})."
 msgstr ""
 
-#: workbench_plugins.py:2537
+#: workbench_plugins.py:2561
 msgid "{schluessel} is a table: change it in Bookshelf itself."
 msgstr ""
 
-#: workbench_plugins.py:2539
+#: workbench_plugins.py:2563
 msgid "New value for {schluessel}:"
 msgstr ""
 
-#: workbench_plugins.py:2546
+#: workbench_plugins.py:2570
 msgid "\"{text}\" does not fit the value ({art})."
 msgstr ""
 
-#: workbench_plugins.py:2589
+#: workbench_plugins.py:2613
 msgid "Bookshelf settings saved in the profile ({n} changed)."
 msgstr ""
 

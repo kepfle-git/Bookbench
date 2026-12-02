@@ -23,6 +23,12 @@ Cinzel (font, bookbench/ui/fonts/Cinzel.ttf - shipped on all systems, used by th
   Source: https://github.com/google/fonts/tree/main/ofl/cinzel (variable font Cinzel[wght].ttf, unmodified,
   only the file renamed)
 
+ScatteringSkull (3D model, used to render bookbench/preview/themes/bookbench-grimdark/Skull on tomes.png)
+  Vladimir Petkovic, from the Khronos glTF Sample Assets
+  License: CC0 1.0 Universal (public domain dedication), no attribution required
+  Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ScatteringSkull (only the rendered
+  image is shipped, not the model)
+
 Pillow (optional, if installed when building)
   License: MIT-CMU (HPND)
   https://github.com/python-pillow/Pillow/blob/main/LICENSE

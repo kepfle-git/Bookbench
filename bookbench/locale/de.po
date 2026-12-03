@@ -2298,7 +2298,7 @@ msgstr "KOReader-Profil"
 msgid "Patch"
 msgstr "Patch"
 
-#: area_extensions.py:42 area_extensions.py:767
+#: area_extensions.py:42 area_extensions.py:768
 msgid "Plugin"
 msgstr "Plugin"
 
@@ -2402,7 +2402,7 @@ msgstr "Suchen …"
 msgid "Switch off all patches (like KOReader's switch):"
 msgstr "Alle Patches ausschalten (wie KOReaders Schalter):"
 
-#: area_extensions.py:179 area_extensions.py:683 area_extensions.py:868 area_extensions.py:872 area_extensions.py:899
+#: area_extensions.py:179 area_extensions.py:684 area_extensions.py:877 area_extensions.py:882 area_extensions.py:909
 msgid "Install"
 msgstr "Installieren"
 
@@ -2418,7 +2418,7 @@ msgstr "Herkunft …"
 msgid "Remove source"
 msgstr "Herkunft lösen"
 
-#: area_extensions.py:182 area_extensions.py:686
+#: area_extensions.py:182 area_extensions.py:687
 msgid "Source code …"
 msgstr "Quelltext …"
 
@@ -2643,7 +2643,7 @@ msgid_plural "{n} patches from Bookbench installed."
 msgstr[0] "{n} Patch von Bookbench installiert."
 msgstr[1] "{n} Patches von Bookbench installiert."
 
-#: area_extensions.py:558 area_extensions.py:875
+#: area_extensions.py:558 area_extensions.py:885
 msgid "Connect the e-reader first."
 msgstr "Zuerst den E-Reader anschließen."
 
@@ -2710,11 +2710,11 @@ msgid "Ask GitHub again (otherwise the catalog is kept for a day)"
 msgstr ""
 "GitHub noch einmal fragen (sonst wird der Katalog einen Tag lang gemerkt)"
 
-#: area_extensions.py:689 area_extensions.py:1005
+#: area_extensions.py:690 area_extensions.py:1017
 msgid "Open on GitHub"
 msgstr "Bei GitHub öffnen"
 
-#: area_extensions.py:698
+#: area_extensions.py:699
 msgid ""
 "Patches and plugins from other people run inside KOReader with all its "
 "rights. Install only what you trust; look at the source code if in doubt."
@@ -2723,37 +2723,45 @@ msgstr ""
 "Rechten. Nur installieren, was aus einer vertrauenswürdigen Quelle kommt; "
 "im Zweifel den Quelltext ansehen."
 
-#: area_extensions.py:738
+#: area_extensions.py:739
 msgid "Catalog: {n} entry."
 msgid_plural "Catalog: {n} entries."
 msgstr[0] "Katalog: {n} Eintrag."
 msgstr[1] "Katalog: {n} Einträge."
 
-#: area_extensions.py:740
+#: area_extensions.py:741
 msgid "Loading the catalog from GitHub …"
 msgstr "Lade den Katalog von GitHub …"
 
-#: area_extensions.py:767 area_preview.py:50 transfer.py:42
+#: area_extensions.py:768 area_preview.py:50 transfer.py:42
 msgid "Patches"
 msgstr "Patches"
 
-#: area_extensions.py:800
+#: area_extensions.py:801
 msgid "in KOReader's list of third-party plugins"
 msgstr "in KOReaders Liste fremder Plugins"
 
-#: area_extensions.py:802
+#: area_extensions.py:803
 msgid "archived (no longer maintained)"
 msgstr "archiviert (nicht mehr gepflegt)"
 
-#: area_extensions.py:809 area_extensions.py:884
+#: area_extensions.py:810 area_extensions.py:894
 msgid "Loading …"
 msgstr "Lade …"
 
-#: area_extensions.py:844
+#: area_extensions.py:848
 msgid "No README."
 msgstr "Keine README."
 
-#: area_extensions.py:853
+#: area_extensions.py:859
+msgid "No KOReader plugin (folder with _meta.lua) in this repository."
+msgstr "Kein KOReader-Plugin (Ordner mit _meta.lua) in diesem Repo."
+
+#: area_extensions.py:860
+msgid "No KOReader patches (files like 2-name.lua) in this repository."
+msgstr "Keine KOReader-Patches (Dateien wie 2-name.lua) in diesem Repo."
+
+#: area_extensions.py:862
 msgid ""
 "This collection has an icons folder: some patches need its icons in "
 "KOReader's icons folder (copy them by hand)."
@@ -2761,39 +2769,39 @@ msgstr ""
 "Diese Sammlung hat einen icons-Ordner: manche Patches brauchen diese Icons "
 "im icons-Ordner von KOReader (von Hand kopieren)."
 
-#: area_extensions.py:867
+#: area_extensions.py:876
 msgid "Install {n} patch"
 msgid_plural "Install {n} patches"
 msgstr[0] "{n} Patch installieren"
 msgstr[1] "{n} Patches installieren"
 
-#: area_extensions.py:899
+#: area_extensions.py:909
 msgid "Install {namen} from {repo} to: {ort}?"
 msgstr "{namen} aus {repo} installieren nach: {ort}?"
 
-#: area_extensions.py:901
+#: area_extensions.py:911
 msgid "A plugin of the same name is replaced (with a backup before)."
 msgstr "Ein Plugin gleichen Namens wird ersetzt (vorher mit Sicherung)."
 
-#: area_extensions.py:921
+#: area_extensions.py:931
 msgid "{n} installed."
 msgid_plural "{n} installed."
 msgstr[0] "{n} installiert."
 msgstr[1] "{n} installiert."
 
-#: area_extensions.py:924
+#: area_extensions.py:934
 msgid "The patch mentions plugins that are not installed there: {namen}."
 msgstr "Der Patch nennt Plugins, die dort nicht installiert sind: {namen}."
 
-#: area_extensions.py:927
+#: area_extensions.py:937
 msgid "Installing …"
 msgstr "Installiere …"
 
-#: area_extensions.py:983
+#: area_extensions.py:995
 msgid "Source of {name}"
 msgstr "Herkunft von {name}"
 
-#: area_extensions.py:986
+#: area_extensions.py:998
 msgid ""
 "GitHub repository of this patch or plugin: an address like "
 "https://github.com/owner/repo (also the address of the file or folder) or "
@@ -2803,11 +2811,11 @@ msgstr ""
 "https://github.com/owner/repo (auch die Adresse der Datei oder des Ordners) "
 "oder nur owner/repo."
 
-#: area_extensions.py:993
+#: area_extensions.py:1005
 msgid "Suggest"
 msgstr "Vorschlagen"
 
-#: area_extensions.py:994
+#: area_extensions.py:1006
 msgid ""
 "Bookshelf/Bookends, KOReader's list of third-party plugins, known patch "
 "collections"
@@ -2815,15 +2823,15 @@ msgstr ""
 "Bookshelf/Bookends, KOReaders Liste fremder Plugins, bekannte "
 "Patch-Sammlungen"
 
-#: area_extensions.py:1015
+#: area_extensions.py:1027
 msgid "Looking …"
 msgstr "Suche …"
 
-#: area_extensions.py:1023
+#: area_extensions.py:1035
 msgid "Found: {repo} ({pfad})"
 msgstr "Gefunden: {repo} ({pfad})"
 
-#: area_extensions.py:1025
+#: area_extensions.py:1037
 msgid ""
 "Nothing found. Search GitHub for the name (\"Open on GitHub\") and paste "
 "the address."
@@ -2831,11 +2839,11 @@ msgstr ""
 "Nichts gefunden. Bei GitHub nach dem Namen suchen („Bei GitHub öffnen“) und "
 "die Adresse einfügen."
 
-#: area_extensions.py:1041
+#: area_extensions.py:1053
 msgid "This repository does not contain {name}."
 msgstr "Dieses Repo enthält {name} nicht."
 
-#: area_extensions.py:1042
+#: area_extensions.py:1054
 msgid "a plugin (_meta.lua)"
 msgstr "ein Plugin (_meta.lua)"
 

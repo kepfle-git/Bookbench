@@ -34,8 +34,8 @@ class _Zeile(QTreeWidgetItem):
     def __lt__(self, other):
         sp = self.treeWidget().sortColumn() if self.treeWidget() else 0
         a, b = self.data(sp, Qt.UserRole), other.data(sp, Qt.UserRole)
-        if a is None or b is None:
-            return super().__lt__(other)
+        if a is None or b is None:                   # nicht super().__lt__: Rekursion in PySide (2.7-beta3)
+            return self.text(sp).casefold() < other.text(sp).casefold()
         return a < b
 
 

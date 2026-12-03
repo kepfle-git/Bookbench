@@ -659,6 +659,7 @@ class ErweiterungenBereich(Bereich):
         self.k_baum.setRootIsDecorated(False)
         self.k_baum.setHeaderLabels([_(s) for s in K_SPALTEN])
         self.k_baum.setSortingEnabled(True)
+        self.k_baum.sortByColumn(2, Qt.DescendingOrder)          # meiste Sterne zuerst
         for i, b in enumerate((200, 80, 60, 90, 80)):
             self.k_baum.setColumnWidth(i, b)
         self.k_baum.itemSelectionChanged.connect(self._k_details)
@@ -817,9 +818,12 @@ class ErweiterungenBereich(Bereich):
         self._k_pruefer = p
 
         def lauf():
-            inhalt = {"liesmich": "", "patches": [], "icons": False, "fehler": ""}
+            inhalt = {"liesmich": "", "patches": [], "icons": False, "fehler": "", "brauchbar": True}
             try:
                 inhalt["liesmich"] = kc.liesmich(e, p)
+                if e.art == "plugin":                    # die Suche findet auch Repos ohne Plugin (eigene Reader …)
+                    ref, __ = p.stand_fuer(e.repo)
+                    inhalt["brauchbar"] = p.plugin_ordner(e.repo, ref, e.name) is not None
                 if e.art == "patches":
                     inhalt["patches"] = kc.patch_dateien(e, p)
                     ref, __ = p.stand_fuer(e.repo)
@@ -849,6 +853,11 @@ class ErweiterungenBereich(Bereich):
             it = QListWidgetItem(pfad + ("   ✓" if name in da else ""))
             it.setData(Qt.UserRole, pfad)
             self.k_patches.addItem(it)
+        if not inhalt.get("fehler") and (not inhalt.get("brauchbar", True)
+                                         or e.art == "patches" and not inhalt.get("patches")):
+            self.k_kopf.setText(self.k_kopf.text() + "<br>⚠ " + _esc(
+                _("No KOReader plugin (folder with _meta.lua) in this repository.") if e.art == "plugin"
+                else _("No KOReader patches (files like 2-name.lua) in this repository.")))
         if inhalt.get("icons"):
             self.k_kopf.setText(self.k_kopf.text() + "<br>" + _esc(_(
                 "This collection has an icons folder: some patches need its icons in KOReader's icons folder (copy "
@@ -868,7 +877,8 @@ class ErweiterungenBereich(Bereich):
                                    else _("Install"))
             self.k_text.setEnabled(n == 1)
         else:
-            self.k_install.setEnabled(ok)
+            inhalt = self._k_inhalt.get(e.repo) if e is not None else None
+            self.k_install.setEnabled(ok and inhalt is not None and inhalt.get("brauchbar", True))
             self.k_install.setText(_("Install"))
             self.k_text.setEnabled(False)
         self.k_github.setEnabled(e is not None)
@@ -968,10 +978,12 @@ class _KZeile(QTreeWidgetItem):
     """Katalog-Zeile: Sterne nach Zahl sortieren."""
 
     def __lt__(self, other):
-        sp = self.treeWidget().sortColumn() if self.treeWidget() else 0
+        # nicht super().__lt__: das landet in PySide wieder hier (Rekursion, Absturz bei vielen Zeilen; 2.7-beta2)
+        baum = self.treeWidget()
+        sp = baum.sortColumn() if baum is not None else 0
         if sp == 2:
             return (self.data(2, Qt.UserRole) or 0) < (other.data(2, Qt.UserRole) or 0)
-        return super().__lt__(other)
+        return self.text(sp).casefold() < other.text(sp).casefold()
 
 
 class HerkunftFenster(QDialog):

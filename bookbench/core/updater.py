@@ -21,7 +21,9 @@ programm/; venv/ und die Einstellungen (~/.config/bookbench) bleiben.
 
 Das Release-Repo ist öffentlich und fest eingetragen (REPO); wer aus einem Fork aktualisieren
 will, ändert REPO. Ohne Anmeldung erlaubt GitHub 60 API-Abfragen pro Stunde und Adresse - für eine
-Suche pro Start reicht das. (Bis 1.0.3 gab es einen Token für das damals private Repo.)
+Suche pro Start reicht das. (Bis 1.0.3 gab es einen Token für das damals private Repo.) Seit 2.7-beta5 geht
+der optionale eigene Token aus den Einstellungen (github_token, setzt ui/updates.py in TOKEN) mit, aber nur an
+api.github.com - nie an Weiterleitungen zu den Download-Servern.
 """
 import hashlib
 import json
@@ -40,6 +42,7 @@ from pathlib import Path
 from bookbench.i18n import _
 
 API = "https://api.github.com"            # in Tests ersetzbar
+TOKEN = ""                                # eigener GitHub-Token (Einstellung github_token), nur für API
 REPO = "kepfle-git/Bookbench"
 SETUP_MUSTER = re.compile(r"^Bookbench[_-]Setup[_-].*\.exe$", re.I)
 SUMMEN = "SHA256SUMS"
@@ -128,6 +131,8 @@ def _oeffnen(url, accept="application/vnd.github+json", zeitlimit=ZEITLIMIT):
     oeffner = urllib.request.build_opener(_OhneWeiterleitung)
     for __ in range(6):
         kopf = {"User-Agent": AGENT, "Accept": accept}
+        if TOKEN and urllib.parse.urlsplit(url).netloc == urllib.parse.urlsplit(API).netloc:
+            kopf["Authorization"] = f"Bearer {TOKEN}"
         try:
             return oeffner.open(urllib.request.Request(url, headers=kopf), timeout=zeitlimit)
         except urllib.error.HTTPError as e:

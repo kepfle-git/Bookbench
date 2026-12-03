@@ -362,7 +362,7 @@ msgstr[1] "{n} Bücher gespeichert, Sicherungen in {ordner}."
 msgid "{n} with changes not yet applied."
 msgstr "{n} mit nicht übernommenen Änderungen."
 
-#: app.py:699 calibre_import.py:107 updates.py:149
+#: app.py:699 calibre_import.py:107 updates.py:150
 msgid "Changes"
 msgstr "Änderungen"
 
@@ -664,7 +664,7 @@ msgstr "Alle übernehmen"
 msgid "Apply the suggestions of all books without questionable entries"
 msgstr "Vorschläge aller Bücher ohne fragwürdige Einträge übernehmen"
 
-#: area_chapters.py:155 settings.py:530 settings.py:716 workbench_plugins.py:1730 workbench_plugins.py:1920 workbench_plugins.py:2054
+#: area_chapters.py:155 settings.py:530 settings.py:718 workbench_plugins.py:1730 workbench_plugins.py:1920 workbench_plugins.py:2054
 msgid "Up"
 msgstr "Höher"
 
@@ -673,7 +673,7 @@ msgid ""
 "Move the selected entries with their sub-entries one level up (Shift+Tab)"
 msgstr "Markierte Einträge samt Untereinträgen eine Ebene höher (Umschalt+Tab)"
 
-#: area_chapters.py:157 settings.py:531 settings.py:717 workbench_plugins.py:1731 workbench_plugins.py:1921 workbench_plugins.py:2055
+#: area_chapters.py:157 settings.py:531 settings.py:719 workbench_plugins.py:1731 workbench_plugins.py:1921 workbench_plugins.py:2055
 msgid "Down"
 msgstr "Tiefer"
 
@@ -709,7 +709,7 @@ msgstr "nur Nummer, kein Name gefunden"
 msgid "Level {alt} → {neu}"
 msgstr "Ebene {alt} → {neu}"
 
-#: area_chapters.py:278 area_series.py:265 settings.py:921
+#: area_chapters.py:278 area_series.py:265 settings.py:923
 msgid "{n} entry"
 msgid_plural "{n} entries"
 msgstr[0] "{n} Eintrag"
@@ -814,7 +814,7 @@ msgstr "Neu …"
 msgid "Rename …"
 msgstr "Umbenennen …"
 
-#: area_collections.py:114 area_collections.py:612 area_extensions.py:613 settings.py:530 settings.py:716 workbench_plugins.py:350
+#: area_collections.py:114 area_collections.py:612 area_extensions.py:613 settings.py:530 settings.py:718 workbench_plugins.py:350
 msgid "Delete"
 msgstr "Löschen"
 
@@ -872,7 +872,7 @@ msgstr ""
 msgid "Sort by series number"
 msgstr "Nach Reihennummer sortieren"
 
-#: area_collections.py:221 bulk_edit.py:79 bulk_edit.py:123 import_window.py:31 settings.py:1057
+#: area_collections.py:221 bulk_edit.py:79 bulk_edit.py:123 import_window.py:31 settings.py:1059
 msgid "Series:"
 msgstr "Reihe:"
 
@@ -1014,7 +1014,7 @@ msgstr ""
 "Sammlungen brauchen eine Bibliothek auf diesem Rechner oder den E-Reader "
 "(erst eins davon öffnen)."
 
-#: area_collections.py:565 area_collections.py:583 area_dictionary.py:306 settings.py:1044
+#: area_collections.py:565 area_collections.py:583 area_dictionary.py:306 settings.py:1046
 msgid "Name:"
 msgstr "Name:"
 
@@ -1081,7 +1081,7 @@ msgid "Collections need a library on this computer or the e-reader."
 msgstr ""
 "Sammlungen brauchen eine Bibliothek auf diesem Rechner oder den E-Reader."
 
-#: area_device.py:36 device.py:87 help_topics.py:1141 settings.py:84 settings.py:800 settings.py:886
+#: area_device.py:36 device.py:87 help_topics.py:1141 settings.py:84 settings.py:802 settings.py:888
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -1731,11 +1731,11 @@ msgstr "Starten"
 msgid "Output:"
 msgstr "Ausgabe:"
 
-#: area_dictionary.py:407 area_dictionary.py:1254 area_dictionary.py:1354 cover_panel.py:443 settings.py:115 settings.py:1093
+#: area_dictionary.py:407 area_dictionary.py:1254 area_dictionary.py:1354 cover_panel.py:443 settings.py:115 settings.py:1095
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: area_dictionary.py:432 area_dictionary.py:1369 settings.py:364 settings.py:819 settings.py:830 workbench_sleep.py:139
+#: area_dictionary.py:432 area_dictionary.py:1369 settings.py:364 settings.py:821 settings.py:832 workbench_sleep.py:139
 msgid "Choose …"
 msgstr "Wählen …"
 
@@ -2207,7 +2207,7 @@ msgstr "Dateiname:"
 msgid "Name of the dictionary files (without extension), e.g. sw-legends."
 msgstr "Name der Wörterbuchdateien (ohne Endung), z. B. sw-legends."
 
-#: area_dictionary.py:1318 settings.py:1074
+#: area_dictionary.py:1318 settings.py:1076
 msgid "Topic:"
 msgstr "Thema:"
 
@@ -2302,7 +2302,7 @@ msgstr "Patch"
 msgid "Plugin"
 msgstr "Plugin"
 
-#: area_extensions.py:43 updates.py:131
+#: area_extensions.py:43 updates.py:132
 msgid "Update available"
 msgstr "Update verfügbar"
 
@@ -3064,7 +3064,7 @@ msgstr ""
 "Open Library nachschlagen und aussuchen, was übernommen wird (mehrere "
 "gewählte Bücher nacheinander)"
 
-#: area_metadata.py:424 blurb_panel.py:41 calibre_import.py:100 settings.py:718
+#: area_metadata.py:424 blurb_panel.py:41 calibre_import.py:100 settings.py:720
 msgid "From Calibre"
 msgstr "Aus Calibre"
 
@@ -3348,7 +3348,7 @@ msgstr "Hier erscheint das Bild von KOReader."
 msgid "KOReader is loading …"
 msgstr "KOReader lädt …"
 
-#: area_preview.py:162 area_preview.py:487 help_topics.py:911 help_topics.py:1310 settings.py:63 settings.py:825
+#: area_preview.py:162 area_preview.py:487 help_topics.py:911 help_topics.py:1310 settings.py:63 settings.py:827
 msgid "KOReader"
 msgstr "KOReader"
 
@@ -3752,7 +3752,7 @@ msgstr "Buch für die Vorschau"
 msgid "All files"
 msgstr "Alle Dateien"
 
-#: area_preview.py:1024 settings.py:979
+#: area_preview.py:1024 settings.py:981
 msgid "Choose the KOReader program or AppImage"
 msgstr "KOReader-Programm oder AppImage wählen"
 
@@ -4916,7 +4916,7 @@ msgstr "Cover von {quelle} übernommen, noch nicht gespeichert (Strg+S)."
 msgid "looking for covers …"
 msgstr "suche Cover …"
 
-#: cover_panel.py:283 cover_panel.py:323 help_topics.py:1273 settings.py:59 settings.py:684
+#: cover_panel.py:283 cover_panel.py:323 help_topics.py:1273 settings.py:59 settings.py:686
 msgid "Looking up covers"
 msgstr "Cover nachschlagen"
 
@@ -5682,7 +5682,7 @@ msgstr "KOReader ist auf dem {geraet} nicht installiert ({ordner} fehlt)."
 msgid "The backup contains no KOReader settings."
 msgstr "Die Sicherung enthält keine KOReader-Einstellungen."
 
-#: emulator.py:473 settings.py:833
+#: emulator.py:473 settings.py:835
 msgid "Own size"
 msgstr "Eigene Größe"
 
@@ -5914,11 +5914,11 @@ msgstr "GitHub nimmt den Token nicht an (Einstellungen > Online-Dienste)."
 msgid "Not found on GitHub: {url}"
 msgstr "Bei GitHub nicht gefunden: {url}"
 
-#: github.py:68 updater.py:149
+#: github.py:68 updater.py:154
 msgid "GitHub answered with error {code}."
 msgstr "GitHub antwortet mit Fehler {code}."
 
-#: github.py:69 updater.py:151
+#: github.py:69 updater.py:156
 msgid "No connection to GitHub ({fehler})."
 msgstr "Keine Verbindung zu GitHub ({fehler})."
 
@@ -6676,7 +6676,7 @@ msgstr ""
 "Bookbench wandelt nicht in KEPUB um: EPUB reicht für KOReader, vorhandene "
 "KEPUB-Dateien werden so genommen, wie sie sind.\n"
 
-#: help_topics.py:202 settings.py:383 settings.py:1017 settings.py:1024
+#: help_topics.py:202 settings.py:383 settings.py:1019 settings.py:1026
 msgid "Folder scheme"
 msgstr "Ordnerschema"
 
@@ -7947,7 +7947,7 @@ msgstr ""
 "Damit KOReader wieder die Datei zeigt, die Felder in KOReader "
 "zurücksetzen.\n"
 
-#: help_topics.py:477 settings.py:709
+#: help_topics.py:477 settings.py:711
 msgid "Own fields"
 msgstr "Eigene Felder"
 
@@ -9983,7 +9983,7 @@ msgstr ""
 "Die Vorschau kann ihr Profil auch aus einer Sicherung nehmen "
 "([[vorschau_profil]]).\n"
 
-#: help_topics.py:889 settings.py:815
+#: help_topics.py:889 settings.py:817
 msgid "Copying dictionaries"
 msgstr "Wörterbücher kopieren"
 
@@ -10031,7 +10031,7 @@ msgstr ""
 "Rückfrage dort geöffnet; Änderungen werden dann auf dem E-Reader "
 "gespeichert.\n"
 
-#: help_topics.py:895 settings.py:820
+#: help_topics.py:895 settings.py:822
 msgid "Ejecting"
 msgstr "Auswerfen"
 
@@ -11048,7 +11048,7 @@ msgstr ""
 "(github.com/AndyHazz/bookshelf.koplugin); Bookbench liest und schreibt nur "
 "seine Einstellungsdatei.\n"
 
-#: help_topics.py:1079 settings.py:526 settings.py:1105 transfer_window.py:41
+#: help_topics.py:1079 settings.py:526 settings.py:1107 transfer_window.py:41
 msgid "Profile"
 msgstr "Profil"
 
@@ -11600,7 +11600,7 @@ msgstr ""
 "\n"
 "Ein Ordner auf der Kommandozeile (start.py <Ordner>) wird immer geöffnet.\n"
 
-#: help_topics.py:1193 settings.py:49 settings.py:308 updates.py:82 updates.py:90 updates.py:286
+#: help_topics.py:1193 settings.py:49 settings.py:308 updates.py:83 updates.py:91 updates.py:288
 msgid "Updates"
 msgstr "Updates"
 
@@ -11625,8 +11625,12 @@ msgid ""
 "pre-release on GitHub.\n"
 "\n"
 "The releases come from github.com/kepfle-git/Bookbench; that is fixed in "
-"the program. Without signing in GitHub allows 60 requests per hour, far "
-"more than the check needs.\n"
+"the program. Without signing in GitHub allows 60 requests per hour per "
+"internet connection, far more than the check needs - unless the catalog or "
+"update checks of [[erweiterungen]] used them up. Your own GitHub token "
+"(Settings > Online services) raises it to 5,000; it is only sent to "
+"api.github.com. If GitHub refuses anyway, download the setup from the "
+"releases page in the browser.\n"
 msgstr ""
 "\n"
 "**Diese Kopie** sagt, wie Bookbench installiert ist: mit dem Windows-Setup, "
@@ -11650,7 +11654,11 @@ msgstr ""
 "\n"
 "Die Veröffentlichungen kommen von github.com/kepfle-git/Bookbench; das "
 "steht fest im Programm. Ohne Anmeldung erlaubt GitHub 60 Anfragen pro "
-"Stunde, weit mehr, als die Suche braucht.\n"
+"Stunde je Internetanschluss, weit mehr, als die Suche braucht - es sei "
+"denn, der Katalog oder die Update-Prüfung der [[erweiterungen]] hat sie "
+"aufgebraucht. Ein eigener GitHub-Token (Einstellungen > Online-Dienste) "
+"hebt das auf 5.000; er geht nur an api.github.com. Lehnt GitHub trotzdem "
+"ab, das Setup im Browser von der Releases-Seite laden.\n"
 
 #: help_topics.py:1204
 msgid ""
@@ -11725,7 +11733,7 @@ msgstr ""
 "- **Einlese-Zwischenspeicher leeren**: beim nächsten Öffnen werden alle "
 "Bücher neu gelesen.\n"
 
-#: help_topics.py:1218 settings.py:53 settings.py:453 settings.py:1010
+#: help_topics.py:1218 settings.py:53 settings.py:453 settings.py:1012
 msgid "Advert text"
 msgstr "Werbezeilen"
 
@@ -11920,7 +11928,7 @@ msgstr ""
 "Außerdem nötig: das Paket **anthropic** (pip install anthropic). Was "
 "gesendet wird: [[kosten]].\n"
 
-#: help_topics.py:1265 plugins.py:724 settings.py:58 settings.py:670
+#: help_topics.py:1265 plugins.py:724 settings.py:58 settings.py:672
 msgid "Covers"
 msgstr "Cover"
 
@@ -11983,7 +11991,7 @@ msgstr ""
 "heruntergeladen, mehr dauert also länger. Das Nachschlagen aller fehlenden "
 "Cover nimmt höchstens 3 je Buch und davon das größte.\n"
 
-#: help_topics.py:1282 settings.py:60 settings.py:698
+#: help_topics.py:1282 settings.py:60 settings.py:700
 msgid "Metadata and Calibre"
 msgstr "Metadaten und Calibre"
 
@@ -12119,7 +12127,7 @@ msgstr ""
 "Farbbildschirm für andere E-Reader mit KOReader. Siehe "
 "[[vorschau_bildschirm]].\n"
 
-#: help_topics.py:1316 settings.py:65 settings.py:882
+#: help_topics.py:1316 settings.py:65 settings.py:884
 msgid "Advanced"
 msgstr "Erweitert"
 
@@ -12896,7 +12904,7 @@ msgstr "Kapitel geändert"
 msgid "Look up metadata"
 msgstr "Metadaten nachschlagen"
 
-#: lookup_window.py:72 settings.py:1057
+#: lookup_window.py:72 settings.py:1059
 msgid "Author:"
 msgstr "Autor:"
 
@@ -14916,7 +14924,7 @@ msgstr ""
 "aktive Profil, das zum Buch passt; Reihenfolge mit Höher/Tiefer. "
 "Doppelklick bearbeitet."
 
-#: settings.py:526 settings.py:1053
+#: settings.py:526 settings.py:1055
 msgid "Applies to"
 msgstr "Gilt für"
 
@@ -15008,73 +15016,75 @@ msgstr ""
 "Nur für die Rückfrage vor \"Alle nachschlagen\"; die echten Kosten hängen "
 "von Seitenlänge und Suchen ab."
 
-#: settings.py:576
+#: settings.py:577
 msgid "Own GitHub token (optional)"
 msgstr "Eigener GitHub-Token (optional)"
 
-#: settings.py:577
+#: settings.py:578
 msgid ""
-"For Extensions (patches and plugins from GitHub). Without a token GitHub "
-"allows 60 requests an hour per internet connection (searches: 10 a minute) "
-"- enough, only slower when checking many. With a token: 5,000 an hour. "
-"Create one on github.com: Settings > Developer settings > Personal access "
-"tokens > Tokens (classic) > Generate new token; tick nothing (public "
-"repositories need no rights). It is only sent to api.github.com."
+"For Extensions (patches and plugins from GitHub) and Bookbench's own "
+"updates. Without a token GitHub allows 60 requests an hour per internet "
+"connection (searches: 10 a minute) - enough, only slower when checking "
+"many. With a token: 5,000 an hour. Create one on github.com: Settings > "
+"Developer settings > Personal access tokens > Tokens (classic) > Generate "
+"new token; tick nothing (public repositories need no rights). It is only "
+"sent to api.github.com."
 msgstr ""
-"Für die Erweiterungen (Patches und Plugins von GitHub). Ohne Token erlaubt "
-"GitHub 60 Anfragen pro Stunde je Internetanschluss (Suchen: 10 pro Minute) "
-"- das reicht, ist bei vielen nur langsamer. Mit Token: 5.000 pro Stunde. "
-"Anlegen auf github.com: Settings > Developer settings > Personal access "
-"tokens > Tokens (classic) > Generate new token; nichts anhaken (öffentliche "
-"Repos brauchen keine Rechte). Er geht nur an api.github.com."
+"Für die Erweiterungen (Patches und Plugins von GitHub) und Bookbenchs "
+"eigene Updates. Ohne Token erlaubt GitHub 60 Anfragen pro Stunde je "
+"Internetanschluss (Suchen: 10 pro Minute) - das reicht, ist bei vielen nur "
+"langsamer. Mit Token: 5.000 pro Stunde. Anlegen auf github.com: Settings > "
+"Developer settings > Personal access tokens > Tokens (classic) > Generate "
+"new token; nichts anhaken (öffentliche Repos brauchen keine Rechte). Er "
+"geht nur an api.github.com."
 
-#: settings.py:587
+#: settings.py:589
 msgid "Enter the API key first."
 msgstr "Erst den API-Schlüssel eintragen."
 
-#: settings.py:589
+#: settings.py:591
 msgid "Asking Anthropic …"
 msgstr "Frage bei Anthropic nach …"
 
-#: settings.py:597
+#: settings.py:599
 msgid "Anthropic returned no models."
 msgstr "Anthropic hat keine Modelle geliefert."
 
-#: settings.py:599
+#: settings.py:601
 msgid "The package anthropic is missing (pip install anthropic)."
 msgstr "Das Paket anthropic fehlt (pip install anthropic)."
 
-#: settings.py:601
+#: settings.py:603
 msgid "Could not load the models ({fehler})."
 msgstr "Die Modelle ließen sich nicht laden ({fehler})."
 
-#: settings.py:613
+#: settings.py:615
 msgid "{n} model loaded; the list is newest first."
 msgid_plural "{n} models loaded; the list is newest first."
 msgstr[0] "{n} Modell geladen; die Liste ist neueste zuerst."
 msgstr[1] "{n} Modelle geladen; die Liste ist neueste zuerst."
 
-#: settings.py:624
+#: settings.py:626
 msgid "all books"
 msgstr "alle Bücher"
 
-#: settings.py:625
+#: settings.py:627
 msgid "(off) {text}"
 msgstr "(aus) {text}"
 
-#: settings.py:641
+#: settings.py:643
 msgid "New profile"
 msgstr "Neues Profil"
 
-#: settings.py:671
+#: settings.py:673
 msgid "Inserting a new cover"
 msgstr "Neues Cover einsetzen"
 
-#: settings.py:672
+#: settings.py:674
 msgid "Shrink to at most this height (px):"
 msgstr "Verkleinern auf höchstens diese Höhe (px):"
 
-#: settings.py:673
+#: settings.py:675
 msgid ""
 "0: never shrink. Your e-reader shows at most its screen height (e.g. 1680 "
 "px); larger images only make the file bigger. Images are never enlarged."
@@ -15083,11 +15093,11 @@ msgstr ""
 "B. 1680 px); größere Bilder machen nur die Datei größer. Vergrößert wird "
 "nie."
 
-#: settings.py:675
+#: settings.py:677
 msgid "JPEG quality:"
 msgstr "JPEG-Qualität:"
 
-#: settings.py:676
+#: settings.py:678
 msgid ""
 "Only when an image is converted or shrunk; otherwise it is taken unchanged. "
 "The new cover keeps the format of the old one (JPEG stays JPEG)."
@@ -15096,40 +15106,40 @@ msgstr ""
 "unverändert übernommen. Das neue Cover behält das Format des alten (JPEG "
 "bleibt JPEG)."
 
-#: settings.py:678
+#: settings.py:680
 msgid "Marking"
 msgstr "Markieren"
 
-#: settings.py:679
+#: settings.py:681
 msgid "Mark covers below this height (px):"
 msgstr "Cover unter dieser Höhe markieren (px):"
 
-#: settings.py:680
+#: settings.py:682
 msgid ""
 "Shown with ⚠ in the Metadata area and in the filter \"Small cover\". 0: "
 "never."
 msgstr "Mit ⚠ im Bereich Metadaten und im Filter „Kleines Cover“. 0: nie."
 
-#: settings.py:685
+#: settings.py:687
 msgid "Sources"
 msgstr "Quellen"
 
-#: settings.py:686
+#: settings.py:688
 msgid "Open Library"
 msgstr "Open Library"
 
-#: settings.py:686
+#: settings.py:688
 msgid ""
 "Free, no key. Often large scans of the cover, sometimes of another edition."
 msgstr ""
 "Kostenlos, ohne Schlüssel. Oft große Scans des Covers, manchmal von einer "
 "anderen Ausgabe."
 
-#: settings.py:689
+#: settings.py:691
 msgid "Google Books"
 msgstr "Google Books"
 
-#: settings.py:689
+#: settings.py:691
 msgid ""
 "Free. Usually smaller images. Uses your own Google Books key if there is "
 "one (Online services)."
@@ -15137,31 +15147,31 @@ msgstr ""
 "Kostenlos. Meist kleinere Bilder. Nimmt deinen eigenen "
 "Google-Books-Schlüssel, falls eingetragen (Online-Dienste)."
 
-#: settings.py:691
+#: settings.py:693
 msgid "Which images count"
 msgstr "Welche Bilder zählen"
 
-#: settings.py:692
+#: settings.py:694
 msgid "Smallest height (px):"
 msgstr "Kleinste Höhe (px):"
 
-#: settings.py:693
+#: settings.py:695
 msgid "Smaller images are left out (preview thumbnails)."
 msgstr "Kleinere Bilder fallen weg (Vorschaubildchen)."
 
-#: settings.py:694
+#: settings.py:696
 msgid "At most this many to choose from:"
 msgstr "Höchstens so viele zur Auswahl:"
 
-#: settings.py:695
+#: settings.py:697
 msgid "Each image is downloaded, so more takes longer."
 msgstr "Jedes Bild wird heruntergeladen, mehr dauert also länger."
 
-#: settings.py:700
+#: settings.py:702
 msgid "Compare with Calibre"
 msgstr "Mit Calibre abgleichen"
 
-#: settings.py:701
+#: settings.py:703
 msgid ""
 "Reads Calibre's metadata.calibre (on the e-reader or in the opened folder) "
 "and shows its values: in the Metadata area for comparing, in Blurbs and the "
@@ -15176,15 +15186,15 @@ msgstr ""
 "Calibre-Knöpfe verschwinden dann. Einschalten wirkt nach dem Neu-Einlesen "
 "(F5)."
 
-#: settings.py:705
+#: settings.py:707
 msgid "Fields"
 msgstr "Felder"
 
-#: settings.py:706
+#: settings.py:708
 msgid "Publication date"
 msgstr "Erscheinungsdatum"
 
-#: settings.py:707
+#: settings.py:709
 msgid ""
 "Shows the field Published (the book's dc:date, where Calibre and KOReader "
 "look for it). Accepts 2015, 2015-03 or 2015-03-01; 1.3.2015 is turned into "
@@ -15194,7 +15204,7 @@ msgstr ""
 "KOReader das Datum). Nimmt 2015, 2015-03 oder 2015-03-01; aus 1.3.2015 wird "
 "2015-03-01."
 
-#: settings.py:710
+#: settings.py:712
 msgid ""
 "Extra fields in the Metadata area, one per Calibre column (Calibre: "
 "Preferences > Add your own columns). Bookbench reads and writes them the "
@@ -15204,27 +15214,27 @@ msgstr ""
 "Einstellungen > Eigene Spalten hinzufügen). Bookbench liest und schreibt "
 "sie so, wie Calibre sie im Buch ablegt."
 
-#: settings.py:713
+#: settings.py:715
 msgid "Lookup name"
 msgstr "Suchname"
 
-#: settings.py:713
+#: settings.py:715
 msgid "Label"
 msgstr "Bezeichnung"
 
-#: settings.py:721
+#: settings.py:723
 msgid "Lookup name:"
 msgstr "Suchname:"
 
-#: settings.py:726
+#: settings.py:728
 msgid "Label:"
 msgstr "Bezeichnung:"
 
-#: settings.py:730
+#: settings.py:732
 msgid "Add / change"
 msgstr "Eintragen"
 
-#: settings.py:732
+#: settings.py:734
 msgid ""
 "Lookup name as in Calibre, with #, e.g. #subtitle; the label is what "
 "Bookbench shows. From Calibre adds all own columns found in the "
@@ -15237,27 +15247,27 @@ msgstr ""
 "(durch & oder Komma getrennt) werden mit „ & “ bzw. „, “ verbunden "
 "angezeigt."
 
-#: settings.py:798
+#: settings.py:800
 msgid "{n} column added."
 msgid_plural "{n} columns added."
 msgstr[0] "{n} Spalte hinzugefügt."
 msgstr[1] "{n} Spalten hinzugefügt."
 
-#: settings.py:799
+#: settings.py:801
 msgid "No own columns found (open a folder with metadata.calibre first)."
 msgstr ""
 "Keine eigenen Spalten gefunden (erst einen Ordner mit metadata.calibre "
 "öffnen)."
 
-#: settings.py:805
+#: settings.py:807
 msgid "Detection"
 msgstr "Erkennung"
 
-#: settings.py:806
+#: settings.py:808
 msgid "Look for the e-reader every (seconds):"
 msgstr "E-Reader suchen alle (Sekunden):"
 
-#: settings.py:807
+#: settings.py:809
 msgid ""
 "While Bookbench is open it checks this often whether an e-reader is "
 "connected or unplugged."
@@ -15265,27 +15275,27 @@ msgstr ""
 "Solange Bookbench offen ist, prüft sie so oft, ob ein E-Reader angesteckt "
 "oder abgezogen wurde."
 
-#: settings.py:810
+#: settings.py:812
 msgid "When an e-reader is connected:"
 msgstr "Wenn ein E-Reader angesteckt wird:"
 
-#: settings.py:812
+#: settings.py:814
 msgid "Open its books (ask if another folder is open)"
 msgstr "Seine Bücher öffnen (nachfragen, wenn ein anderer Ordner offen ist)"
 
-#: settings.py:813
+#: settings.py:815
 msgid "Always ask whether to open its books"
 msgstr "Immer nachfragen, ob seine Bücher geöffnet werden sollen"
 
-#: settings.py:814
+#: settings.py:816
 msgid "Do nothing (open with Books in the E-reader area)"
 msgstr "Nichts tun (öffnen mit Bücher im Bereich E-Reader)"
 
-#: settings.py:816
+#: settings.py:818
 msgid "Copy dictionaries from (folder on the computer)"
 msgstr "Wörterbücher kopieren aus (Ordner auf dem Rechner)"
 
-#: settings.py:817
+#: settings.py:819
 msgid ""
 "Where Copy dictionary in the E-reader area takes them from: a dictionary "
 "folder (with an .ifo file, e.g. My-Dictionary) or a folder with several of "
@@ -15295,19 +15305,19 @@ msgstr ""
 "Wörterbuch-Ordner (mit .ifo-Datei, z. B. Mein-Woerterbuch) oder ein Ordner "
 "mit mehreren davon. Wird dort auch mit Quelle wählen … gesetzt."
 
-#: settings.py:821
+#: settings.py:823
 msgid "Remind me to eject when quitting"
 msgstr "Beim Beenden ans Auswerfen erinnern"
 
-#: settings.py:822
+#: settings.py:824
 msgid "Only if something was written to the e-reader in this session."
 msgstr "Nur wenn in dieser Sitzung etwas auf den E-Reader geschrieben wurde."
 
-#: settings.py:826
+#: settings.py:828
 msgid "Desktop KOReader (optional)"
 msgstr "Desktop-KOReader (optional)"
 
-#: settings.py:827
+#: settings.py:829
 msgid ""
 "Empty: searched for (koreader in PATH, AppImage in ~/Applications or "
 "~/Downloads, Flatpak). Only fill in if it is somewhere else. flatpak: "
@@ -15319,15 +15329,15 @@ msgstr ""
 "immer das Flatpak rocks.koreader.KOReader, auch wenn KOReader zusätzlich "
 "normal installiert ist."
 
-#: settings.py:831
+#: settings.py:833
 msgid "Device shown"
 msgstr "Nachgebildetes Gerät"
 
-#: settings.py:832
+#: settings.py:834
 msgid "Automatic (device of the profile, otherwise the connected e-reader)"
 msgstr "Automatisch (Gerät des Profils, sonst der angeschlossene E-Reader)"
 
-#: settings.py:846
+#: settings.py:848
 msgid ""
 "Size and pixel density of the window, and colour or black and white. Tolino "
 "devices from 2024 on are Kobo hardware and are listed too. Kindle and "
@@ -15341,23 +15351,23 @@ msgstr ""
 "KOReaders Log auf dem E-Reader (sobald KOReader dort einmal lief); Modelle "
 "mit unbekannter Bildschirmgröße gibt es nur so."
 
-#: settings.py:856
+#: settings.py:858
 msgid "Width:"
 msgstr "Breite:"
 
-#: settings.py:856
+#: settings.py:858
 msgid "Height:"
 msgstr "Höhe:"
 
-#: settings.py:857
+#: settings.py:859
 msgid "ppi:"
 msgstr "ppi:"
 
-#: settings.py:867
+#: settings.py:869
 msgid "Colour screen"
 msgstr "Farbbildschirm"
 
-#: settings.py:870
+#: settings.py:872
 msgid ""
 "Pixels in portrait format. For other e-readers with KOReader: see the "
 "maker's data sheet."
@@ -15365,23 +15375,23 @@ msgstr ""
 "Pixel im Hochformat. Für andere E-Reader mit KOReader: siehe Datenblatt des "
 "Herstellers."
 
-#: settings.py:883
+#: settings.py:885
 msgid "Files of the program"
 msgstr "Dateien des Programms"
 
-#: settings.py:887
+#: settings.py:889
 msgid "Chapter decisions"
 msgstr "Kapitel-Entscheidungen"
 
-#: settings.py:888 settings.py:899 settings.py:925
+#: settings.py:890 settings.py:901 settings.py:927
 msgid "Blurb cache"
 msgstr "Klappentext-Zwischenspeicher"
 
-#: settings.py:894
+#: settings.py:896
 msgid "Open settings folder"
 msgstr "Einstellungsordner öffnen"
 
-#: settings.py:896
+#: settings.py:898
 msgid ""
 "The chapter decisions remember which names were applied, so they are "
 "suggested again for other copies of the same book. The cache holds "
@@ -15393,27 +15403,27 @@ msgstr ""
 "Zwischenspeicher hält nachgeschlagene Klappentexte und was schon versucht "
 "wurde, damit erneutes Nachschlagen nichts kostet."
 
-#: settings.py:903
+#: settings.py:905
 msgid "Empty …"
 msgstr "Leeren …"
 
-#: settings.py:906
+#: settings.py:908
 msgid "Afterwards everything is looked up again (and Claude costs again)."
 msgstr "Danach wird alles neu nachgeschlagen (und Claude kostet wieder)."
 
-#: settings.py:907
+#: settings.py:909
 msgid "Export and import"
 msgstr "Exportieren und Importieren"
 
-#: settings.py:909
+#: settings.py:911
 msgid "Export settings …"
 msgstr "Einstellungen exportieren …"
 
-#: settings.py:910
+#: settings.py:912
 msgid "Import settings …"
 msgstr "Einstellungen importieren …"
 
-#: settings.py:912
+#: settings.py:914
 msgid ""
 "A JSON file, e.g. to take the settings to another computer. It contains the "
 "API keys. Importing replaces the current settings, the language included."
@@ -15422,15 +15432,15 @@ msgstr ""
 "mitzunehmen. Sie enthält die API-Schlüssel. Importieren ersetzt die "
 "aktuellen Einstellungen, auch die Sprache."
 
-#: settings.py:914 settings.py:963
+#: settings.py:916 settings.py:965
 msgid "Reset"
 msgstr "Zurücksetzen"
 
-#: settings.py:915
+#: settings.py:917
 msgid "Reset all settings …"
 msgstr "Alle Einstellungen zurücksetzen …"
 
-#: settings.py:916
+#: settings.py:918
 msgid ""
 "Everything back to the defaults. Kept: opened folders, the list of "
 "dictionaries, window size, language and the API keys."
@@ -15438,62 +15448,62 @@ msgstr ""
 "Alles zurück auf den Standard. Bleiben: geöffnete Ordner, die Liste der "
 "Wörterbücher, Fenstergröße, Sprache und die API-Schlüssel."
 
-#: settings.py:925
+#: settings.py:927
 msgid "Empty the blurb cache?"
 msgstr "Klappentext-Zwischenspeicher leeren?"
 
-#: settings.py:932 settings.py:940
+#: settings.py:934 settings.py:942
 msgid "Export settings"
 msgstr "Einstellungen exportieren"
 
-#: settings.py:942
+#: settings.py:944
 msgid "Settings exported: {datei}"
 msgstr "Einstellungen exportiert: {datei}"
 
-#: settings.py:945 settings.py:954
+#: settings.py:947 settings.py:956
 msgid "Import settings"
 msgstr "Einstellungen importieren"
 
-#: settings.py:952
+#: settings.py:954
 msgid "not a settings file"
 msgstr "keine Einstellungsdatei"
 
-#: settings.py:960
+#: settings.py:962
 msgid "Settings imported from {datei}."
 msgstr "Einstellungen importiert aus {datei}."
 
-#: settings.py:963
+#: settings.py:965
 msgid "Reset all settings to the defaults?"
 msgstr "Alle Einstellungen auf den Standard zurücksetzen?"
 
-#: settings.py:970
+#: settings.py:972
 msgid "All settings reset to the defaults."
 msgstr "Alle Einstellungen auf den Standard zurückgesetzt."
 
-#: settings.py:1010
+#: settings.py:1012
 msgid "The patterns were not saved: {fehler}"
 msgstr "Die Muster wurden nicht gespeichert: {fehler}"
 
-#: settings.py:1017
+#: settings.py:1019
 msgid ""
 "The folder scheme of this library is not valid and was not saved: {vorlage}"
 msgstr ""
 "Das Ordnerschema dieser Bibliothek ist ungültig und wurde nicht "
 "gespeichert: {vorlage}"
 
-#: settings.py:1038
+#: settings.py:1040
 msgid "Source profile"
 msgstr "Quellprofil"
 
-#: settings.py:1048
+#: settings.py:1050
 msgid "Active"
 msgstr "Aktiv"
 
-#: settings.py:1057
+#: settings.py:1059
 msgid "Publisher:"
 msgstr "Verlag:"
 
-#: settings.py:1062
+#: settings.py:1064
 msgid ""
 "Parts of names, separated by commas. One match is enough. All empty: every "
 "book."
@@ -15501,15 +15511,15 @@ msgstr ""
 "Namensteile, durch Komma getrennt. Ein Treffer reicht. Alles leer: jedes "
 "Buch."
 
-#: settings.py:1063
+#: settings.py:1065
 msgid "Where Claude looks"
 msgstr "Wo Claude sucht"
 
-#: settings.py:1064
+#: settings.py:1066
 msgid "Pages to fetch (one address per line, in this order):"
 msgstr "Abzurufende Seiten (eine Adresse je Zeile, in dieser Reihenfolge):"
 
-#: settings.py:1069
+#: settings.py:1071
 msgid ""
 "Placeholders: {title}, {author}, {series} as a wiki page name, {title_q} "
 "and {author_q} for search addresses, {base} = title without \"Omnibus\". "
@@ -15519,15 +15529,15 @@ msgstr ""
 "{author_q} für Suchadressen, {base} = Titel ohne \"Omnibus\". Leer: nur "
 "suchen."
 
-#: settings.py:1073
+#: settings.py:1075
 msgid "Further allowed sites:"
 msgstr "Weitere erlaubte Seiten:"
 
-#: settings.py:1074
+#: settings.py:1076
 msgid "Section with the blurb:"
 msgstr "Abschnitt mit dem Klappentext:"
 
-#: settings.py:1079
+#: settings.py:1081
 msgid ""
 "Further sites separated by commas, e.g. tor.com; the sites of the addresses "
 "above are always allowed. Section and topic are optional hints for Claude, "
@@ -15537,11 +15547,11 @@ msgstr ""
 "oben sind immer erlaubt. Abschnitt und Thema sind freiwillige Hinweise für "
 "Claude, z. B. \"Official Description\" oder \"Star Wars\"."
 
-#: settings.py:1082
+#: settings.py:1084
 msgid "Web search if no page fits"
 msgstr "Websuche, wenn keine Seite passt"
 
-#: settings.py:1085
+#: settings.py:1087
 msgid "Only in the allowed sites; without any, on the whole web."
 msgstr "Nur in den erlaubten Seiten; ohne welche im ganzen Netz."
 
@@ -16167,11 +16177,11 @@ msgid "Eject the e-reader; KOReader reads the changes at its next start."
 msgstr ""
 "Den E-Reader auswerfen; KOReader liest die Änderungen beim nächsten Start."
 
-#: updater.py:138
+#: updater.py:143
 msgid "Too many redirects."
 msgstr "Zu viele Weiterleitungen."
 
-#: updater.py:144
+#: updater.py:149
 msgid ""
 "No release found for {repo} (the repository does not exist or has no "
 "release yet)."
@@ -16179,7 +16189,7 @@ msgstr ""
 "Keine Veröffentlichung für {repo} gefunden (das Repository gibt es nicht "
 "oder es hat noch keine Veröffentlichung)."
 
-#: updater.py:147
+#: updater.py:152
 msgid ""
 "GitHub refused the request ({code}), probably too many requests in the last "
 "hour; try again later."
@@ -16187,23 +16197,23 @@ msgstr ""
 "GitHub hat die Anfrage abgelehnt ({code}), wahrscheinlich zu viele Anfragen "
 "in der letzten Stunde; später nochmal versuchen."
 
-#: updater.py:176
+#: updater.py:181
 msgid "Repository must look like owner/name, not \"{repo}\"."
 msgstr "Das Repository muss wie Besitzer/Name aussehen, nicht „{repo}“."
 
-#: updater.py:246
+#: updater.py:251
 msgid "Download cancelled."
 msgstr "Herunterladen abgebrochen."
 
-#: updater.py:257 updates.py:244
+#: updater.py:262 updates.py:246
 msgid "Download failed ({fehler})."
 msgstr "Herunterladen fehlgeschlagen ({fehler})."
 
-#: updater.py:281
+#: updater.py:286
 msgid "Could not load the checksums ({fehler})."
 msgstr "Die Prüfsummen ließen sich nicht laden ({fehler})."
 
-#: updater.py:296
+#: updater.py:301
 msgid ""
 "Checksum of {name} does not match - the download is damaged or not the "
 "published file."
@@ -16211,30 +16221,30 @@ msgstr ""
 "Die Prüfsumme von {name} stimmt nicht - der Download ist beschädigt oder "
 "nicht die veröffentlichte Datei."
 
-#: updater.py:363
+#: updater.py:368
 msgid "This copy was not installed with install.sh; it is not replaced."
 msgstr ""
 "Diese Kopie wurde nicht mit install.sh installiert; sie wird nicht ersetzt."
 
-#: updater.py:375
+#: updater.py:380
 msgid "The archive contains unsafe paths."
 msgstr "Das Archiv enthält unsichere Pfade."
 
-#: updater.py:380
+#: updater.py:385
 msgid ""
 "The archive does not contain Bookbench (start.py and bookbench/ are "
 "missing)."
 msgstr "Das Archiv enthält kein Bookbench (start.py und bookbench/ fehlen)."
 
-#: updater.py:383
+#: updater.py:388
 msgid "The archive contains version {ist} instead of {soll}."
 msgstr "Das Archiv enthält Version {ist} statt {soll}."
 
-#: updater.py:397
+#: updater.py:402
 msgid "Unpacking failed ({fehler})."
 msgstr "Auspacken fehlgeschlagen ({fehler})."
 
-#: updater.py:406
+#: updater.py:411
 msgid "Replacing the program failed ({fehler})."
 msgstr "Ersetzen des Programms fehlgeschlagen ({fehler})."
 
@@ -16242,55 +16252,55 @@ msgstr "Ersetzen des Programms fehlgeschlagen ({fehler})."
 msgid "Checking for updates …"
 msgstr "Suche nach Updates …"
 
-#: updates.py:72
+#: updates.py:73
 msgid "Update check failed ({fehler})."
 msgstr "Suche nach Updates fehlgeschlagen ({fehler})."
 
-#: updates.py:87
+#: updates.py:88
 msgid "{programm} {version} is up to date."
 msgstr "{programm} {version} ist aktuell."
 
-#: updates.py:93
+#: updates.py:94
 msgid "New version {version} available (installed: {alt})."
 msgstr "Neue Version {version} verfügbar (installiert: {alt})."
 
-#: updates.py:137
+#: updates.py:138
 msgid "{programm} {version} is available"
 msgstr "{programm} {version} ist verfügbar"
 
-#: updates.py:140
+#: updates.py:141
 msgid "Installed: {alt}"
 msgstr "Installiert: {alt}"
 
-#: updates.py:142
+#: updates.py:143
 msgid "published {datum}"
 msgstr "veröffentlicht {datum}"
 
-#: updates.py:144
+#: updates.py:145
 msgid "pre-release"
 msgstr "Vorabversion"
 
-#: updates.py:153
+#: updates.py:154
 msgid "(no description)"
 msgstr "(keine Beschreibung)"
 
-#: updates.py:164
+#: updates.py:165
 msgid "Install now"
 msgstr "Jetzt installieren"
 
-#: updates.py:168
+#: updates.py:169
 msgid "Release page"
 msgstr "Seite der Veröffentlichung"
 
-#: updates.py:173
+#: updates.py:174
 msgid "Skip this version"
 msgstr "Diese Version überspringen"
 
-#: updates.py:176 updates.py:264
+#: updates.py:177 updates.py:266
 msgid "Later"
 msgstr "Später"
 
-#: updates.py:183
+#: updates.py:184
 msgid ""
 "Install now downloads the setup ({name}), closes Bookbench, installs the "
 "new version over the old one and starts it again. Settings stay."
@@ -16299,13 +16309,13 @@ msgstr ""
 "die neue Version über die alte und startet sie wieder. Die Einstellungen "
 "bleiben."
 
-#: updates.py:186
+#: updates.py:187
 msgid "This release has no Windows setup; download it from the release page."
 msgstr ""
 "Diese Veröffentlichung hat kein Windows-Setup; von der Seite der "
 "Veröffentlichung herunterladen."
 
-#: updates.py:188
+#: updates.py:189
 msgid ""
 "Install now downloads the new version, replaces the program folder "
 "({ordner}) and restarts Bookbench. Settings and the Python environment stay."
@@ -16314,7 +16324,7 @@ msgstr ""
 "({ordner}) und startet Bookbench neu. Einstellungen und Python-Umgebung "
 "bleiben."
 
-#: updates.py:190
+#: updates.py:191
 msgid ""
 "This copy runs from the source code ({ordner}), not from an installation, "
 "so it is not replaced. Update it yourself, e.g. with git pull, or install "
@@ -16324,25 +16334,25 @@ msgstr ""
 "Installation, und wird deshalb nicht ersetzt. Selbst aktualisieren, z. B. "
 "mit git pull, oder die Veröffentlichung installieren (install.sh / Setup)."
 
-#: updates.py:199
+#: updates.py:200
 msgid "Version {version} is skipped; Help > Check for updates still shows it."
 msgstr ""
 "Version {version} wird übersprungen; Hilfe > Nach Updates suchen zeigt sie "
 "trotzdem."
 
-#: updates.py:215
+#: updates.py:216
 msgid "Downloading {name} …"
 msgstr "Lade {name} …"
 
-#: updates.py:254
+#: updates.py:256
 msgid "Downloading … {mb:.1f} MB"
 msgstr "Lade … {mb:.1f} MB"
 
-#: updates.py:269
+#: updates.py:271
 msgid "Downloaded. Waiting for Bookbench to close …"
 msgstr "Heruntergeladen. Warte, bis Bookbench zugeht …"
 
-#: updates.py:271
+#: updates.py:273
 msgid ""
 "Update downloaded; Help > Check for updates > Install now installs it "
 "without downloading again."

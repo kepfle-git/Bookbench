@@ -62,6 +62,7 @@ class Updates:
         if von_hand:
             self.app.status.set(_("Checking for updates …"))
         vorab = bool((einstellungen or self.app.e).get("update_vorab"))
+        ku.TOKEN = ((einstellungen or self.app.e).get("github_token") or "").strip()
 
         def lauf():
             try:
@@ -234,6 +235,7 @@ class UpdateDialog(QDialog):
                         vorhanden = False
                     if not vorhanden:
                         ziel.unlink(missing_ok=True)
+                ku.TOKEN = (self.app.e.get("github_token") or "").strip()
                 if not vorhanden:
                     ku.herunterladen(url, ziel, accept, fortschritt, lambda: self._abbrechen)
                     ku.pruefen(ziel, name, summen)

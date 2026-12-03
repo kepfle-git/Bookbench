@@ -551,7 +551,7 @@ class EinstellungsDialog(QDialog):
                         "Empty: environment variable ANTHROPIC_API_KEY."), self._w("api_key"), 46, verdeckt=True)
         u = f.unter(bedingung=lambda: bool(schl.text().strip() or os.environ.get("ANTHROPIC_API_KEY")))
         schl.textChanged.connect(lambda *a: u.pruefen())
-        f = u                                              # Modell und Kosten erst mit Schlüssel
+        haupt, f = f, u                                    # Modell und Kosten erst mit Schlüssel
         f.text(_("Model"))
         z = f.zeile()
         self.modell_wahl = QComboBox()
@@ -572,9 +572,11 @@ class EinstellungsDialog(QDialog):
         f.zahl("kt_kosten", _("Estimated cost per book ($):"),
                _("Only for the question before \"Look up all\"; the real cost depends on page length and "
                  "searches."), self._w("kt_kosten"), 0, 1, 0.005, nachkomma=3)
+        f = haupt                     # GitHub nicht unter der Claude-API (bis 2.7-beta4 nur mit API-Schlüssel sichtbar)
         f.abschnitt("GitHub")                                         # seit 2.7-beta1 (Erweiterungen)
         f.feld("github_token", _("Own GitHub token (optional)"),
-               _("For Extensions (patches and plugins from GitHub). Without a token GitHub allows 60 requests an "
+               _("For Extensions (patches and plugins from GitHub) and Bookbench's own updates. Without a token "
+                 "GitHub allows 60 requests an "
                  "hour per internet connection (searches: 10 a minute) - enough, only slower when checking many. "
                  "With a token: 5,000 an hour. Create one on github.com: Settings > Developer settings > Personal "
                  "access tokens > Tokens (classic) > Generate new token; tick nothing (public repositories need no "

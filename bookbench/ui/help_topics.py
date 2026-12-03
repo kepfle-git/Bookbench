@@ -1199,7 +1199,7 @@ A folder given on the command line (start.py <folder>) is always opened.
 
 **Include pre-releases** (default: off): also releases marked as pre-release on GitHub.
 
-The releases come from github.com/kepfle-git/Bookbench; that is fixed in the program. Without signing in GitHub allows 60 requests per hour, far more than the check needs.
+The releases come from github.com/kepfle-git/Bookbench; that is fixed in the program. Without signing in GitHub allows 60 requests per hour per internet connection, far more than the check needs - unless the catalog or update checks of [[erweiterungen]] used them up. Your own GitHub token (Settings > Online services) raises it to 5,000; it is only sent to api.github.com. If GitHub refuses anyway, download the setup from the releases page in the browser.
 """)),
     ("einstellungen", "einst_speichern", N_("Saving and backups"), N_("""
 - **Backup folder** (default: Bookbench Backups in the user folder): books are copied here before each save ([[speichern]]). The E-reader area uses its subfolder KOReader, the dictionary its subfolder Wörterbücher. Not on the e-reader.

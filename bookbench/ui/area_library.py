@@ -5,12 +5,12 @@ area_library.py - Bereich Bibliothek (Qt): Tabelle aller Bücher mit Suche, Filt
   BibliothekModell   QAbstractTableModel über app.buecher; Spalte 0 = Status (Punkt und Piktogramme),
                      danach listing.SPALTEN. Sortiert und filtert selbst (gleiche Schlüssel wie bisher:
                      Reihe nach Reihe/Nummer/Titel, Cover nach Pixelhöhe, Status nach Zahl der Marken).
-  Spalten            Reihenfolge, Ein-/Ausblenden, Breiten und Sortierung über QHeaderView, gemerkt wie
-                     in der Tk-Fassung: "spalten" {kennung: px, "#0": px Statusspalte, nur wenn gezogen},
+  Spalten            Reihenfolge, Ein-/Ausblenden, Breiten und Sortierung über QHeaderView, gemerkt in
+                     den Einstellungen: "spalten" {kennung: px, "#0": px Statusspalte, nur wenn gezogen},
                      "spalten_reihe" [sichtbare Kennungen] (None = Standard), "status_spalte", "sortierung"
   BibliothekBereich  Bereich (ui/area.py)
 
-Was Qt hier abnimmt (in Tk ~300 Zeilen table_columns.py): Spalten ziehen und verschieben kann der
+Spalten ziehen und verschieben kann der
 QHeaderView selbst; es bleibt nur, die Statusspalte vorn festzuhalten und alles zu merken.
 """
 from pathlib import Path

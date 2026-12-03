@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-panes.py - Teiler mit gemerkter Breite (Qt-Gegenstück zu tk/panes.teilen).
+panes.py - Teiler mit gemerkter Breite.
 
   Teiler(app, name, standard, fest="links", ausrichtung=Qt.Horizontal)
       QSplitter mit zwei Seiten; die Breite der festen Seite steht in der Einstellung

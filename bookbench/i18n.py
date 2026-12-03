@@ -171,7 +171,7 @@ def einstellungsordner():
 
 
 def _einstellungsdatei():
-    """Wie ui.settings.pfad(), ohne es zu importieren (das bräuchte tkinter)."""
+    """Wie core.settings.pfad(); kein Import, weil core.settings i18n importiert."""
     return einstellungsordner() / "einstellungen.json"
 
 

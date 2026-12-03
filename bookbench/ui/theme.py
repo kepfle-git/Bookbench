@@ -23,7 +23,7 @@ mit QFontDatabase geladen, sonst Serifen des Systems). Die Palette nutzt auch da
 
 Warum Fusion für hell/dunkel: nur Fusion nimmt eine Palette vollständig an; System-Stile (Breeze,
 windows11) zeichnen teils mit eigenen Farben. Gleicher Stil in beiden Modi heißt außerdem gleiche
-Abstände - beim Umschalten ändern sich nur die Farben (wie bei clam im Tk-Programm).
+Abstände - beim Umschalten ändern sich nur die Farben.
 """
 import base64
 
@@ -60,7 +60,7 @@ PALETTE = {
 }
 DUNKLE = ("dunkel", "grimdark")                  # Darstellungen mit dunklen Symbolen und Farben
 SERIFEN = '"Cinzel", Garamond, Georgia, "DejaVu Serif", serif'      # Cinzel liegt bei (ui/fonts)
-# Stände (Punkt im Statusstreifen) und Warnfarben wie im Tk-Programm
+# Stände (Punkt im Statusstreifen) und Warnfarben
 MARK = {"hell": {"rot": "#d9534f", "gelb": "#e8a317", "gruen": "#4caf50", "warn": "#d9534f"},
         "dunkel": {"rot": "#d9534f", "gelb": "#e8a317", "gruen": "#4caf50", "warn": "#ff6b61"}}
 WARN = {"hell": "#d9534f", "dunkel": "#ff6b61"}              # Fehler (Marke "fehler", rotes ⚠)
@@ -204,7 +204,7 @@ _cache = {}
 
 
 def symbol(name):
-    """Werkzeugleisten-Symbol (dieselben PNGs wie im Tk-Programm, Designleitfaden); leeres QIcon, wenn
+    """Werkzeugleisten-Symbol (PNGs aus dem Keller-Designleitfaden); leeres QIcon, wenn
     es den Namen nicht gibt. Grimdark: grau → Pergament, farbig → Messing."""
     d = dunkel()
     grim = _zustand["darstellung"] == "grimdark"

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-transfer_window.py - Fenster "Auf den E-Reader" der KOReader-Werkbank (Qt; Tk-Vorlage tk/transfer_window.py):
-zeigt, was im Vorschau-Profil anders ist als auf dem angeschlossenen E-Reader (preview/transfer.py), mit
+transfer_window.py - Fenster "Auf den E-Reader" der KOReader-Werkbank:
+zeigt, was im KOReader-Profil anders ist als auf dem angeschlossenen E-Reader (preview/transfer.py), mit
 Haken je Datei bzw. Einstellung, und schreibt das Gewählte nach einer Sicherung auf den E-Reader.
 
   Haken      übertragen ja/nein (Klick in den Haken, Leertaste, "An/aus")
@@ -9,7 +9,7 @@ Haken je Datei bzw. Einstellung, und schreibt das Gewählte nach einer Sicherung
   Nie        gewählte Einstellungen nie mehr anbieten (Einstellung rueckweg_nie)
 
 Seit 2.2-beta5 auch für die Gegenrichtung (modus="fenster"): was im KOReader-Fenster („In KOReader öffnen“)
-geändert wurde, ins Vorschau-Profil übernehmen (preview/transfer.fenster_*).
+geändert wurde, ins KOReader-Profil übernehmen (preview/transfer.fenster_*).
 """
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QHBoxLayout, QHeaderView, QLabel, QPushButton,
@@ -106,7 +106,7 @@ class TransferFenster(QDialog):
             self._kopf_fenster()
             return
         if not ktr.hat_basis(b.profil):
-            basis = _("The profile was taken before 1.4-beta6, so Bookbench does not know what was on the e-reader "
+            basis = _("The profile was taken by an older version, so Bookbench does not know what was on the e-reader "
                       "then: profile and e-reader are compared directly. Check every item; only areas Bookbench has "
                       "changed are preselected. Taking the profile again fixes this.")
         else:

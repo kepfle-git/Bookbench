@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-workbench_base.py - Gemeinsames der Unterseiten der KOReader-Werkbank (Qt; Tk-Vorlage: _Seite, _Wahl,
-_gleich und _zahl_oder_leer in tk/workbench_plugins.py).
+workbench_base.py - Gemeinsames der Unterseiten der KOReader-Werkbank.
 
-  Seite           eine Unterseite in der linken Spalte des Bereichs Vorschau: scrollbar, Kopf (Hinweis),
+  Seite           eine Unterseite in der linken Spalte des Bereichs KOReader: scrollbar, Kopf (Hinweis),
                   Stand-Zeile (Entwurf/wie im Profil), aufklappbare Abschnitte (offen/zu je Plugin und
                   Abschnitt in werkbank_abschnitte), Reiter (seit 2.2: _reiter() vor den Abschnitten, gewählter
                   Reiter in werkbank_reiter, Punkt am Reiter über reiter_geaendert()), verzögertes Ausführen
@@ -12,8 +11,11 @@ _gleich und _zahl_oder_leer in tk/workbench_plugins.py).
                   neu_laden(), in_kopie(ko), nach_start(), beim_zeigen(), beim_verlassen(), speichern(),
                   verwerfen(), stand_zeigen()
   Wahl            Klappliste mit festen Werten [(wert, N_("Text"))]: wert() / setzen(wert)
+  SymbolSeite     Seite mit KOReaders Symbolschrift (Bookends, Bookshelf)
   symbolschrift() KOReaders symbols.ttf als Ausweichschrift für Nerd-Font-Symbole (privater Unicode-
-                  Bereich): Qt zeichnet sie dann direkt im Textfeld (in Tk waren es kleine Bilder)
+                  Bereich): Qt zeichnet sie dann direkt im Textfeld
+  baum(), gewaehlt_id(), waehlen(), alle_items(), leeren(), menueknopf()
+                  kleine Listen-/Layout-Helfer der Plugin-Seiten (QTreeWidget mit Kennung in UserRole)
 
 Entwürfe wirken erst nur in der Werkbank (Wegwerf-Kopie des Profils); "Ins Profil speichern" behält sie.
 """
@@ -21,14 +23,14 @@ from PySide6.QtCore import QTimer, Qt
 from PySide6.QtGui import QFont, QFontDatabase
 from PySide6.QtCore import QRegularExpression
 from PySide6.QtGui import QColor, QRegularExpressionValidator
-from PySide6.QtWidgets import (QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QScrollArea, QTabBar,
-                               QToolButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QComboBox, QFrame, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMenu, QScrollArea,
+                               QTabBar, QToolButton, QTreeWidget, QVBoxLayout, QWidget)
 
 from bookbench.i18n import _
 from bookbench.preview import plugins as kpl
 from bookbench.ui import dialogs, theme
 
-BREITE = 360                                      # Breite der Hinweise (wie im Tk-Programm)
+BREITE = 360                                      # Breite der Hinweise
 
 
 def gleich(a, b):
@@ -390,3 +392,69 @@ class Seite:
             self.stand.setStyleSheet("")
         self._reiter_marken()
         self.bereich.kinder_geaendert()
+
+
+class SymbolSeite(Seite):
+    def symbolfamilie(self):
+        return symbolschrift(self.bereich.profil, self.bereich.befund)
+
+
+
+# ---------------------------------------------------------------- Listen-Helfer der Plugin-Seiten
+def baum(spalten=1, hoehe=8):
+    b = QTreeWidget()
+    b.setColumnCount(spalten)
+    b.setHeaderHidden(True)
+    b.setRootIsDecorated(False)
+    b.setMinimumHeight(hoehe * 20 + 6)
+    b.setMaximumHeight(hoehe * 24 + 6)
+    if spalten > 1:                               # Spalten ziehbar wie in Bibliothek/Kapitel (seit 2.2-beta4)
+        h = b.header()
+        h.setSectionResizeMode(QHeaderView.Interactive)
+        h.setStretchLastSection(True)
+        h.setMinimumSectionSize(40)
+        h.resizeSection(0, 210)
+    return b
+
+
+def gewaehlt_id(baum):
+    it = baum.currentItem()
+    return it.data(0, Qt.UserRole) if it else None
+
+
+def waehlen(baum, kennung):
+    if not kennung:
+        return
+    for it in alle_items(baum):
+        if it.data(0, Qt.UserRole) == kennung:
+            baum.setCurrentItem(it)
+            baum.scrollToItem(it)
+            return
+
+
+def alle_items(baum):
+    stapel = [baum.topLevelItem(i) for i in range(baum.topLevelItemCount())]
+    while stapel:
+        it = stapel.pop(0)
+        yield it
+        stapel[0:0] = [it.child(i) for i in range(it.childCount())]
+
+
+def leeren(lay):
+    while lay.count():
+        it = lay.takeAt(0)
+        if it.widget():
+            w = it.widget()
+            w.hide()                                  # sofort weg, nicht erst beim Löschen (2.5-beta5)
+            w.setParent(None)
+            w.deleteLater()
+        elif it.layout():
+            leeren(it.layout())
+
+
+def menueknopf(text):
+    k = QToolButton()
+    k.setText(text)
+    k.setPopupMode(QToolButton.InstantPopup)
+    k.setMenu(QMenu(k))
+    return k

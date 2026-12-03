@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-sleep_screen.py - KOReaders Sperrbildschirm (Screensaver) im Vorschau-Profil (seit 1.4-beta8). Nur Logik;
+sleep_screen.py - KOReaders Sperrbildschirm (Screensaver) im KOReader-Profil (seit 1.4-beta8). Nur Logik;
 Oberfläche in ui/workbench_sleep.py.
 
 Nachgesehen im KOReader-Quelltext (master und v2025.10, 25.11.2026):

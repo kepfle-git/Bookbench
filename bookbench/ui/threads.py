@@ -2,8 +2,7 @@
 """
 threads.py - Arbeit im Hilfsthread, Ergebnis im Hauptthread.
 
-Qt-Widgets darf (wie Tk-Widgets) nur der Hauptthread anfassen. Statt der Queue des Tk-Programms
-(app._q, alle 100 ms abgeholt) nimmt Qt das selbst in die Hand: Ein Signal, das ein Hilfsthread
+Qt-Widgets darf nur der Hauptthread anfassen. Ein Signal, das ein Hilfsthread
 auslöst, landet über eine "queued connection" in der Ereignisschleife des Threads, dem das
 empfangende Objekt gehört - hier dem Hauptthread. Kein Abfragen, keine Verzögerung.
 

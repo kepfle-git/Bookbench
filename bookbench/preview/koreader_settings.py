@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 koreader_settings.py - KOReaders eigene Leseeinstellungen (Schrift, Ränder) und Userpatches im
-Vorschau-Profil (seit 1.4-beta4). Nur Logik; Oberfläche in ui/workbench_reader.py.
+KOReader-Profil (seit 1.4-beta4). Nur Logik; Oberfläche in ui/workbench_reader.py.
 
 Nachgesehen im KOReader-Quelltext (master, 24.11.2026):
   frontend/ui/data/creoptions.lua   Optionen des Lesemenüs (prefix "copt"), Vorgaben aus defaults.lua

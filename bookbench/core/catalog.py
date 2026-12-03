@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 catalog.py - Katalog der Erweiterungen (seit 2.7-beta2): KOReader-Plugins und Patch-Sammlungen auf GitHub, zum
-Durchsuchen und Installieren auf den E-Reader oder ins Vorschau-Profil. Ohne Oberfläche (ui/area_extensions).
+Durchsuchen und Installieren auf den E-Reader oder ins KOReader-Profil. Ohne Oberfläche (ui/area_extensions).
 
 Quellen
   koreader/contrib   .gitmodules über raw.githubusercontent.com (kein API-Kontingent): ~140 Plugins

@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-forms.py - Bausteine für Formularseiten (Einstellungen, später Metadaten und Werkbank): Überschrift,
+forms.py - Bausteine für Formularseiten (Einstellungen, Metadaten, Werkbank): Überschrift,
 Abschnitt, Hinweis unter jedem Feld, Schalter, Feld, Zahl, Auswahl. Gleiche Abstände überall, damit
-Seiten aus verschiedenen Bereichen gleich aussehen (wie die _schalter/_feld/... des Tk-Dialogs).
+Seiten aus verschiedenen Bereichen gleich aussehen.
 
   Werte            {schlüssel: (lesen, schreiben)} der Eingaben; lesen(schlüssel), alle(), setzen(...)
   Formular(werte)  QWidget mit senkrechtem Aufbau; jede Eingabe trägt sich unter ihrem Schlüssel in
                    werte ein. Methoden geben das Eingabe-Widget zurück.
 
-Einzug: Hinweise und Eingaben unter einer Beschriftung rücken um EINZUG ein (wie im Tk-Programm).
+Einzug: Hinweise und Eingaben unter einer Beschriftung rücken um EINZUG ein.
 """
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit,

@@ -6,7 +6,7 @@ KOReader backups and a preview with the desktop KOReader.
 Aufbau:
   app.py         Hauptfenster (Menü, Werkzeugleiste, Seitenleiste, Bibliothek, Kapitel, Klappentexte)
   i18n.py        Übersetzungen (_(), ngettext(); Texte aus locale/<code>.po)
-  ui/            Einstellungen, Hilfe, Symbole und die Bereiche Cover, Wörterbuch, Gerät, Vorschau
+  ui/            Einstellungen, Hilfe, Symbole und die Bereiche Cover, Wörterbuch, E-Reader, KOReader
   core/          EPUB lesen und schreiben: Bücher, Inhaltsverzeichnis, Klappentexte, Cover
   dictionary/    Wörterbücher: Datenbank, StarDict, Aufbau aus einem Wiki (wikidict)
   device/        angeschlossenes Gerät: finden, Sicherungen, Wörterbücher kopieren; Modelle

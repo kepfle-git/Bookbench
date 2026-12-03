@@ -104,7 +104,7 @@ def zaehlen(buecher, marken_fn):
 
 # ---------------------------------------------------------------- Metadaten, Klappentext, Cover (ohne Oberfläche)
 # Seit 2.0-beta2 hier, damit Bibliothek und Seitenleiste sie ohne den Bereich Metadaten kennen; die
-# Bereiche nehmen dieselben Funktionen (Tk-Fassung: area_metadata/area_blurbs/area_covers).
+# Bereiche nehmen dieselben Funktionen.
 
 def klappentext_aktuell(b):
     if b.klappentext_entwurf is not None:

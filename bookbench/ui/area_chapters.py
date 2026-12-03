@@ -6,7 +6,7 @@ area_chapters.py - Bereich Kapitel (Qt): Bücherliste links, Inhaltsverzeichnis 
   KapitelBereich   Bereich (ui/area.py)
     uebernehmen(), alle_uebernehmen(), vorschlaege(), original(), ebene(+1/-1), auswaehlen(b)
 
-Baum statt gezeichneter Linien (Tk: baumlinien()): die Ebenen sind die echte Struktur des QTreeWidget,
+Die Ebenen sind die echte Struktur des QTreeWidget,
 Höher/Tiefer hängt Einträge also wirklich um. Bearbeitet wird nur die Spalte Neu (Doppelklick, F2);
 Entf = Original, Tab/Umschalt+Tab (oder Alt+→/←) = Ebene tiefer/höher.
 """

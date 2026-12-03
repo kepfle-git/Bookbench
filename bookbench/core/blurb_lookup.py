@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-blurb_lookup.py - Klappentexte nachschlagen, ohne Oberfläche (seit 2.0-beta3 aus tk/app.py gelöst).
+blurb_lookup.py - Klappentexte nachschlagen, ohne Oberfläche.
 
 Reihenfolge je Buch: die kostenlosen Quellen (Google Books, Open Library; Einstellung kostenlos), dann
 Claude mit dem passenden Quellprofil (core/blurbs). Was schon versucht wurde, steht im Zwischenspeicher

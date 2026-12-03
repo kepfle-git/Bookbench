@@ -1,8 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-dialogs.py - Meldungen, Fragen und Dateiauswahl in je einer Zeile (Ersatz für tkinter.messagebox und
-filedialog). Die Dateidialoge sind die des Systems: unter KDE über das xdg-desktop-portal der
-KDE-Dialog, unter Windows der Explorer-Dialog.
+dialogs.py - Meldungen, Fragen und Dateiauswahl in je einer Zeile. Die Dateidialoge
+sind die des Systems: unter KDE über das xdg-desktop-portal der KDE-Dialog, unter Windows der Explorer-Dialog.
 
   info / warnung / fehler(eltern, titel, text, details=None)
   frage(eltern, titel, text, standard=True)      -> True/False (Ja/Nein)
@@ -14,7 +13,7 @@ KDE-Dialog, unter Windows der Explorer-Dialog.
   eingabe(eltern, titel, text, vorgabe="")       -> Text oder None
   auswahl(eltern, titel, text, punkte, start=0)  -> Index oder None
 
-typen wie bei tkinter: [("JSON", "*.json"), (_("Images"), "*.jpg *.png")]; "Alle Dateien" hängt Qt
+typen: [("JSON", "*.json"), (_("Images"), "*.jpg *.png")]; "Alle Dateien" hängt Qt
 nicht von selbst an, deshalb hier.
 """
 from pathlib import Path

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-area_dictionary.py - Bereich Wörterbuch (Qt; Tk-Vorlage tk/area_dictionary.py): eigene Wörterbücher lesen,
+area_dictionary.py - Bereich Wörterbuch : eigene Wörterbücher lesen,
 bearbeiten, ergänzen, aufbauen und erzeugen. Die Logik steckt in dictionary/store.py (kwb) und
 dictionary/wikidict.py (W).
 
@@ -93,7 +93,7 @@ def _gleich(a, b):
 
 
 def vorschau_html(titel, html):
-    """Vorschau wie im Tk-Programm: Titel fett, darunter der Eintrag nur mit kursiv/fett/klein."""
+    """Vorschau: Titel fett, darunter der Eintrag nur mit kursiv/fett/klein."""
     if not html:
         return ""
     from html import escape

@@ -7,7 +7,7 @@ Machbarkeit am 24.11.2026 beim Nutzer gemessen (tools/koreader_probe.py): Kaltst
 ersten Bild, jedes weitere Bild 0,1 s; offscreen liefert die volle Geräteauflösung, Bookends und
 Bookshelf zeichnen mit.
 
-Wegwerf-Kopie des Vorschau-Profils, bei jedem Start neu (das Profil selbst bleibt unberührt, auch
+Wegwerf-Kopie des KOReader-Profils, bei jedem Start neu (das Profil selbst bleibt unberührt, auch
 der Lesestand und Verlauf):
 
   <profil>/werkbank/koreader     KO_HOME: Einstellungen, Patches, nur die erlaubten Plugins

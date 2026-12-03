@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-area_preview.py - Bereich Vorschau, die KOReader-Werkbank (Qt; Tk-Vorlage tk/area_preview.py): KOReader läuft
+area_preview.py - Bereich KOReader (Kennung "vorschau"), die KOReader-Werkbank: KOReader läuft
 unsichtbar im Hintergrund (preview/workbench.py) und zeigt die Seite bzw. den Startbildschirm so, wie sie
 auf dem E-Reader aussehen (Schrift, Ränder, Bookends, Bookshelf). Logik in preview/emulator.py und
 preview/workbench.py, hier nur die Oberfläche.
 
   Kopf      gefundener KOReader, sonst ein Hinweis zur Installation
-  links     Unterseiten (in der Seitenleiste unter Vorschau): Ansicht (Leseseite/Startbildschirm, Buch,
+  links     Unterseiten (in der Seitenleiste unter KOReader): Ansicht (Leseseite/Startbildschirm, Buch,
             Blättern, aufklappbar Profil, Gerät, Fenstergröße, KOReaders Ausgabe), Schrift und Ränder,
             Sperrbildschirm, je Plugin im Profil eine Seite (Bookends, Bookshelf). Ohne Profil
             gibt es nur die Ansicht.
@@ -51,7 +51,7 @@ TEILE = {"patches": N_("Patches"), "plugins": N_("Plugins")}       # Änderungen
 
 
 def installieren_text():
-    return (_("The preview needs the desktop KOReader. It is only needed for this, everything else works without "
+    return (_("The KOReader area needs the desktop KOReader. It is only needed for this, everything else works without "
               "it. Install it (one of these):") + "\n"
             "  •  Arch/EndeavourOS: yay -S koreader-bin\n"
             "  •  Flatpak: flatpak install flathub rocks.koreader.KOReader\n"
@@ -186,12 +186,13 @@ class VorschauBereich(Bereich):
         self.beobachter = QTimer()
         self.beobachter.setSingleShot(True)
         self.beobachter.timeout.connect(self._beobachten)
-        from bookbench.ui import workbench_plugins as kwp
+        from bookbench.ui import workbench_bookends as kwb
+        from bookbench.ui import workbench_bookshelf as kwh
         from bookbench.ui import workbench_reader as kwr
         from bookbench.ui import workbench_sleep as kws
         self.plugin_seiten = {"lesen": kwr.LesenSeite(self), "sperrbildschirm": kws.SperrSeite(self),
-                              kpl.BOOKENDS: kwp.BookendsSeite(self),
-                              kpl.BOOKSHELF: kwp.BookshelfSeite(self)}
+                              kpl.BOOKENDS: kwb.BookendsSeite(self),
+                              kpl.BOOKSHELF: kwh.BookshelfSeite(self)}
         self.koreader_suchen(still=True)
         self._sichtbar_berechnen()
 
@@ -574,7 +575,7 @@ class VorschauBereich(Bereich):
             self.werkbank_starten(still=True)
 
     def auswaehlen(self, b):
-        """Bibliothek: Öffnen in der Vorschau."""
+        """Bibliothek: Öffnen in der KOReader-Werkbank."""
         self.buch_waehlen(b, starten=True)
 
     def liste_fuellen(self, starten=False):
@@ -601,7 +602,7 @@ class VorschauBereich(Bereich):
         self._buch_gewaehlt(neu_starten=True)
 
     def buch_waehlen(self, b, starten=True):
-        """Buch wählen (Bibliothek: Öffnen in der Vorschau) und die Werkbank damit neu starten."""
+        """Buch wählen (Bibliothek: Öffnen in der KOReader-Werkbank) und die Werkbank damit neu starten."""
         self.buch_name = listing.anzeigename(b)
         self._buch_pfad = b.pfad
         if self.modus() != "lesen":
@@ -1006,7 +1007,7 @@ class VorschauBereich(Bereich):
         self.app.hintergrund(_("Taking profile"), arbeit, nachher=self._profil_neu)
 
     def datei_waehlen(self):
-        p = dialogs.datei_oeffnen(self.app, _("Book for the preview"), "",
+        p = dialogs.datei_oeffnen(self.app, _("Book for the workbench"), "",
                                   [("E-Books", "*.epub *.kepub *.kepub.epub *.pdf *.fb2 *.mobi"),
                                    (_("All files"), "*")])
         if not p:

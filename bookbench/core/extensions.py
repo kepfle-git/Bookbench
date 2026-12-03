@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 extensions.py - Erweiterungen (seit 2.7-beta1): fremde Patches und Plugins von KOReader auf dem E-Reader und im
-Vorschau-Profil - Bestand, Herkunft (GitHub-Repo), Updates, an/aus, löschen. Ohne Oberfläche (ui/area_extensions).
+KOReader-Profil - Bestand, Herkunft (GitHub-Repo), Updates, an/aus, löschen. Ohne Oberfläche (ui/area_extensions).
 
   Patches   <ko>/patches/<Ziffern>-….lua (aus: ….lua.disabled, wie KOReaders Patchverwaltung)
   Plugins   <ko>/plugins/<name>.koplugin mit _meta.lua; KOReaders eigene (EINGEBAUT) zählen nicht;
@@ -147,7 +147,7 @@ def _meta(ordner):
 
 
 def bestand(ko, ort):
-    """Fremde Patches und Plugins in einem KOReader-Ordner (Reader oder Vorschau-Profil)."""
+    """Fremde Patches und Plugins in einem KOReader-Ordner (Reader oder KOReader-Profil)."""
     from bookbench.preview import koreader_settings as kks
     ko = Path(ko)
     links = links_lesen(ko)

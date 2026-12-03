@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-booklist.py - schmale Bücherliste links in Kapitel und Metadaten (Qt-Gegenstück zu tk/list_filter.py,
-den Listen in tk/app.py und dem Statusstreifen tk/markers.MarkenStreifen).
+booklist.py - schmale Bücherliste links in Kapitel und Metadaten mit Suche,
+Filter und Statusstreifen.
 
   BuchListe(app, filter, marken_fn, mehrfach=False)
       Kopf "Bücher:" (bei aktivem Filter "Bücher: 3 von 12"), Suchfeld mit ×, Filterauswahl, Liste.

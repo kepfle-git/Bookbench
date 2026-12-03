@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-transfer.py - Rückweg vom Vorschau-Profil auf den E-Reader (seit 1.4-beta6). Nur Logik; das Fenster
+transfer.py - Rückweg vom KOReader-Profil auf den E-Reader (seit 1.4-beta6). Nur Logik; das Fenster
 steht in ui/transfer_window.py.
 
 Drei Stände:

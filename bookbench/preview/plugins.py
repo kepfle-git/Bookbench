@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-plugins.py - Einstellungen der KOReader-Plugins Bookends und Bookshelf im Vorschau-Profil (seit
-1.4-beta2). Nur Logik, die Oberfläche steckt in ui/workbench_plugins.py.
+plugins.py - Einstellungen der KOReader-Plugins Bookends und Bookshelf im KOReader-Profil (seit
+1.4-beta2). Nur Logik, die Oberfläche steckt in ui/workbench_bookends.py
+und ui/workbench_bookshelf.py.
 
 Beide Plugins sind Fremd-Plugins (AndyHazz/bookends.koplugin, AndyHazz/bookshelf.koplugin, AGPL);
 Bookbench liest und schreibt nur ihre Dateien, nichts aus ihrem Quelltext ist übernommen. Formate
@@ -25,7 +26,7 @@ Bookshelf
   Kein Neuladen im laufenden KOReader: die Werkbank startet nach einer Änderung neu (~1,2 s).
 
 Entwürfe: Änderungen wirken erst nur in der Werkbank (Wegwerf-Kopie), "Speichern" schreibt sie ins
-Vorschau-Profil. Den Weg zurück auf den E-Reader gibt es ab 1.4-beta4.
+KOReader-Profil. Den Weg zurück auf den E-Reader gibt es ab 1.4-beta4.
 """
 import copy
 import re

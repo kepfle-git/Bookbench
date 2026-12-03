@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-area_metadata.py - Bereich Metadaten (Qt; Tk-Vorlage tk/area_metadata.py): Titel, Autoren, Reihe,
+area_metadata.py - Bereich Metadaten: Titel, Autoren, Reihe,
 Verlag, Sprache, ISBN, Schlagwörter und eigene Calibre-Spalten bearbeiten, darunter der Klappentext
 (ui/blurb_panel.py), rechts das Cover (ui/cover_panel.py) - wie in Calibres Metadaten-Dialog.
 

@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-app.py - Hauptfenster von Bookbench (Qt, seit 2.0; bis 1.4 war die Oberfläche in Tk).
+app.py - Hauptfenster von Bookbench (Qt).
 Gestaltung nach dem Designleitfaden des Keller-Nietprogramm-Tools, Seitenleiste nach 5a.
 
   Menüleiste     Datei, (Bereichsmenüs), Ansicht, Hilfe
   Werkzeugleiste links die Aktionen des aktuellen Bereichs, rechts Öffnen, Neu einlesen, Speichern, Hilfe
   Seitenleiste   ui/sidebar.py, Marken je Bereich (core/markers, ui/markers)
   Hinweisleiste  nur sichtbar, wenn der geöffnete Ordner nicht mehr da ist
-  Statuszeile    kurze Rückmeldungen (self.status.set(text) wie im Tk-Programm)
+  Statuszeile    kurze Rückmeldungen (self.status.set(text))
 
 Zustand und Oberfläche sind getrennt: App hält Bücher, Ordner, Einstellungen und die Bereichs-
 Objekte (ui/area.py); oberflaeche_bauen() baut Menü, Werkzeugleiste und Seiten neu und kann jederzeit
@@ -28,7 +28,7 @@ from bookbench import i18n
 
 from PySide6.QtCore import QEvent, QLibraryInfo, QLocale, QObject, QSize, Qt, QTimer, QTranslator
 from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence, QShortcut
-from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMenu, QMessageBox, QPushButton,
+from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QMainWindow, QMenu, QMessageBox, QPushButton,
                                QSizePolicy, QStackedWidget, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 from bookbench.core import blurbs
@@ -48,6 +48,7 @@ from bookbench.ui import area_stats as kls
 from bookbench.ui import area_extensions as kext
 from bookbench.ui import area_series as kse
 from bookbench.ui import dialogs
+from bookbench.ui.app_books import BuchBefehle
 from bookbench.ui import help_topics
 from bookbench.ui import markers as kmk
 from bookbench.ui import sidebar as ksb
@@ -61,7 +62,7 @@ BUCH_BEREICHE = ("bibliothek", "kapitel", "metadaten", "reihen")      # Bereiche
 
 
 class StatusText:
-    """Wie die StringVar der Statuszeile im Tk-Programm: status.set(text), status.get()."""
+    """Text der Statuszeile: status.set(text), status.get()."""
 
     def __init__(self):
         self.text = ""
@@ -99,7 +100,7 @@ def kuerzel_verteilen(leiste):
             a.setText(text)
 
 
-class App(QMainWindow):
+class App(BuchBefehle, QMainWindow):
     def __init__(self, ordner=None, bereich=None, buch=None, geometrie=None):
         super().__init__()
         self._start_buch = buch
@@ -126,10 +127,10 @@ class App(QMainWindow):
         from bookbench.ui import updates as kup
         self.updates = kup.Updates(self)     # Suche nach neuen Versionen (ui/updates.py)
 
-        # Bereiche: leben so lange wie das Fenster (die Vorschau nur, wo es den Desktop-KOReader gibt)
+        # Bereiche: leben so lange wie das Fenster (KOReader nur, wo es den Desktop-KOReader gibt)
         arten = (kbi.BibliothekBereich, kch.KapitelBereich, kme.MetadatenBereich, kse.ReihenBereich,
                  kco.SammlungenBereich, kls.StatistikBereich, kwo.WoerterbuchBereich, kdev.EReaderBereich) + ((kpv.VorschauBereich,) if kv.verfuegbar() else ()) \
-            + (kext.ErweiterungenBereich,)     # seit 2.7-beta1; unter der Vorschau, wo es sie gibt
+            + (kext.ErweiterungenBereich,)     # unter KOReader, wo es den Bereich gibt
         self.bereiche = [art(self) for art in arten]
         self.bibliothek = self.bereich_obj("bibliothek")
         self.kapitel = self.bereich_obj("kapitel")
@@ -140,7 +141,7 @@ class App(QMainWindow):
         self.erweiterungen = self.bereich_obj("erweiterungen")
         self.woerterbuch = self.bereich_obj("woerterbuch")
         self.kobo = self.bereich_obj("kobo")
-        self.vorschau = self.bereich_obj("vorschau")     # None, wo es keine Vorschau gibt (Windows)
+        self.vorschau = self.bereich_obj("vorschau")     # Bereich KOReader; None unter Windows
         self._aktuell = "bibliothek"
 
         self.setWindowIcon(self._programmsymbol())
@@ -172,7 +173,7 @@ class App(QMainWindow):
         return QIcon(str(p)) if p.is_file() else QIcon(theme.seitenleiste("bibliothek", True))
 
     def _geometrie_setzen(self, text):
-        """"1200x760" oder "1200x760+10+20" (Format des Tk-Programms, so bleibt die Einstellung)."""
+        """"1200x760" oder "1200x760+10+20" (Format der Einstellung "geometrie" seit 1.0)."""
         try:
             groesse, __, ort = text.partition("+")
             w, h = (int(x) for x in groesse.split("x"))
@@ -363,7 +364,7 @@ class App(QMainWindow):
     def _werkzeugleiste(self):
         """Designleitfaden 2.: links die Aktionen des Bereichs, rechts die globalen Knöpfe - Öffnen,
         Neu einlesen und Speichern stehen rechts vor Hilfe, aber nur in den Bereichen mit den Büchern des
-        Ordners (BUCH_BEREICHE); Wörterbuch, E-Reader und Vorschau speichern selbst."""
+        Ordners (BUCH_BEREICHE); Wörterbuch, E-Reader und KOReader speichern selbst."""
         alt = getattr(self, "wz", None)
         if alt is not None:
             self.removeToolBar(alt)
@@ -513,8 +514,8 @@ class App(QMainWindow):
             b.beim_zeigen()
 
     def oeffnen_ziele(self):
-        """[(Kennung, Text)] der Ziele für den Doppelklick in der Bibliothek; Vorschau und KOReader nur,
-        wo es die Vorschau gibt."""
+        """[(Kennung, Text)] der Ziele für den Doppelklick in der Bibliothek; KOReader-Werkbank und -Fenster
+        nur, wo es den Bereich KOReader gibt."""
         ziele = (("kapitel", N_("Table of contents")), ("metadaten", N_("Metadata")),
                  ("vorschau", N_("KOReader workbench")),
                  ("koreader", N_("KOReader window (start)")))
@@ -771,7 +772,7 @@ class App(QMainWindow):
         return getattr(b, "buch", None) or self.bibliothek.buch
 
     def buch_oeffnen(self, b, ziel=None):
-        """Buch aus der Bibliothek öffnen: Kapitel, Metadaten, Vorschau oder gleich in KOReader
+        """Buch aus der Bibliothek öffnen: Kapitel, Metadaten, KOReader-Werkbank oder gleich im KOReader-Fenster
         (Einstellung buch_oeffnen). Noch nicht umgezogene Bereiche: Kapitel mit Hinweis."""
         ziel = ziel or self.e.get("buch_oeffnen") or "kapitel"
         bereich = "vorschau" if ziel == "koreader" else ziel
@@ -783,7 +784,7 @@ class App(QMainWindow):
             if ziel == "koreader":
                 v.starten()
             return
-        obj = self.bereich_obj(bereich) or self.kapitel     # z. B. Ziel Vorschau unter Windows
+        obj = self.bereich_obj(bereich) or self.kapitel     # z. B. Ziel KOReader-Werkbank unter Windows
         self.bereich_zeigen(obj.kennung)
         obj.auswaehlen(b)
 
@@ -806,364 +807,6 @@ class App(QMainWindow):
         if self.metadaten.seite is not None:
             self.metadaten.anzeigen()
 
-    def metadaten_nachschlagen(self, buecher=None):
-        """Fenster „Metadaten nachschlagen“; ohne buecher die im Bereich Metadaten gewählten."""
-        if buecher:
-            self.bereich_zeigen("metadaten")
-            if len(buecher) > 1:
-                self.metadaten.mehrere_waehlen(buecher)
-            else:
-                self.metadaten.auswaehlen(buecher[0])
-        return self.metadaten.nachschlagen(buecher)
-
-    def metadaten_mehrere(self, buecher):
-        """Bibliothek, Rechtsklick: mehrere Bücher im Bereich Metadaten zur Massenbearbeitung wählen."""
-        self.bereich_zeigen("metadaten")
-        self.metadaten.mehrere_waehlen(buecher)
-
-    def menue_reihe(self, menue, buecher, text=None):
-        """Untermenü „In Reihe verschieben“ (seit 2.5-beta4, wie „Zu Sammlung hinzufügen“): die vorhandenen Reihen
-        (Bücher kommen ans Ende, gleich zur Vorschau), „Aus der Reihe nehmen“ und „Andere Reihe oder Nummern …“ (das
-        Fenster mit allen Möglichkeiten)."""
-        from bookbench.core import series as kse
-        buecher = [b for b in buecher if not b.fehler]
-        unter = menue.addMenu(text or ngettext("Move to series", "Move {n} books to series", len(buecher))
-                              .format(n=len(buecher)))
-        if not buecher:
-            unter.setEnabled(False)
-            return unter
-        eigene = {kse.reihe_nummer(b)[0] for b in buecher}
-        andere = [b for b in self.buecher if b not in buecher]
-        namen = sorted({r.name for r in kse.reihen(andere) if not getattr(r, "ist_sammlung", False)}
-                       | (eigene - {""}), key=str.casefold)
-        for name in namen:
-            a = unter.addAction(name, lambda n=name: self.in_reihe_verschieben(buecher, n, "anhaengen"))
-            if eigene == {name}:                          # alle schon in dieser Reihe
-                a.setEnabled(False)
-        if namen:
-            unter.addSeparator()
-        if eigene - {""}:
-            unter.addAction(_("Remove from series"), lambda: self.in_reihe_verschieben(buecher, "", "behalten"))
-        unter.addAction(_("Other series or numbering …"), lambda: self.in_reihe_verschieben(buecher))
-        return unter
-
-    def in_reihe_verschieben(self, buecher, reihe=None, modus=None, start=1):
-        """Rechtsklick in Bibliothek und Reihen (seit 2.4-beta2): Bücher in eine (andere oder neue) Reihe, mit
-        Vorschau wie die Massenbearbeitung; übernommen (gelb), gespeichert wird mit Strg+S. Mit reihe und modus
-        (Untermenü, seit 2.5-beta4) ohne das Fenster gleich zur Vorschau."""
-        from bookbench.core import bulk_edit as kbe
-        from bookbench.core import listing
-        from bookbench.core import series as kse
-        from bookbench.ui.bulk_edit import ReiheFenster
-        buecher = [b for b in listing.links_sortiert(buecher) if not b.fehler]
-        if not buecher:
-            return
-        if reihe is None or modus is None:
-            andere = [b for b in self.buecher if b not in buecher]
-            reihen = {r.name: r.hoechste for r in kse.reihen(andere)}
-            eigene = {kse.reihe_nummer(b)[0] for b in buecher}
-            f = ReiheFenster(self, len(buecher), reihen, eigene.pop() if len(eigene) == 1 else "")
-            self._fenster_offen = f                                       # für Tests
-            if f.exec() != QDialog.Accepted:
-                return
-            reihe, modus, start = f.werte()
-        elif modus == "anhaengen":                        # Untermenü: hinter die höchste Nummer der Reihe
-            andere = [b for b in self.buecher if b not in buecher]
-            hoechste = next((r.hoechste for r in kse.reihen(andere) if r.name.casefold() == reihe.casefold()), None)
-            modus, start = "ab", (int(hoechste) + 1 if hoechste is not None else 1.0)
-        werte = [km.meta_aktuell(b) for b in buecher]
-        plan = list(zip(buecher, werte, kbe.in_reihe(werte, reihe, modus, start)))
-        self.metadaten._mit_vorschau(plan, ["reihe", "nummer", "nummer_bis"])
-
-    def _bereich_mit_buch(self, kennung):
-        """In einen Bereich wechseln und dort das gerade gewählte Buch zeigen (Befehle aus dem Menü)."""
-        if self._aktuell != kennung:
-            b = self.gewaehltes_buch()
-            self.bereich_zeigen(kennung)
-            if b:
-                self.bereich_obj(kennung).auswaehlen(b)
-        return self.bereich_obj(kennung)
-
-    def cover_aktion(self, name):
-        """Menü: Cover-Befehl im Bereich Metadaten (mit dem gewählten Buch); alle_ohne ohne Wechsel."""
-        if name == "alle_ohne":
-            if self.metadaten.seite is not None:
-                self.metadaten.cover.alle_ohne()
-            return
-        getattr(self._bereich_mit_buch("metadaten").cover, name)()
-
-    def metadaten_aktion(self, name):
-        getattr(self._bereich_mit_buch("metadaten"), name)()
-
-    # -- Klappentexte nachschlagen (core/blurb_lookup im Hilfsthread) -------------------------
-    def klappentext_nachschlagen(self):
-        """Knopf „Nachschlagen“ (seit 2.5-beta1 wie beim Cover): alle Quellen fragen (core/blurb_compare.nachschlagen);
-        ein Treffer wird Entwurf, mehrere öffnen das Fenster zum Vergleichen (ui/blurb_compare_window)."""
-        from bookbench.core import blurb_compare as kbc
-        from bookbench.core import blurb_lookup as kbl
-        b = self.metadaten.buch if self._aktuell == "metadaten" else None
-        if not b:
-            self.status.set(_("Look up: choose a book in the Metadata area."))
-            return
-        if self._arbeit:
-            self.status.set(_("Still running: {arbeit}.").format(arbeit=self._arbeit))
-            return
-        client = None
-        if kbc.claude_profil(b, self.e):
-            client, __ = kbl.api_client(self.e)
-        kbl.einstellungen_anwenden(self.e)
-        e, cache, erg = dict(self.e), dict(self.cache), {}
-
-        def melden(text):
-            threads.im_hauptthread(lambda: self.status.set(f"{b.name}: {text}"))
-
-        def arbeit():
-            erg.update(kbc.nachschlagen(b, cache, e, client, melden))
-            return ""
-
-        self.hintergrund(_("Looking up blurbs"), arbeit, nachher=lambda: self._klappentext_gefunden(b, erg))
-
-    def _klappentext_gefunden(self, b, erg):
-        from bookbench.core import blurb_compare as kbc
-        from bookbench.core import blurb_lookup as kbl
-        if not erg:
-            return
-        schl = kbl.schluessel(b, self.e)
-        neu = erg["fassungen"]
-        merken = kbc.fuer_zwischenspeicher(b, self.e, erg)
-        if merken and not (self.cache.get(schl) or {}).get("blurb"):   # bester Treffer für später (Ergänzen)
-            self.cache[schl] = merken
-            kd.json_speichern(kd.KLAPPENTEXT_CACHE, self.cache)
-        kand = kbc.gefunden(b, kbc.vorhandene(b, self.cache, self.e), neu)
-        teile = [f"{name}: " + (f if f else ngettext("{n} hit", "{n} hits", n).format(n=n))
-                 for name, n, f in erg["bericht"]]
-        if erg["fehler"]:
-            teile.append(_("API error ({fehler})").format(fehler=erg["fehler"]))
-        if erg["ohne_schluessel"]:
-            teile.append(_("Claude was not asked (no API key)."))
-        bericht = "; ".join(teile)
-        b.kt_nachschlag = "" if kand else bericht
-        if not kand:
-            self.status.set(f"{b.name}: " + _("no other blurb found.") + (f" ({bericht})" if bericht else ""))
-        elif len(kand) == 1:
-            b.klappentext_entwurf = kand[0]["text"]
-            b.klappentext_quelle = kand[0]["quelle"]
-            self.status.set(f"{b.name}: " + _("blurb found ({quelle}), not yet applied.")
-                            .format(quelle=blurbs.source_name(b.klappentext_quelle) or "?"))
-        else:
-            self.status.set(f"{b.name}: " + ngettext("{n} blurb found - choose in the window.",
-                                                     "{n} blurbs found - choose in the window.",
-                                                     len(kand)).format(n=len(kand)))
-            self.metadaten.klappentexte_vergleichen([b], vorab={"fassungen": neu, "gesucht": erg["gesucht"],
-                                                               "stand": bericht})
-            return
-        self.buch_geaendert(b)
-        if b is self.metadaten.buch and self.metadaten.seite is not None:
-            self.metadaten.klappentext.anzeigen()
-            self.metadaten.aktualisieren()
-
-    def klappentexte_alle(self):
-        # Bücher, für die Calibre eine Beschreibung hat, nicht nachschlagen (dafür gibt es "Aus Calibre")
-        offen = [b for b in self.buecher if not km.klappentext_aktuell(b).strip() and not b.fehler
-                 and not (b.calibre and b.calibre.get("comments"))]
-        if not offen:
-            self.status.set(_("All books have a blurb."))
-            return
-        self._nachschlagen_starten(offen)
-
-    def _nachschlagen_starten(self, buecher, einzeln=False):
-        from bookbench.core import blurb_lookup as kbl
-        if self._arbeit:
-            self.status.set(_("Still running: {arbeit}.").format(arbeit=self._arbeit))
-            return
-        plan = kbl.plan(buecher, self.cache, self.e)
-        mit_claude, mit_frei = kbl.zaehlen(plan)
-        client, ohne_schluessel = None, False
-        if mit_claude:
-            client, fehler = kbl.api_client(self.e)
-            if client is None:
-                if not mit_frei:                    # ohne Schlüssel nur meckern, wenn es sonst nichts zu tun gibt
-                    dialogs.fehler(self, _("Look up"), fehler)
-                    return
-                plan, mit_claude, ohne_schluessel = kbl.ohne_claude(plan), 0, True
-        if not einzeln and mit_claude and not dialogs.frage(
-                self, _("Look up all"),
-                ngettext("{n} book without a blurb.", "{n} books without a blurb.", len(plan)).format(n=len(plan))
-                + "\n" + (_("The free sources are asked first; Claude only for what they do not have.") + "\n"
-                          if mit_frei else "")
-                + ngettext("At most {n} book goes to Claude: up to about {kosten} $.",
-                           "At most {n} books go to Claude: up to about {kosten} $.", mit_claude)
-                .format(n=mit_claude, kosten=f"{mit_claude * float(self.e.get('kt_kosten', 0.015)):.2f}")
-                + "\n\n" + _("Start?")):
-            return
-        kbl.einstellungen_anwenden(self.e)
-        e = dict(self.e)
-
-        def melden(text):
-            threads.im_hauptthread(lambda: self.status.set(text))
-
-        def ergebnis(b, schl, eintrag):
-            def im_haupt():
-                if eintrag is not None:
-                    self.cache[schl] = eintrag
-                    kd.json_speichern(kd.KLAPPENTEXT_CACHE, self.cache)
-                self._klappentext_ergebnis(b.schluessel)
-            threads.im_hauptthread(im_haupt)
-
-        self.hintergrund(_("Looking up blurbs"),
-                         lambda: kbl.ausfuehren(plan, client, e, melden, ergebnis, ohne_schluessel))
-
-    def _klappentext_ergebnis(self, schluessel):
-        from bookbench.core import blurb_lookup as kbl
-        b = self.nach_schluessel.get(schluessel)
-        if not b:
-            return
-        treffer = self.cache.get(kbl.schluessel(b, self.e)) or {}
-        if treffer.get("blurb"):
-            b.klappentext_entwurf = treffer["blurb"]
-            b.klappentext_quelle = treffer.get("source", "")
-            self.status.set(f"{b.name}: " + _("blurb found ({quelle}), not yet applied.")
-                            .format(quelle=blurbs.source_name(b.klappentext_quelle) or "?"))
-        else:
-            self.status.set(f"{b.name}: " + _("no blurb found.")
-                            + (f" ({b.kt_nachschlag})" if getattr(b, "kt_nachschlag", "") else ""))
-        self.buch_geaendert(b)
-        if b is self.metadaten.buch and self.metadaten.seite is not None:
-            self.metadaten.klappentext.anzeigen()
-            self.metadaten.aktualisieren()
-
-    # ================================================================ Werbezeilen entfernen (seit 2.1)
-    def cleaner(self, buecher=None):
-        """Fenster "Werbezeilen entfernen" (ui/cleaner_window) für buecher, sonst alle Bücher."""
-        if not self.buecher:
-            self.status.set(_("Open a library first."))
-            return None
-        from bookbench.ui import cleaner_window as kcw
-        f = kcw.CleanerFenster(self, buecher if buecher else self.buecher)
-        f.setAttribute(Qt.WA_DeleteOnClose)
-        f.show()
-        self._cleaner_fenster = f                       # für Tests
-        return f
-
-    # ================================================================ EPUB prüfen (seit 2.5-beta2)
-    def epub_pruefen(self, buecher=None):
-        """Fenster „EPUB-Dateien prüfen“ (ui/epub_check_window) für buecher, sonst die Bücher mit der Marke
-        „EPUB-Probleme“ (keine: alle)."""
-        if not self.buecher:
-            self.status.set(_("Open a library first."))
-            return None
-        from bookbench.ui import epub_check_window as kew
-        if not buecher:
-            buecher = [b for b in self.buecher if getattr(b, "epub_probleme", None)] or self.buecher
-        f = kew.PruefFenster(self, buecher)
-        f.setAttribute(Qt.WA_DeleteOnClose)
-        f.show()
-        self._epub_fenster = f                          # für Tests
-        return f
-
-    def duplikate(self):
-        """Fenster „Duplikate suchen“ (seit 2.4-beta5, ui/duplicates_window)."""
-        if not self.buecher:
-            self.status.set(_("Open a library first."))
-            return None
-        from bookbench.ui import duplicates_window as kdw
-        f = kdw.DuplikateFenster(self)
-        f.setAttribute(Qt.WA_DeleteOnClose)
-        f.show()
-        self._duplikate_fenster = f                     # für Tests
-        return f
-
-    # ================================================================ Nach Ordnerschema umbenennen (seit 2.6-beta2)
-    def _bibliothek_auf_rechner(self):
-        from bookbench.core import book_import as bi
-        if not self.ordner or not self.buecher:
-            self.status.set(_("Open a library first."))
-            return False
-        from bookbench.core import reading
-        if not bi.ist_bibliothek(self.ordner) and reading._wurzel(self.ordner) is None:
-            self.status.set(_("Renaming by folder scheme works in a library on this computer (File > New library "
-                              "from e-reader …) or on an e-reader, not in a loose folder."))
-            return False
-        if self._arbeit:
-            self.status.set(_("Still running: {arbeit}.").format(arbeit=self._arbeit))
-            return False
-        return True
-
-    def umbenennen(self, buecher=None):
-        """Fenster „Nach Ordnerschema umbenennen“ (ui/rename_window) für die gewählten Bücher bzw. alle."""
-        if not self._bibliothek_auf_rechner():
-            return None
-        from bookbench.ui import rename_window as krw
-        f = krw.UmbenennenFenster(self, buecher)
-        f.setAttribute(Qt.WA_DeleteOnClose)
-        f.show()
-        self._umbenennen_fenster = f                    # für Tests
-        return f
-
-    def umbenennen_rueckgaengig(self):
-        if not self._bibliothek_auf_rechner():
-            return False
-        from bookbench.core import rename as kr
-        z = kr.zuletzt(self.ordner)
-        if not z:
-            self.status.set(_("Nothing to undo: no renaming remembered in this library."))
-            return False
-        if self.offen():
-            self.status.set(_("Save or discard the unsaved changes first (the library is read in again)."))
-            return False
-        n = len(z["paare"])
-        if not dialogs.frage(self, _("Undo last renaming"), ngettext(
-                "Move {n} book back to where it was before the renaming of {stand}?",
-                "Move {n} books back to where they were before the renaming of {stand}?", n).format(
-                n=n, stand=z.get("stand", "")), standard=False):
-            return False
-        erledigt, fehler, aus = kr.rueckgaengig(self.ordner, self.e.get("sicherungsordner"),
-                                                int(self.e.get("sicherungen_anzahl", 5) or 5))
-        text = ngettext("{n} book moved back.", "{n} books moved back.", len(erledigt)).format(n=len(erledigt))
-        if aus or fehler:
-            text += " " + ngettext("{n} not (moved or deleted since, or the old place is taken).",
-                                   "{n} not (moved or deleted since, or the old place is taken).",
-                                   len(aus) + len(fehler)).format(n=len(aus) + len(fehler))
-        self.nach_vom_reader = text
-        self.laden(self.ordner)
-        return True
-
-    def buch_nachladen(self, b):
-        """Buch nach einer Änderung an der Datei neu einlesen und überall ersetzen (Rückgabe: das neue Buch)."""
-        neu = kd.buch_laden(b.pfad, self.e["max_sub"], self.e["caps"], self.entscheidungen)
-        kd.calibre_zuordnen([neu], self.calibre_wurzel, self.calibre_eintraege)
-        neu.gespeichert = True
-        neu.titel_anzeige = getattr(b, "titel_anzeige", None)
-        if b in self.buecher:
-            self.buecher[self.buecher.index(b)] = neu
-        self.nach_schluessel[neu.schluessel] = neu
-        self._alles_neu_zeichnen()
-        kobo = self.bereich_obj("kobo")
-        if hasattr(kobo, "vermerken"):
-            kobo.vermerken(self.ordner)
-        return neu
-
-    # ================================================================ Bücher hinzufügen (seit 2.1)
-    def buecher_hinzufuegen(self, pfade=None):
-        """Fenster "Bücher hinzufügen" (ui/import_window) öffnen bzw. nach vorn holen, pfade gleich hinein."""
-        if not self.ordner:
-            self.status.set(_("Open a library first (File > Open folder) or create one on this computer "
-                              "(File > New library from e-reader …), then add books."))
-            return None
-        if self._arbeit:
-            self.status.set(_("Still running: {arbeit}.").format(arbeit=self._arbeit))
-            return None
-        from bookbench.ui import import_window as kiw
-        f = self._import_fenster
-        if f is None or not f.isVisible():
-            f = self._import_fenster = kiw.ImportFenster(self)
-            f.show()
-        f.raise_()
-        f.activateWindow()
-        if pfade:
-            f.hinzufuegen(pfade)
-        return f
-
     def dragEnterEvent(self, ev):
         if ev.mimeData().hasUrls() and any(u.isLocalFile() for u in ev.mimeData().urls()):
             ev.acceptProposedAction()
@@ -1173,112 +816,6 @@ class App(QMainWindow):
         if pfade:
             ev.acceptProposedAction()
             self.buecher_hinzufuegen(pfade)
-
-    def bibliothek_vom_reader(self, ziel=None):
-        """Erstbefüllung: alle Bücher des angeschlossenen E-Readers mit gleicher Ordnerstruktur in einen Ordner
-        auf diesem Rechner kopieren, Ordnerschema erkennen, library.json anlegen, die neue Bibliothek öffnen."""
-        from bookbench.core import book_import as bi
-        from bookbench.core import folder_scheme as fs
-        from bookbench.device import device as kg
-        reader = self.kobo.wurzel if self.kobo else None
-        if not reader:
-            dialogs.info(self, _("New library from e-reader"), _(
-                "No e-reader found. Connect it (USB), wait until it shows up in the E-reader area, then try again."))
-            return
-        if ziel is None:
-            ziel = dialogs.ordner(self, _("Folder for the new library (empty, or a library from before)"),
-                                  str(Path.home()))
-            if not ziel:
-                return
-        ziel = Path(ziel)
-        try:
-            ziel.resolve().relative_to(Path(reader).resolve())
-            dialogs.warnung(self, _("New library from e-reader"),
-                            _("Choose a folder on this computer, not on the e-reader."))
-            return
-        except ValueError:
-            pass
-        fremd = [p for p in ziel.iterdir() if p.name != bi.ORDNER] if ziel.is_dir() else []
-        if fremd and not bi.ist_bibliothek(ziel) and not dialogs.frage(self, _("New library from e-reader"), _(
-                "The folder {ordner} is not empty. Copy the books into it anyway? Existing files with the same "
-                "name are only overwritten if they differ.").format(ordner=ziel), standard=False):
-            return
-        if not self._aenderungen_verwerfen_ok():
-            return
-        info = kg.geraet_info(reader)
-        standard = self.e.get("ordnerschema") or fs.STANDARD
-
-        def arbeit():
-            def schritt(i, n, rel):
-                if i % 5 == 1 or i == n:
-                    text = _("Copying books from the e-reader … {i}/{n}").format(i=i, n=n)
-                    threads.im_hauptthread(lambda: self.status.set(text))
-            kopiert, uebersprungen, fehler = bi.vom_reader(reader, ziel, schritt)
-            buecher = [bi.lesen(p) for p in kd.buecher_finden(ziel)]
-            vorlage, treffer, gesamt = fs.erkennen(buecher, ziel)
-            d = bi.bibliothek_lesen(ziel)
-            d.setdefault("ordnerschema", vorlage if treffer else standard)
-            bi.bibliothek_schreiben(ziel, d)
-            from bookbench.core import sync
-            sync.verknuepfen(self.e, ziel, info, reader)       # Reader ↔ Bibliothek, Basis für den Abgleich
-            sync.basis_setzen(ziel, reader, bi.reader_buecher(reader))
-            if fehler:
-                details = "\n".join(f"{r}: {t}" for r, t in fehler)
-                text = ngettext("{n} file could not be copied:", "{n} files could not be copied:",
-                                len(fehler)).format(n=len(fehler))
-                threads.im_hauptthread(lambda: dialogs.warnung(self, _("New library from e-reader"), text, details))
-            self.nach_vom_reader = _(
-                "Library created in {ordner}: {k} copied, {u} already there. Folder scheme: {v} ({t} of {g} books "
-                "match).").format(ordner=ziel, k=kopiert, u=uebersprungen, v=d["ordnerschema"], t=treffer, g=gesamt)
-            return self.nach_vom_reader
-
-        def nachher():
-            self.laden(ziel)
-            kobo = self.bereich_obj("kobo")
-            if hasattr(kobo, "abgleich_reader_neu"):
-                kobo.abgleich_reader_neu()
-        self.hintergrund(_("New library from e-reader"), arbeit, nachher)
-
-    def calibre_importieren(self):
-        """Einmaliger Import aus einer Calibre-Bibliothek (ui/calibre_import)."""
-        if not self.buecher:
-            self.status.set(_("Open a folder with books first, then import from Calibre."))
-            return None
-        from bookbench.ui import calibre_import as kci
-        d = self._import_dialog = kci.ImportDialog(self)
-        d.show()
-        return d
-
-    def _calibre_aus(self):
-        """True (mit Hinweis), wenn der Calibre-Abgleich abgeschaltet ist (Einstellungen > Bücher > Calibre)."""
-        if self.e.get("calibre_an", True):
-            return False
-        self.status.set(_("The Calibre comparison is switched off (Settings > Books > Calibre)."))
-        return True
-
-    def calibre_uebernehmen(self):
-        """Reihe/Nummer und Klappentext aus metadata.calibre übernehmen - nur, wo das EPUB nichts hat."""
-        if self._calibre_aus():
-            return
-        if not self.calibre_eintraege:
-            self.status.set(_("No metadata.calibre found (it is in the root folder of the e-reader when Calibre "
-                              "transfers the books). Open the folder on the e-reader or copy the file into the books folder."))
-            return
-        reihen = texte = 0
-        for b in self.buecher:
-            reihe, text = kd.calibre_vorschlag(b)
-            if reihe:
-                b.reihe_neu = reihe
-                b.reihe, b.nummer = reihe
-                reihen += 1
-            if text:
-                b.klappentext_neu = text
-                b.klappentext_quelle = "Calibre"
-                texte += 1
-        self._alles_neu_zeichnen()
-        self.status.set(_("Taken from Calibre: {reihen} series, {texte} blurbs - not yet saved (Ctrl+S).")
-                        .format(reihen=reihen, texte=texte)
-                        if reihen or texte else _("Nothing to take from Calibre; the EPUBs already have everything."))
 
     def bibliothek_marken(self, b):
         """Marken in der Bibliothek: alles, was die Bereiche melden (Kapitel und Metadaten)."""

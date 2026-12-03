@@ -6,7 +6,7 @@ Ein einziges Widget, das alles selbst zeichnet (wie keller_navigation, nur ohne 
 oben ☰ zum Ein-/Ausklappen, darunter je Bereich Symbol, Name und rechts die Marken (Piktogramm und
 Anzahl, ui/markers; ein Text-Zähler wie die Bücherzahl der Bibliothek steht grau davor). Passen die Marken nicht in die Zeile, kommen sie in eine zweite Zeile unter den
 Namen; die Leiste wird so breit wie nötig, höchstens MAX_BREIT. Eingeklappt bleiben nur die Symbole,
-ein Punkt zeigt die schwerste Marke. Bereiche mit Unterseiten (Vorschau) zeigen diese darunter, wenn
+ein Punkt zeigt die schwerste Marke. Bereiche mit Unterseiten (KOReader) zeigen diese darunter, wenn
 der Bereich gewählt oder aufgeklappt ist (Pfeil ▸/▾).
 
   setzen(bereiche)    [{"id", "name", "symbol", "marken": [(kennung, anzahl)], "zaehler": "",

@@ -5,7 +5,6 @@ collection_windows.py - Fenster für den Bereich Sammlungen (seit 2.4-beta2).
   BuchWahlFenster(eltern, buecher, titel, mehrere=True)   .gewaehlt() -> [Buch]
       Bücherliste mit Suche (Titel, Reihe, Autor); Doppelklick nimmt ein Buch sofort
   GeschichteFenster(eltern, buecher, wurzel)               .eintrag() -> Eintrag einer Geschichte
-      (LeseordnungFenster bis 2.5: in 2.6-beta1 entfernt)
 """
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit,

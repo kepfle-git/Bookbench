@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
 area_extensions.py - Bereich Erweiterungen (seit 2.7-beta1): fremde Patches und Plugins von KOReader auf dem
-E-Reader und im Vorschau-Profil, mit Herkunft (GitHub) und Updates. Logik: core/extensions.py, core/github.py.
+E-Reader und im KOReader-Profil, mit Herkunft (GitHub) und Updates. Logik: core/extensions.py, core/github.py.
 
-Platz in der Seitenleiste (Wunsch des Nutzers, „dynamisch“): wo es die Vorschau gibt (Linux/macOS), ein Unterpunkt
-der Vorschau (eltern() = "vorschau": App._zaehler zeigt ihn dort als Kind, seine Marken an der Vorschau-Zeile);
+Platz in der Seitenleiste (Wunsch des Nutzers, „dynamisch“): wo es den Bereich KOReader gibt (Linux/macOS), ein Unterpunkt
+davon (eltern() = "vorschau": App._zaehler zeigt ihn dort als Kind, seine Marken an der KOReader-Zeile);
 sonst (Windows) ein eigener Bereich.
 
 Zwei Reiter (seit 2.7-beta2):
@@ -63,12 +63,12 @@ class ErweiterungenBereich(Bereich):
         self._k_pruefer = None                # Pruefer des Katalogs (Bäume zwischenspeichern)
 
     def eltern(self):
-        """Unterpunkt der Vorschau, wo es sie gibt (sonst eigener Bereich)."""
+        """Unterpunkt von KOReader, wo es den Bereich gibt (sonst eigener Bereich)."""
         return "vorschau" if self.app.bereich_obj("vorschau") is not None else None
 
     # ================================================================ Orte
     def orte(self):
-        """[(ort, KOReader-Ordner)]: angeschlossener E-Reader, Vorschau-Profil (falls vorhanden)."""
+        """[(ort, KOReader-Ordner)]: angeschlossener E-Reader, KOReader-Profil (falls vorhanden)."""
         from bookbench.device import device as kg
         erg = []
         kobo = self.app.bereich_obj("kobo")

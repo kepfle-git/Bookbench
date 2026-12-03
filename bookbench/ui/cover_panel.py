@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-cover_panel.py - Cover-Tafel rechts im Bereich Metadaten (Qt; Tk-Vorlage tk/area_covers.py).
+cover_panel.py - Cover-Tafel rechts im Bereich Metadaten.
 
   CoverTafel(app, bereich)   Fläche mit dem Cover (Klick = groß, Rechtsklick = Menü; Datei und Neu
                              nebeneinander bzw. untereinander bei schmaler Tafel), darunter Angaben und

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-workbench_sleep.py - Unterseite "Sperrbildschirm" der KOReader-Werkbank (Qt; Tk-Vorlage tk/workbench_sleep.py).
+workbench_sleep.py - Unterseite "Sperrbildschirm" der KOReader-Werkbank.
 Logik in preview/sleep_screen.py.
 
 KOReaders Optionen unter Bildschirm > Sperrbildschirm (settings.reader.lua: screensaver_*). Wie "Schrift und

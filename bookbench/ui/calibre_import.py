@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-calibre_import.py - Fenster für den einmaligen Import aus einer Calibre-Bibliothek (Qt; Tk-Vorlage
-tk/calibre_import.py). Die Logik steht in core/calibre_import.py.
+calibre_import.py - Fenster für den einmaligen Import aus einer Calibre-Bibliothek.
+Die Logik steht in core/calibre_import.py.
 
   ImportDialog(app)
       oben: Calibre-Bibliothek (Ordner mit metadata.db, gemerkt als "calibre_bibliothek"), Einlesen

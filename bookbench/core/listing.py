@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-listing.py - Bücher für Listen und Tabellen aufbereiten (ohne Oberfläche, seit 2.0-beta2 aus der
-Tk-Fassung gelöst: app.py, list_filter.py).
+listing.py - Bücher für Listen und Tabellen aufbereiten (ohne Oberfläche).
 
   nr(text)                 Reihennummer als Zahl zum Sortieren (1.5, "" = ganz hinten)
   anzeigename(b)           Name in den Listen (gleiche Titel mit Dateinamen unterschieden)

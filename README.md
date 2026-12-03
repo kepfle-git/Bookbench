@@ -10,7 +10,7 @@ KOReader.
 - **Metadata** and **cover**: title, authors with sort names, series, publisher, language, ISBN, tags and your own Calibre columns, compared with Calibre and KOReader; a one-time import from a Calibre library (metadata.db) if you want to stop using Calibre
 - **Dictionary**: StarDict dictionaries for KOReader, also built from a MediaWiki
 - **E-reader**: Kobo, Kindle and PocketBook with KOReader over USB: backups of the KOReader settings, copying dictionaries
-- **Preview** (Linux): the KOReader workbench - the desktop KOReader runs in the background with the settings of your e-reader and shows the page or start screen; settings pages for the plugins Bookends and Bookshelf with a live picture
+- **KOReader** (Linux): the KOReader workbench - the desktop KOReader runs in the background with the settings of your e-reader and shows the page or start screen; settings pages for the plugins Bookends and Bookshelf with a live picture
 
 English and German interface.
 
@@ -30,7 +30,7 @@ adds the command `bookbench` and a menu entry. Needs Python 3.9+ and Qt for Pyth
 system has it (Arch: `sudo pacman -S pyside6`), it is used - Bookbench then looks like your other KDE
 programs; otherwise install.sh installs PySide6-Essentials into the environment with pip (Debian/Ubuntu:
 `python3-venv`). `./install.sh --uninstall` removes it.
-For the preview install the desktop KOReader (e.g. AUR `koreader-bin` or Flatpak `rocks.koreader.KOReader`).
+For the KOReader area install the desktop KOReader (e.g. AUR `koreader-bin` or Flatpak `rocks.koreader.KOReader`).
 
 **Without installing**: `python3 start.py`; optional packages: `pip install -r requirements.txt`.
 

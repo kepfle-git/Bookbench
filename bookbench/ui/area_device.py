@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-area_device.py - Bereich E-Reader (Kennung "kobo"; Qt, Tk-Vorlage tk/area_device.py): angeschlossenen
+area_device.py - Bereich E-Reader (Kennung "kobo"): angeschlossenen
 E-Reader (Kobo, Kindle, PocketBook) anzeigen, KOReader-Einstellungen sichern und zurückspielen, Wörterbücher
 kopieren, auswerfen. Die Logik steckt in device/device.py, hier nur die Oberfläche.
 
@@ -40,7 +40,7 @@ STAND_TEXT = {"aktuell": N_("up to date"), "veraltet": N_("outdated on the e-rea
               "fehlt": N_("missing on the e-reader"), "nur auf dem Kobo": N_("only on the e-reader"), "kein Kobo": "-"}
 # Anlass einer Sicherung (steht in der ZIP); "vor dem Zurückspielen" schrieben Versionen bis 0.16
 ANLASS = {"vor_zurueckspielen": N_("before restoring"), "vor dem Zurückspielen": N_("before restoring"),
-          "vor_rueckweg": N_("before writing from the preview")}
+          "vor_rueckweg": N_("before writing from the KOReader profile")}
 
 
 def _datum(iso):

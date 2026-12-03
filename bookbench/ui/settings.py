@@ -120,7 +120,7 @@ class EinstellungsDialog(QDialog):
         self.eintraege, self.seiten = {}, {}
         for name, eltern, titel, __ in self.SEITEN:
             if name == "vorschau" and sys.platform.startswith("win"):
-                continue                               # keine Vorschau unter Windows
+                continue                               # kein Bereich KOReader unter Windows
             it = QTreeWidgetItem(self.eintraege.get(eltern) or self.baum, [_(titel)])
             it.setData(0, Qt.UserRole, name)
             self.eintraege[name] = it

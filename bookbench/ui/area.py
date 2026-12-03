@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 area.py - Grundlage der Bereiche im Hauptfenster (Bibliothek, Kapitel, Metadaten, Wörterbuch,
-E-Reader, Vorschau).
+E-Reader, KOReader).
 
 Ein Bereich ist ein gewöhnliches Objekt, das so lange lebt wie das Hauptfenster; seine Widgets baut
 er mit bauen() - beim Start und bei jedem Neuaufbau der Oberfläche (Sprachwechsel ohne Neustart).

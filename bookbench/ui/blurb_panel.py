@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-blurb_panel.py - Klappentext-Tafel im Bereich Metadaten (Qt; Tk-Vorlage tk/area_blurbs.py).
+blurb_panel.py - Klappentext-Tafel im Bereich Metadaten.
 
   KlappentextTafel(app, bereich)   Kopf "Klappentext" mit kleinen Knöpfen Nachschlagen / Aus Calibre,
                                    Textfeld, darunter die Quelle (und das letzte Nachschlage-Ergebnis)

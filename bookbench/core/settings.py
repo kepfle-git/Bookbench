@@ -31,6 +31,7 @@ STANDARD = {
     "kostenlos": True, "klappentext_profile": None,                  # None: mitgelieferte Profile
     "github_token": "",                                              # optional, für die Erweiterungen (2.7-beta1)
     "erweiterungen_pruefen": True,                                   # Updates beim Anstecken prüfen (2.7-beta1)
+    "katalog_nur_latein": True,                                      # Katalog: nur lateinische Schrift (2.7-beta3)
     "google_key": "",                                                # eigener Google-Books-Schlüssel (1.3-beta5)
     "cover_max_hoehe": 0, "cover_qualitaet": 90, "cover_klein": 800, "cover_openlibrary": True, "cover_google": True,
     "spalten": {}, "spalten_reihe": None, "sortierung": ["reihe", False],   # Bibliothek (ui/table_columns.py)

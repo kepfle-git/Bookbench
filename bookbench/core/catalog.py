@@ -16,6 +16,8 @@ Zwischenspeicher: <Bookbench-Daten>/extensions_catalog.json, gilt einen Tag (Neu
   installieren(eintrag, ko, ort, pruefer, pfad=None, sicherungsordner=None, anzahl=5)
                                    Plugin (Ordner mit _meta.lua) bzw. Patch (pfad) installieren, Herkunft merken;
                                    Rückgabe Erweiterung
+  latein(eintrag)                  True, wenn Name und Beschreibung (fast) nur lateinische Schrift haben
+  ohne_bilder(markdown)            README ohne Bilder (QTextBrowser lädt keine aus dem Netz, zeigt sonst Platzhalter)
   hinweise(eintrag, pfad, text, ko)   [("plugin", Name)]: Plugins, die der Patch nennt und die am Ort fehlen
 """
 import io
@@ -122,6 +124,33 @@ def laden(token="", neu=False, fortschritt=None):
     elif not liste:
         raise fehler
     return liste
+
+
+def latein(e):
+    """Name und Beschreibung in lateinischer Schrift? (Emojis und Satzzeichen zählen nicht; Filter im Katalog)"""
+    text = f"{e.repo} {e.beschreibung}"
+    buchst = [c for c in text if c.isalpha()]
+    if not buchst:
+        return True
+    fremd = sum(1 for c in buchst if ord(c) > 0x24F)       # jenseits Latin Extended-B: CJK, Kyrillisch, Arabisch …
+    return fremd <= len(buchst) * 0.1
+
+
+_BILD_MD = re.compile(r"!\[([^\]]*)\]\([^)]*\)")
+_BILD_REF = re.compile(r"!\[([^\]]*)\]\[[^\]]*\]")
+_BILD_HTML = re.compile(r"(?is)<\s*(img|source|picture|/picture|video|/video)\b[^>]*>")
+_LEERER_LINK = re.compile(r"\[\s*\]\([^)]*\)")
+
+
+_BILD_LINK = re.compile(r"\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)")          # verlinkte Bilder: Abzeichen (Badges)
+
+
+def ohne_bilder(md):
+    md = _BILD_LINK.sub("", md)
+    md = _BILD_MD.sub(lambda m: m.group(1) and f"[{m.group(1)}]", md)
+    md = _BILD_REF.sub(lambda m: m.group(1) and f"[{m.group(1)}]", md)
+    md = _BILD_HTML.sub("", md)
+    return _LEERER_LINK.sub("", md)
 
 
 # ------------------------------------------------------------------------------- Inhalt eines Repos

@@ -642,6 +642,12 @@ class ErweiterungenBereich(Bereich):
             self.k_art.addItem(t, k)
         self.k_art.currentIndexChanged.connect(lambda *a: self._k_fuellen())
         oben.addWidget(self.k_art)
+        self.k_latein = QCheckBox(_("Only Latin script"))
+        self.k_latein.setToolTip(_("Hide entries whose name and description are mostly in other scripts "
+                                   "(Chinese, Cyrillic …)"))
+        self.k_latein.setChecked(bool(self.app.e.get("katalog_nur_latein", True)))
+        self.k_latein.toggled.connect(self._k_latein_geaendert)
+        oben.addWidget(self.k_latein)
         oben.addSpacing(10)
         self.k_suche = QLineEdit()
         self.k_suche.setPlaceholderText(_("Search …"))
@@ -660,7 +666,7 @@ class ErweiterungenBereich(Bereich):
         self.k_baum.setHeaderLabels([_(s) for s in K_SPALTEN])
         self.k_baum.setSortingEnabled(True)
         self.k_baum.sortByColumn(2, Qt.DescendingOrder)          # meiste Sterne zuerst
-        for i, b in enumerate((200, 80, 60, 90, 80)):
+        for i, b in enumerate((200, 70, 60, 100, 110)):
             self.k_baum.setColumnWidth(i, b)
         self.k_baum.itemSelectionChanged.connect(self._k_details)
         teiler.addWidget(self.k_baum)
@@ -705,6 +711,10 @@ class ErweiterungenBereich(Bereich):
         self._k_knoepfe()
         return w
 
+    def _k_latein_geaendert(self, an):
+        self.app.e["katalog_nur_latein"] = bool(an)
+        self._k_fuellen()
+
     def _reiter_gewechselt(self, i):
         if i != 1:
             return
@@ -720,8 +730,11 @@ class ErweiterungenBereich(Bereich):
         self.k_ziel.clear()
         for ort, __ in self.orte():
             self.k_ziel.addItem(_(ORT_TEXT[ort]), ort)
+        if not self.k_ziel.count():
+            self.k_ziel.addItem(_("(connect the e-reader)"), None)
         i = self.k_ziel.findData(alt if alt else self.ort)
         self.k_ziel.setCurrentIndex(max(0, i))
+        self.k_ziel.setEnabled(self.k_ziel.currentData() is not None)
         self.k_ziel.blockSignals(False)
 
     def katalog_laden(self, neu=False):
@@ -763,6 +776,8 @@ class ErweiterungenBereich(Bereich):
             if art in ("plugin", "patches") and e.art != art or art == "neu" and inst:
                 continue
             if such and such not in f"{e.repo} {e.name} {e.beschreibung}".casefold():
+                continue
+            if self.k_latein.isChecked() and not kc.latein(e):
                 continue
             it = _KZeile([e.name or e.repo.split("/", 1)[1] if e.art == "plugin" else e.repo,
                           _("Plugin") if e.art == "plugin" else _("Patches"), str(e.sterne or ""), e.stand, inst,
@@ -823,7 +838,8 @@ class ErweiterungenBereich(Bereich):
                 inhalt["liesmich"] = kc.liesmich(e, p)
                 if e.art == "plugin":                    # die Suche findet auch Repos ohne Plugin (eigene Reader …)
                     ref, __ = p.stand_fuer(e.repo)
-                    inhalt["brauchbar"] = p.plugin_ordner(e.repo, ref, e.name) is not None
+                    inhalt["ordner"] = p.plugin_ordner(e.repo, ref, e.name)
+                    inhalt["brauchbar"] = inhalt["ordner"] is not None
                 if e.art == "patches":
                     inhalt["patches"] = kc.patch_dateien(e, p)
                     ref, __ = p.stand_fuer(e.repo)
@@ -843,7 +859,7 @@ class ErweiterungenBereich(Bereich):
         if inhalt.get("fehler"):
             self.k_liesmich.setPlainText(inhalt["fehler"])
         elif inhalt.get("liesmich"):
-            self.k_liesmich.setMarkdown(inhalt["liesmich"])
+            self.k_liesmich.setMarkdown(kc.ohne_bilder(inhalt["liesmich"]))
         else:
             self.k_liesmich.setPlainText(_("No README."))
         self.k_patches.clear()
@@ -858,6 +874,10 @@ class ErweiterungenBereich(Bereich):
             self.k_kopf.setText(self.k_kopf.text() + "<br>⚠ " + _esc(
                 _("No KOReader plugin (folder with _meta.lua) in this repository.") if e.art == "plugin"
                 else _("No KOReader patches (files like 2-name.lua) in this repository.")))
+        if e.art == "plugin" and inhalt.get("ordner"):          # z. B. readest: Plugin in einem Unterordner
+            self.k_kopf.setText(self.k_kopf.text() + "<br>" + _esc(
+                _("The KOReader plugin is in the folder {ordner} of this repository; only that folder is installed.")
+                .format(ordner=inhalt["ordner"])))
         if inhalt.get("icons"):
             self.k_kopf.setText(self.k_kopf.text() + "<br>" + _esc(_(
                 "This collection has an icons folder: some patches need its icons in KOReader's icons folder (copy "
@@ -869,7 +889,7 @@ class ErweiterungenBereich(Bereich):
 
     def _k_knoepfe(self):
         e = self._k_eintrag()
-        ok = e is not None and self.k_ziel.count() > 0
+        ok = e is not None and self.k_ziel.currentData() is not None
         if e is not None and e.art == "patches":
             n = len(self._k_dateien())
             self.k_install.setEnabled(ok and n > 0)
@@ -882,7 +902,7 @@ class ErweiterungenBereich(Bereich):
             self.k_install.setText(_("Install"))
             self.k_text.setEnabled(False)
         self.k_github.setEnabled(e is not None)
-        self.k_install.setToolTip("" if self.k_ziel.count() else _("Connect the e-reader first."))
+        self.k_install.setToolTip("" if self.k_ziel.currentData() is not None else _("Connect the e-reader first."))
 
     def k_quelltext(self):
         e, d = self._k_eintrag(), self._k_dateien()

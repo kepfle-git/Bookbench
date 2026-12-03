@@ -61,7 +61,7 @@ class EinstellungsDialog(QDialog):
         ("geraet", "", N_("Device"), N_("E-reader and preview")),
         ("kobo", "geraet", N_("E-reader"), N_("Detection, copying dictionaries, ejecting")),
         ("vorschau", "geraet", N_("Preview"), N_("Desktop KOReader and the device shown")),
-        ("online", "", N_("Online services"), N_("Google Books key, Claude API: key, model, cost estimate")),
+        ("online", "", N_("Online services"), N_("Google Books key, Claude API: key, model, cost estimate, GitHub token")),
         ("erweitert", "", N_("Advanced"), N_("Files of the program, cache, export, reset")),
     )
     UEBERSICHT = {"allgemein", "buecher", "geraet"}          # nur Übersicht, keine eigenen Einstellungen
@@ -73,8 +73,9 @@ class EinstellungsDialog(QDialog):
                "cover_min_hoehe", "cover_anzahl", "kobo_sicherungen_anzahl", "woerterbuch_quelle",
                "auswerfen_erinnern", "kobo_suche_sekunden", "kobo_oeffnen", "koreader_pfad", "update_pruefen",
                "update_vorab", "calibre_an", "buch_oeffnen", "ordnerschema", "einlese_cache", "meta_datum",
-               "nachschlag_sprache")
+               "nachschlag_sprache", "github_token", "erweiterungen_pruefen")
     BEHALTEN = ("ordner", "letzte_ordner", "woerterbuecher", "woerterbuch_aktiv", "fenster", "api_key", "google_key",
+                "github_token",
                 "sprache")
 
     def __init__(self, app, seite=None):
@@ -340,6 +341,12 @@ class EinstellungsDialog(QDialog):
         f.schalter("update_vorab", _("Include pre-releases"),
                    _("Also offers releases marked as pre-release on GitHub (test versions)."), self._w("update_vorab"))
         f.hinweis(_("The releases come from github.com/{repo}.").format(repo=ku.REPO))
+        f.lay.addSpacing(8)
+        f.abschnitt(_("Patches and plugins"))
+        f.schalter("erweiterungen_pruefen", _("Check for updates when the e-reader is connected"),
+                   _("Asks GitHub whether the patches and plugins on the e-reader with a known source have changed "
+                     "(at most once an hour). Updates are shown in the status line and with a symbol at Extensions; "
+                     "nothing is installed by itself."), self._w("erweiterungen_pruefen"))
 
     def _update_jetzt(self):
         e = dict(self.app.e)
@@ -565,6 +572,13 @@ class EinstellungsDialog(QDialog):
         f.zahl("kt_kosten", _("Estimated cost per book ($):"),
                _("Only for the question before \"Look up all\"; the real cost depends on page length and "
                  "searches."), self._w("kt_kosten"), 0, 1, 0.005, nachkomma=3)
+        f.abschnitt("GitHub")                                         # seit 2.7-beta1 (Erweiterungen)
+        f.feld("github_token", _("Own GitHub token (optional)"),
+               _("For Extensions (patches and plugins from GitHub). Without a token GitHub allows 60 requests an "
+                 "hour per internet connection (searches: 10 a minute) - enough, only slower when checking many. "
+                 "With a token: 5,000 an hour. Create one on github.com: Settings > Developer settings > Personal "
+                 "access tokens > Tokens (classic) > Generate new token; tick nothing (public repositories need no "
+                 "rights). It is only sent to api.github.com."), self._w("github_token"), 46, verdeckt=True)
 
     def _modelle_laden(self):
         """Modelle über die API abfragen (models.list), im Hilfsthread."""

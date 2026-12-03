@@ -134,6 +134,7 @@ The sidebar on the left switches between the areas (Ctrl+1 … 9):
 - [[woerterbuch]] - your own dictionaries
 - [[kobo]] - the connected e-reader: backups, dictionaries, ejecting
 - [[vorschau]] - a book in the desktop KOReader (Linux/macOS)
+- [[erweiterungen]] - patches and plugins from GitHub: source, updates (below Preview; on Windows an area of its own)
 
 The toolbar has the buttons of the current area on the left; on the right, separated, Open, Reload and Save (only in Library, Table of contents, Metadata and Book series - the areas with the books of the folder) and Help. [[speichern]] applies to all book areas together. The **Edit** menu only holds the commands of the area shown; Dictionary, E-reader and Preview have menus of their own.
 
@@ -781,6 +782,27 @@ Shows the connected e-reader with KOReader - Kobo, Kindle or PocketBook: model, 
 - [[kobo_woerterbuecher]]
 - [[kobo_auswerfen]]
 """)),
+    ("kobo", "erweiterungen", N_("Extensions: patches and plugins"), N_("""
+Third-party **patches** (koreader/patches) and **plugins** (koreader/plugins) on the e-reader and in the preview profile, with the GitHub repository they come from, and their updates. On Linux and macOS the page is below **Preview** in the sidebar, on Windows (no preview) it is an area of its own. KOReader's own plugins are not listed; Bookbench's patches are (an update copies the version of this Bookbench).
+
+**The list**: name, kind, place (e-reader or preview profile), on/off, source, state. **Place**, **Show** (all, updates available, without source, switched off) and the search field narrow it down. Below: description, version, source with a link, when it was last checked, the path.
+
+**Source**: Bookbench can only look for updates if it knows the repository.
+- **Suggest sources** (toolbar) looks for all without one: Bookshelf and Bookends are known; plugins are looked up in KOReader's list of third-party plugins (github.com/koreader/contrib); patches by their file name in known patch collections.
+- **Source …** (or double-click): paste the address of the repository (https://github.com/owner/repo), of the file or folder, or just owner/repo. With the address of a file or folder on a branch (…/blob/dev/…) Bookbench stays on that branch.
+- **Remove source** forgets it. The sources are kept on the e-reader / in the profile (settings/bookbench_extensions.json), so they stay with the device.
+
+**Updates**: Bookbench does not compare version numbers but the files themselves: it asks GitHub for the checksums of all files of the latest release (without releases: of the main branch) and compares them with the files on the e-reader. A file that differs or is missing = update.
+- **Check for updates** (toolbar); with *Settings > Updates > Check for updates when the e-reader is connected* (on by default) it also happens on its own when the e-reader is connected, at most once an hour. Updates are shown in the status line and with a symbol at Extensions (or at Preview); a double-click on the symbol shows only the updates.
+- **Update** (selected) and **Install all updates**: patch = the file is replaced (switched off stays off); plugin = the changed files are written, files that only exist on the e-reader stay (some plugins keep data in their folder). Before that the old file or folder goes to the backup folder (a folder as ZIP).
+- KOReader loads new versions at its next start: eject the e-reader first. In the preview profile the workbench restarts.
+
+**On/off** like KOReader: a patch is renamed to ….lua.disabled, a plugin is entered in plugins_disabled (settings.reader.lua). **Delete …** removes it after a backup.
+
+**GitHub's limits**: without logging in GitHub allows 60 requests an hour per internet connection; checking costs one or two requests per repository. If the limit is used up, the status line says until when. With your own GitHub token (Settings > Online services; no rights needed) the limit is 5,000 an hour.
+
+Patches and plugins are other people's code that runs on your e-reader: Bookbench shows where they come from, but cannot vouch for them.
+""")),
     ("kobo", "kobo_abgleich", N_("Syncing books"), N_("""
 At the top of the E-reader area: the books of the library on this computer ([[bibliothek_rechner]]) compared with those on the connected e-reader. You can edit on both sides; the sync brings them together.
 
@@ -875,6 +897,7 @@ It is searched in this order: own path ([[einst_vorschau]]), koreader in PATH, m
 - [[vorschau_werkbank]]
 - [[vorschau_lesen]]
 - [[vorschau_patches]]
+- [[erweiterungen]]
 - [[vorschau_bookends]]
 - [[vorschau_bookshelf]]
 - [[vorschau_profil]]

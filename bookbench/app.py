@@ -45,6 +45,7 @@ from bookbench.ui import area_dictionary as kwo
 from bookbench.ui import area_metadata as kme
 from bookbench.ui import area_collections as kco
 from bookbench.ui import area_stats as kls
+from bookbench.ui import area_extensions as kext
 from bookbench.ui import area_series as kse
 from bookbench.ui import dialogs
 from bookbench.ui import help_topics
@@ -127,7 +128,8 @@ class App(QMainWindow):
 
         # Bereiche: leben so lange wie das Fenster (die Vorschau nur, wo es den Desktop-KOReader gibt)
         arten = (kbi.BibliothekBereich, kch.KapitelBereich, kme.MetadatenBereich, kse.ReihenBereich,
-                 kco.SammlungenBereich, kls.StatistikBereich, kwo.WoerterbuchBereich, kdev.EReaderBereich) + ((kpv.VorschauBereich,) if kv.verfuegbar() else ())
+                 kco.SammlungenBereich, kls.StatistikBereich, kwo.WoerterbuchBereich, kdev.EReaderBereich) + ((kpv.VorschauBereich,) if kv.verfuegbar() else ()) \
+            + (kext.ErweiterungenBereich,)     # seit 2.7-beta1; unter der Vorschau, wo es sie gibt
         self.bereiche = [art(self) for art in arten]
         self.bibliothek = self.bereich_obj("bibliothek")
         self.kapitel = self.bereich_obj("kapitel")
@@ -135,6 +137,7 @@ class App(QMainWindow):
         self.reihen = self.bereich_obj("reihen")
         self.sammlungen = self.bereich_obj("sammlungen")
         self.statistik = self.bereich_obj("statistik")
+        self.erweiterungen = self.bereich_obj("erweiterungen")
         self.woerterbuch = self.bereich_obj("woerterbuch")
         self.kobo = self.bereich_obj("kobo")
         self.vorschau = self.bereich_obj("vorschau")     # None, wo es keine Vorschau gibt (Windows)
@@ -497,8 +500,13 @@ class App(QMainWindow):
         if b.seite is not None:
             self.stapel.setCurrentWidget(b.seite)
         if kind and hasattr(b, "kind_waehlen"):
-            b.kind_waehlen(kind)
-        self.leiste.waehlen(b.kennung, kind or (b.aktuelles_kind() if hasattr(b, "aktuelles_kind") else None))
+            if b.kind_waehlen(kind) == "umgeleitet":          # Unterpunkt ist ein eigener Bereich (Erweiterungen)
+                return
+        el = b.eltern() if hasattr(b, "eltern") else None
+        if el:
+            self.leiste.waehlen(el, b.kennung)
+        else:
+            self.leiste.waehlen(b.kennung, kind or (b.aktuelles_kind() if hasattr(b, "aktuelles_kind") else None))
         self._wz_bereich_bauen()
         self._bearbeiten_anpassen()
         if wechsel or kind:
@@ -1284,8 +1292,16 @@ class App(QMainWindow):
         if not hasattr(self, "leiste"):
             return
         eintraege = []
+        kinder_marken = {}                  # Bereiche als Unterpunkt eines anderen (seit 2.7-beta1: Erweiterungen)
         for b in self.bereiche:
-            marken = [(k, n) for k, n in self._seitenleiste_marken(b) if km.sichtbar(self.e, "seitenleiste", k)]
+            el = b.eltern() if hasattr(b, "eltern") else None
+            if el:
+                kinder_marken.setdefault(el, []).extend(self._seitenleiste_marken(b))
+        for b in self.bereiche:
+            if hasattr(b, "eltern") and b.eltern():
+                continue
+            marken = [(k, n) for k, n in list(self._seitenleiste_marken(b)) + kinder_marken.get(b.kennung, [])
+                      if km.sichtbar(self.e, "seitenleiste", k)]
             eintraege.append({"id": b.kennung, "name": b.name(), "symbol": b.symbol, "marken": marken,
                               "zaehler": b.zaehler(), "kinder": b.kinder()})
         self.leiste.siegel_an = bool(self.e.get("grimdark_siegel", True))
@@ -1294,6 +1310,9 @@ class App(QMainWindow):
 
     def marke_filtern(self, bereich, marke):
         """Doppelklick auf ein Piktogramm der Seitenleiste (seit 2.5-beta4): Bereich zeigen, passenden Filter setzen."""
+        for k in self.bereiche:                             # Marke eines Unterpunkt-Bereichs (seit 2.7-beta1)
+            if hasattr(k, "eltern") and k.eltern() == bereich and marke in dict(k.marken()):
+                bereich = k.kennung
         self.bereich_zeigen(bereich)
         b = self.bereich_obj(bereich)
         if b is not None and b.marke_filtern(marke):

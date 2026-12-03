@@ -17,7 +17,7 @@ Texte und welche Marken ein Buch hat - ohne Oberfläche. Zeichnen: ui/markers.py
 from bookbench.i18n import N_, _, ngettext
 
 ORDNUNG = ("unlesbar", "kapitel", "vorschlag", "klappentext", "cover", "cover_klein", "calibre", "angaben", "epub", "luecke",
-           "woerterbuch", "ereader", "konflikt", "abgleich", "ungespeichert", "verbunden")
+           "woerterbuch", "ereader", "konflikt", "abgleich", "erweiterung", "ungespeichert", "verbunden")
 # Stufe, (Einzahl, Mehrzahl) für die Seitenleiste
 ARTEN = {
     "unlesbar": ("fehler", (N_("{n} book cannot be read"), N_("{n} books cannot be read"))),
@@ -39,12 +39,13 @@ ARTEN = {
                              N_("{n} books changed on the computer and on the e-reader"))),
     "abgleich": ("info", (N_("{n} book to sync between computer and e-reader"),
                           N_("{n} books to sync between computer and e-reader"))),
+    "erweiterung": ("info", (N_("{n} update for patches and plugins"), N_("{n} updates for patches and plugins"))),
     "ungespeichert": ("offen", (N_("{n} book with unsaved changes"), N_("{n} books with unsaved changes"))),
     "verbunden": ("info", (N_("connected"), N_("connected"))),
 }
 # Orte, an denen Marken stehen (Einstellungen > Oberfläche > Status-Piktogramme)
 ORTE = (("seitenleiste", N_("Sidebar")), ("listen", N_("Book lists")), ("tabelle", N_("Library")))
-NUR_SEITENLEISTE = {"woerterbuch", "ereader", "verbunden", "abgleich", "konflikt"}      # gibt es nur in der Seitenleiste
+NUR_SEITENLEISTE = {"woerterbuch", "ereader", "verbunden", "abgleich", "konflikt", "erweiterung"}      # gibt es nur in der Seitenleiste
 NICHT_TABELLE = {"luecke"}        # gilt einer Reihe, nicht einem Buch: Seitenleiste und Reihen-Liste (seit 2.4-beta1)
 NAMEN = {
     "unlesbar": N_("Book cannot be read"), "kapitel": N_("Questionable chapter names"),
@@ -53,7 +54,7 @@ NAMEN = {
     "angaben": N_("Language or ISBN missing/invalid"), "epub": N_("EPUB problems"), "luecke": N_("Gaps in a series"), "woerterbuch": N_("Words without result"),
     "ereader": N_("Dictionaries on the e-reader"), "ungespeichert": N_("Unsaved changes"),
     "verbunden": N_("E-reader connected"), "abgleich": N_("Books to sync with the e-reader"),
-    "konflikt": N_("Changed on both sides (sync)"),
+    "konflikt": N_("Changed on both sides (sync)"), "erweiterung": N_("Updates for patches and plugins"),
 }
 
 

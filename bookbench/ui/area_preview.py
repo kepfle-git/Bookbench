@@ -375,12 +375,13 @@ class VorschauBereich(Bereich):
         return 0 if name == "ansicht" else 1 + list(self.plugin_seiten).index(name)
 
     def kinder(self):
-        if not self._sichtbar:
-            return []
         erg = [{"id": "ansicht", "name": _("View"), "zaehler": ""}]
         for name, seite in self.plugin_seiten.items():
             if name in self._sichtbar:
                 erg.append({"id": name, "name": seite.name(), "zaehler": "●" if seite.ungespeichert() else ""})
+        ext = self.app.bereich_obj("erweiterungen")          # seit 2.7-beta1: eigener Bereich als Unterpunkt
+        if ext is not None:
+            erg.append({"id": "erweiterungen", "name": ext.name(), "zaehler": ext.zaehler()})
         return erg
 
     def kinder_geaendert(self):
@@ -393,7 +394,10 @@ class VorschauBereich(Bereich):
         return self.unterseite_name if self._sichtbar else None
 
     def kind_waehlen(self, kind):
-        """Seitenleiste: Unterseite gewählt (None/"" = Ansicht)."""
+        """Seitenleiste: Unterseite gewählt (None/"" = Ansicht). "erweiterungen" ist ein eigener Bereich."""
+        if kind == "erweiterungen":
+            self.app.bereich_zeigen("erweiterungen")
+            return "umgeleitet"
         self.unterseite_waehlen(kind or "ansicht")
 
     def unterseite(self):
@@ -423,6 +427,10 @@ class VorschauBereich(Bereich):
             if seite:
                 seite.beim_zeigen()
             self.app.leiste.waehlen(self.kennung, name if self._sichtbar else None)
+
+    def werkbank_laeuft(self):
+        """Läuft die Werkbank (für Neustarts nach Änderungen am Profil von außen, 2.7-beta1)?"""
+        return self.werkbank is not None
 
     def hilfe_thema(self):
         return HILFE.get(self.unterseite_name, "vorschau")

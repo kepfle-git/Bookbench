@@ -338,6 +338,9 @@ class EReaderBereich(AbgleichTeil, Bereich):
     def _gewaehlt(self, wurzel):
         self.wurzel = wurzel
         self.info = kg.geraet_info(wurzel)
+        ext = self.app.bereich_obj("erweiterungen")       # seit 2.7-beta1: Updates der Patches/Plugins prüfen
+        if ext is not None and wurzel:
+            ext.geraet_da(wurzel, self.info)
         self.abgleich_reader_neu()
         self.anzeigen()
 

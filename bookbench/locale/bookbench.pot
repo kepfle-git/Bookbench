@@ -762,7 +762,7 @@ msgstr ""
 msgid "Rename …"
 msgstr ""
 
-#: area_collections.py:114 area_collections.py:612 area_extensions.py:613 settings.py:530 settings.py:718 workbench_plugins.py:350
+#: area_collections.py:114 area_collections.py:612 area_extensions.py:649 settings.py:530 settings.py:718 workbench_plugins.py:350
 msgid "Delete"
 msgstr ""
 
@@ -1560,7 +1560,7 @@ msgid ""
 "e-reader."
 msgstr ""
 
-#: area_dictionary.py:245 area_extensions.py:130 area_extensions.py:638
+#: area_dictionary.py:245 area_extensions.py:130 area_extensions.py:674
 msgid "Show:"
 msgstr ""
 
@@ -2139,7 +2139,7 @@ msgstr ""
 msgid "Patch"
 msgstr ""
 
-#: area_extensions.py:42 area_extensions.py:783
+#: area_extensions.py:42 area_extensions.py:819
 msgid "Plugin"
 msgstr ""
 
@@ -2219,7 +2219,7 @@ msgstr ""
 msgid "All places"
 msgstr ""
 
-#: area_extensions.py:132 area_extensions.py:640 transfer_window.py:53 workbench_plugins.py:1461
+#: area_extensions.py:132 area_extensions.py:676 transfer_window.py:53 workbench_plugins.py:1461
 msgid "All"
 msgstr ""
 
@@ -2235,7 +2235,7 @@ msgstr ""
 msgid "Switched off"
 msgstr ""
 
-#: area_extensions.py:139 area_extensions.py:653
+#: area_extensions.py:139 area_extensions.py:689
 msgid "Search …"
 msgstr ""
 
@@ -2243,7 +2243,7 @@ msgstr ""
 msgid "Switch off all patches (like KOReader's switch):"
 msgstr ""
 
-#: area_extensions.py:179 area_extensions.py:690 area_extensions.py:897 area_extensions.py:902 area_extensions.py:929
+#: area_extensions.py:179 area_extensions.py:726 area_extensions.py:933 area_extensions.py:938 area_extensions.py:965
 msgid "Install"
 msgstr ""
 
@@ -2259,7 +2259,7 @@ msgstr ""
 msgid "Remove source"
 msgstr ""
 
-#: area_extensions.py:182 area_extensions.py:693
+#: area_extensions.py:182 area_extensions.py:729
 msgid "Source code …"
 msgstr ""
 
@@ -2267,244 +2267,264 @@ msgstr ""
 msgid "On/off"
 msgstr ""
 
-#: area_extensions.py:183
+#: area_extensions.py:183 area_extensions.py:336 help_topics.py:1086 transfer_window.py:33 transfer_window.py:202 transfer_window.py:211
+msgid "To the e-reader"
+msgstr ""
+
+#: area_extensions.py:184
 msgid "Delete …"
 msgstr ""
 
-#: area_extensions.py:189
+#: area_extensions.py:190
 msgid "Add patch …"
 msgstr ""
 
-#: area_extensions.py:190
+#: area_extensions.py:191
 msgid "Add a patch file (.lua) from this computer"
 msgstr ""
 
-#: area_extensions.py:206
+#: area_extensions.py:207
 msgid "Check for updates"
 msgstr ""
 
-#: area_extensions.py:207
+#: area_extensions.py:208
 msgid ""
 "Ask GitHub whether the patches and plugins with a known source have changed"
 msgstr ""
 
-#: area_extensions.py:208 area_extensions.py:479
+#: area_extensions.py:209 area_extensions.py:486
 msgid "Install all updates"
 msgstr ""
 
-#: area_extensions.py:209
+#: area_extensions.py:210
 msgid "Install every update found (with a backup before)"
 msgstr ""
 
-#: area_extensions.py:210
+#: area_extensions.py:211
 msgid "Suggest sources"
 msgstr ""
 
-#: area_extensions.py:211
+#: area_extensions.py:212
 msgid ""
 "Look for the source of patches and plugins without one: Bookshelf/Bookends, "
 "KOReader's list of third-party plugins, known patch collections"
 msgstr ""
 
-#: area_extensions.py:268 area_extensions.py:641
+#: area_extensions.py:269 area_extensions.py:677
 msgid "Not installed"
 msgstr ""
 
-#: area_extensions.py:272
+#: area_extensions.py:273
 msgid "Unknown source"
 msgstr ""
 
-#: area_extensions.py:301
+#: area_extensions.py:302
 msgid "Connect the e-reader to see its patches and plugins."
 msgstr ""
 
-#: area_extensions.py:302
+#: area_extensions.py:303
 msgid "Or build the KOReader profile (KOReader > From the e-reader)."
 msgstr ""
 
-#: area_extensions.py:305
+#: area_extensions.py:306
 msgid ""
 "No third-party patches or plugins found (KOReader's own plugins are not "
 "listed)."
 msgstr ""
 
-#: area_extensions.py:308
+#: area_extensions.py:309
 msgid "{n} update available."
 msgid_plural "{n} updates available."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:335
+#: area_extensions.py:336
+msgid "To the KOReader profile"
+msgstr ""
+
+#: area_extensions.py:342
 msgid "{n} selected"
 msgid_plural "{n} selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:342
+#: area_extensions.py:349
 msgid "Comes with Bookbench and is not installed here: \"Install\" copies it."
 msgstr ""
 
-#: area_extensions.py:344
+#: area_extensions.py:351
 msgid "Comes with Bookbench; an update copies the version of this Bookbench."
 msgstr ""
 
-#: area_extensions.py:348
+#: area_extensions.py:355
 msgid "latest release {ref}"
 msgstr ""
 
-#: area_extensions.py:348
+#: area_extensions.py:355
 msgid "branch {ref}"
 msgstr ""
 
-#: area_extensions.py:349
+#: area_extensions.py:356
 msgid "Source: {link}, compared with the {stand}"
 msgstr ""
 
-#: area_extensions.py:353
+#: area_extensions.py:360
 msgid "Last checked: {wann}"
 msgstr ""
 
-#: area_extensions.py:356
+#: area_extensions.py:363
 msgid "{n} file differs from the source."
 msgid_plural "{n} files differ from the source."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:359
+#: area_extensions.py:366
 msgid "Not found in the source any more."
 msgstr ""
 
-#: area_extensions.py:362
+#: area_extensions.py:369
 msgid ""
 "Source unknown: \"Source …\" links it with its GitHub repository, then "
 "Bookbench can check for updates."
 msgstr ""
 
-#: area_extensions.py:365
+#: area_extensions.py:372
 msgid "Failed in the workbench: {meldung}"
 msgstr ""
 
-#: area_extensions.py:366
+#: area_extensions.py:373
 msgid "(Some patches need the e-reader and never run on the computer.)"
 msgstr ""
 
-#: area_extensions.py:378
+#: area_extensions.py:385
 msgid "Still busy with GitHub …"
 msgstr ""
 
-#: area_extensions.py:412
+#: area_extensions.py:419
 msgid ""
 "No patch or plugin with a known source - \"Suggest sources\" or \"Source "
 "…\" first."
 msgstr ""
 
-#: area_extensions.py:423
+#: area_extensions.py:430
 msgid "{n} update for patches and plugins (Extensions)."
 msgid_plural "{n} updates for patches and plugins (Extensions)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:425
+#: area_extensions.py:432
 msgid "All patches and plugins with a known source are up to date."
 msgstr ""
 
-#: area_extensions.py:426
+#: area_extensions.py:433
 msgid "Checking {n} patches and plugins on GitHub …"
 msgstr ""
 
-#: area_extensions.py:431
+#: area_extensions.py:438
 msgid "Every patch and plugin already has a source."
 msgstr ""
 
-#: area_extensions.py:445
+#: area_extensions.py:452
 msgid ""
 "Source found for {n} of {gesamt}; the others: select, then \"Source …\"."
 msgstr ""
 
-#: area_extensions.py:447
+#: area_extensions.py:454
 msgid "Looking for sources …"
 msgstr ""
 
-#: area_extensions.py:466
+#: area_extensions.py:473
 msgid "{n} patch or plugin updated."
 msgid_plural "{n} patches and plugins updated."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:468
+#: area_extensions.py:475
 msgid "KOReader loads them at its next start (eject the e-reader first)."
 msgstr ""
 
-#: area_extensions.py:472
+#: area_extensions.py:479
 msgid "Installing updates …"
 msgstr ""
 
-#: area_extensions.py:477
+#: area_extensions.py:484
 msgid "No updates found (yet) - \"Check for updates\" first."
 msgstr ""
 
-#: area_extensions.py:479
+#: area_extensions.py:486
 msgid "Install the update of {n} patch or plugin? A backup is made before."
 msgid_plural ""
 "Install the updates of {n} patches and plugins? A backup is made before."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:516
+#: area_extensions.py:523
 msgid "KOReader on the e-reader takes it over at its next start."
 msgstr ""
 
-#: area_extensions.py:518
+#: area_extensions.py:525
 msgid "The workbench restarts with it."
 msgstr ""
 
-#: area_extensions.py:533
+#: area_extensions.py:540
 msgid "Switched."
 msgstr ""
 
-#: area_extensions.py:545
+#: area_extensions.py:553
+msgid ""
+"Copy {namen} to: {ort}? What is there already goes to the backup folder "
+"first."
+msgstr ""
+
+#: area_extensions.py:568
+msgid "{n} copied."
+msgid_plural "{n} copied."
+msgstr[0] ""
+msgstr[1] ""
+
+#: area_extensions.py:581
 msgid "{n} patch from Bookbench installed."
 msgid_plural "{n} patches from Bookbench installed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:558 area_extensions.py:905
+#: area_extensions.py:594 area_extensions.py:941
 msgid "Connect the e-reader first."
 msgstr ""
 
-#: area_extensions.py:564
+#: area_extensions.py:600
 msgid "Where to?"
 msgstr ""
 
-#: area_extensions.py:570 area_extensions.py:573 area_extensions.py:584 area_extensions.py:588
+#: area_extensions.py:606 area_extensions.py:609 area_extensions.py:620 area_extensions.py:624
 msgid "Add a patch"
 msgstr ""
 
-#: area_extensions.py:570
+#: area_extensions.py:606
 msgid "Lua patches"
 msgstr ""
 
-#: area_extensions.py:584
+#: area_extensions.py:620
 msgid "Add it anyway?"
 msgstr ""
 
-#: area_extensions.py:588
+#: area_extensions.py:624
 msgid "{name} is already there. Replace it?"
 msgstr ""
 
-#: area_extensions.py:594
+#: area_extensions.py:630
 msgid "Patch {name} added."
 msgstr ""
 
-#: area_extensions.py:605
+#: area_extensions.py:641
 msgid "All patches switched off."
 msgstr ""
 
-#: area_extensions.py:605
+#: area_extensions.py:641
 msgid "Patches switched on again."
 msgstr ""
 
-#: area_extensions.py:613
+#: area_extensions.py:649
 msgid "Delete {namen}? It is copied to the backup folder first."
 msgid_plural ""
 "Delete {n} patches and plugins ({namen})? They are copied to the backup "
@@ -2512,168 +2532,168 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:633
+#: area_extensions.py:669
 msgid "Install to:"
 msgstr ""
 
-#: area_extensions.py:640 area_preview.py:50
+#: area_extensions.py:676 area_preview.py:50
 msgid "Plugins"
 msgstr ""
 
-#: area_extensions.py:640
+#: area_extensions.py:676
 msgid "Patch collections"
 msgstr ""
 
-#: area_extensions.py:645
+#: area_extensions.py:681
 msgid "Only Latin script"
 msgstr ""
 
-#: area_extensions.py:646
+#: area_extensions.py:682
 msgid ""
 "Hide entries whose name and description are mostly in other scripts "
 "(Chinese, Cyrillic …)"
 msgstr ""
 
-#: area_extensions.py:657
+#: area_extensions.py:693
 msgid "Reload catalog"
 msgstr ""
 
-#: area_extensions.py:658
+#: area_extensions.py:694
 msgid "Ask GitHub again (otherwise the catalog is kept for a day)"
 msgstr ""
 
-#: area_extensions.py:696 area_extensions.py:1037
+#: area_extensions.py:732 area_extensions.py:1073
 msgid "Open on GitHub"
 msgstr ""
 
-#: area_extensions.py:705
+#: area_extensions.py:741
 msgid ""
 "Patches and plugins from other people run inside KOReader with all its "
 "rights. Install only what you trust; look at the source code if in doubt."
 msgstr ""
 
-#: area_extensions.py:734
+#: area_extensions.py:770
 msgid "(connect the e-reader)"
 msgstr ""
 
-#: area_extensions.py:752
+#: area_extensions.py:788
 msgid "Catalog: {n} entry."
 msgid_plural "Catalog: {n} entries."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:754
+#: area_extensions.py:790
 msgid "Loading the catalog from GitHub …"
 msgstr ""
 
-#: area_extensions.py:783 area_preview.py:50 transfer.py:42
+#: area_extensions.py:819 area_preview.py:50 transfer.py:42
 msgid "Patches"
 msgstr ""
 
-#: area_extensions.py:816
+#: area_extensions.py:852
 msgid "in KOReader's list of third-party plugins"
 msgstr ""
 
-#: area_extensions.py:818
+#: area_extensions.py:854
 msgid "archived (no longer maintained)"
 msgstr ""
 
-#: area_extensions.py:825 area_extensions.py:914
+#: area_extensions.py:861 area_extensions.py:950
 msgid "Loading …"
 msgstr ""
 
-#: area_extensions.py:864
+#: area_extensions.py:900
 msgid "No README."
 msgstr ""
 
-#: area_extensions.py:875
+#: area_extensions.py:911
 msgid "No KOReader plugin (folder with _meta.lua) in this repository."
 msgstr ""
 
-#: area_extensions.py:876
+#: area_extensions.py:912
 msgid "No KOReader patches (files like 2-name.lua) in this repository."
 msgstr ""
 
-#: area_extensions.py:879
+#: area_extensions.py:915
 msgid ""
 "The KOReader plugin is in the folder {ordner} of this repository; only that "
 "folder is installed."
 msgstr ""
 
-#: area_extensions.py:882
+#: area_extensions.py:918
 msgid ""
 "This collection has an icons folder: some patches need its icons in "
 "KOReader's icons folder (copy them by hand)."
 msgstr ""
 
-#: area_extensions.py:896
+#: area_extensions.py:932
 msgid "Install {n} patch"
 msgid_plural "Install {n} patches"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:929
+#: area_extensions.py:965
 msgid "Install {namen} from {repo} to: {ort}?"
 msgstr ""
 
-#: area_extensions.py:931
+#: area_extensions.py:967
 msgid "A plugin of the same name is replaced (with a backup before)."
 msgstr ""
 
-#: area_extensions.py:951
+#: area_extensions.py:987
 msgid "{n} installed."
 msgid_plural "{n} installed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:954
+#: area_extensions.py:990
 msgid "The patch mentions plugins that are not installed there: {namen}."
 msgstr ""
 
-#: area_extensions.py:957
+#: area_extensions.py:993
 msgid "Installing …"
 msgstr ""
 
-#: area_extensions.py:1015
+#: area_extensions.py:1051
 msgid "Source of {name}"
 msgstr ""
 
-#: area_extensions.py:1018
+#: area_extensions.py:1054
 msgid ""
 "GitHub repository of this patch or plugin: an address like "
 "https://github.com/owner/repo (also the address of the file or folder) or "
 "just owner/repo."
 msgstr ""
 
-#: area_extensions.py:1025
+#: area_extensions.py:1061
 msgid "Suggest"
 msgstr ""
 
-#: area_extensions.py:1026
+#: area_extensions.py:1062
 msgid ""
 "Bookshelf/Bookends, KOReader's list of third-party plugins, known patch "
 "collections"
 msgstr ""
 
-#: area_extensions.py:1047
+#: area_extensions.py:1083
 msgid "Looking …"
 msgstr ""
 
-#: area_extensions.py:1055
+#: area_extensions.py:1091
 msgid "Found: {repo} ({pfad})"
 msgstr ""
 
-#: area_extensions.py:1057
+#: area_extensions.py:1093
 msgid ""
 "Nothing found. Search GitHub for the name (\"Open on GitHub\") and paste "
 "the address."
 msgstr ""
 
-#: area_extensions.py:1073
+#: area_extensions.py:1109
 msgid "This repository does not contain {name}."
 msgstr ""
 
-#: area_extensions.py:1074
+#: area_extensions.py:1110
 msgid "a plugin (_meta.lua)"
 msgstr ""
 
@@ -7387,8 +7407,12 @@ msgid ""
 "patch or plugin after a backup.\n"
 "- **Install** (only for Bookbench's patches that are missing at a place) "
 "copies it there.\n"
-"- To bring changes of the profile onto the e-reader: **To the e-reader …** "
-"([[vorschau_rueckweg]]).\n"
+"- **To the e-reader** copies the selected patches and plugins from the "
+"KOReader profile onto the e-reader (and **To the KOReader profile** the "
+"other way), with their source; what is there already goes to the backup "
+"folder first. That way you can try a patch in the workbench first. Shown "
+"when both places are there. All other changes of the profile: **To the "
+"e-reader …** in the KOReader area ([[vorschau_rueckweg]]).\n"
 "\n"
 "**Source**: Bookbench can only look for updates if it knows the "
 "repository.\n"
@@ -8231,10 +8255,6 @@ msgid ""
 "settings: **screen_dpi** (it would override the screen size of the "
 "preview), plugin paths and the last files/folders on the e-reader. In the "
 "profile, book data is always next to the book.\n"
-msgstr ""
-
-#: help_topics.py:1086 transfer_window.py:33 transfer_window.py:202 transfer_window.py:211 transfer_window.py:229
-msgid "To the e-reader"
 msgstr ""
 
 #: help_topics.py:1086

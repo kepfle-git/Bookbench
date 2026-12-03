@@ -791,7 +791,7 @@ Third-party **patches** (koreader/patches) and **plugins** (koreader/plugins) on
 - ⚠ marks a patch of the profile that failed in the workbench; select it to see KOReader's message. Many patches need the e-reader (a Kobo-only function, the frontlight …) and can never run on the computer - that says nothing about the e-reader.
 - **Source code …** shows a patch (or a plugin's main.lua) read-only. **Add patch …** copies a .lua file from the computer (without a number it gets "2-", otherwise KOReader would never run it). **Delete …** removes a patch or plugin after a backup.
 - **Install** (only for Bookbench's patches that are missing at a place) copies it there.
-- To bring changes of the profile onto the e-reader: **To the e-reader …** ([[vorschau_rueckweg]]).
+- **To the e-reader** copies the selected patches and plugins from the KOReader profile onto the e-reader (and **To the KOReader profile** the other way), with their source; what is there already goes to the backup folder first. That way you can try a patch in the workbench first. Shown when both places are there. All other changes of the profile: **To the e-reader …** in the KOReader area ([[vorschau_rueckweg]]).
 
 **Source**: Bookbench can only look for updates if it knows the repository.
 - **Suggest sources** (toolbar) looks for all without one: Bookshelf and Bookends are known; plugins are looked up in KOReader's list of third-party plugins (github.com/koreader/contrib), then by searching GitHub for a repository of that name (the one with the most stars); patches by their file name in known patch collections.

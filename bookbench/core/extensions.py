@@ -24,6 +24,7 @@ raw.githubusercontent.com, ohne API-Kontingent), Patch-Sammlungen (SAMMLUNGEN, D
   verknuepfen(e, quelle) / loesen(e)
   aktualisieren(e, pruefer, sicherungsordner, anzahl)
   umschalten(e, sicherung) / loeschen(e, sicherungsordner, anzahl)
+  kopieren(e, ko, ort, sicherungsordner, anzahl)   an den anderen Ort (Profil ↔ E-Reader), mit Herkunft (2.7)
   zaehlen_updates(liste)
 """
 import io
@@ -442,6 +443,34 @@ def _sicherung_von(pfad, sicherungsordner, anzahl):
                 if f.is_file():
                     zf.write(f, f.relative_to(pfad.parent).as_posix())
         kd.sicherung_anlegen(z, sicherungsordner, anzahl)
+
+
+def kopieren(e, ko, ort, sicherungsordner=None, anzahl=5):
+    """Erweiterung an einen anderen Ort kopieren (z. B. aus dem KOReader-Profil auf den E-Reader, seit 2.7).
+    Patch: Datei mit gleichem an/aus; Plugin: ganzer Ordner (an/aus bleibt am Ziel, wie es war). Was am Ziel
+    schon liegt, kommt vorher in den Sicherungsordner. Die Herkunft geht mit. Rückgabe: Erweiterung am Ziel."""
+    ko = Path(ko)
+    if e.art == "patch":
+        ordner = ko / "patches"
+        for alt in (ordner / e.name, ordner / (e.name + ".disabled")):
+            if alt.is_file():
+                _sicherung_von(alt, sicherungsordner, anzahl)
+                alt.unlink()
+        ordner.mkdir(parents=True, exist_ok=True)
+        ziel = ordner / e.pfad.name
+        shutil.copy2(e.pfad, ziel)
+    else:
+        ziel = ko / "plugins" / e.pfad.name
+        if ziel.exists():
+            _sicherung_von(ziel, sicherungsordner, anzahl)
+            shutil.rmtree(ziel)
+        shutil.copytree(e.pfad, ziel)
+    neu = Erweiterung(e.art, e.name, ort, ko, ziel, an=e.an if e.art == "patch" else True, titel=e.titel,
+                      beschreibung=e.beschreibung, version=e.version, quelle=dict(e.quelle), eigen=e.eigen,
+                      stufe=e.stufe)
+    if neu.quelle and not neu.eigen:
+        _speichern(neu)
+    return neu
 
 
 def aktualisieren(e, pruefer, sicherungsordner=None, anzahl=5):

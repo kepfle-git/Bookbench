@@ -180,6 +180,7 @@ class ErweiterungenBereich(Bereich):
                             ("update", _("Update"), self.aktualisieren),
                             ("herkunft", _("Source …"), self.herkunft), ("loesen", _("Remove source"), self.loesen),
                             ("an", _("On/off"), self.umschalten), ("text", _("Source code …"), self.quelltext),
+                            ("kopie", _("To the e-reader"), self.kopieren),
                             ("weg", _("Delete …"), self.loeschen)):
             b = QPushButton(text)
             b.clicked.connect(lambda *a, fn=fn: fn())
@@ -328,6 +329,12 @@ class ErweiterungenBereich(Bereich):
         for k in ("an", "weg", "loesen", "herkunft"):
             self.k[k].setEnabled(any(not e.fehlt for e in g))
         self.k["text"].setEnabled(len(g) == 1)
+        orte = {e.ort for e in g}
+        da = dict(self.orte())
+        ziel = ({"profil": "reader", "reader": "profil"}.get(next(iter(orte))) if len(orte) == 1 else None)
+        self.k["kopie"].setVisible(len(da) == 2)
+        self.k["kopie"].setText(_("To the e-reader") if ziel != "profil" else _("To the KOReader profile"))
+        self.k["kopie"].setEnabled(ziel in da and not fehlt)
         self.k["update"].setEnabled(any(e.stand() == "update" and not e.fehlt for e in g))
         self.k["loesen"].setEnabled(any(e.repo() and not e.eigen for e in g))
         self.k["herkunft"].setEnabled(len(g) == 1 and not g[0].eigen)
@@ -531,6 +538,35 @@ class ErweiterungenBereich(Bereich):
         self._fuellen()
         self._geaendert(g)
         self.app.status.set(_("Switched.") + " " + self._meldung_neustart(g))
+
+    def kopieren(self):
+        """Gewählte an den anderen Ort kopieren (meist: im Profil ausprobiert, jetzt auf den E-Reader)."""
+        g = [e for e in self.gewaehlt() if not e.fehlt]
+        orte = {e.ort for e in g}
+        da = dict(self.orte())
+        if len(orte) != 1:
+            return
+        ort = {"profil": "reader", "reader": "profil"}[orte.pop()]
+        if ort not in da:
+            return
+        namen = ", ".join(e.name for e in g[:4]) + (" …" if len(g) > 4 else "")
+        if not dialogs.frage(self.app, _(ORT_TEXT[ort]), _("Copy {namen} to: {ort}? What is there already goes to "
+                                                        "the backup folder first.").format(namen=namen,
+                                                                                          ort=_(ORT_TEXT[ort]))):
+            return
+        sich = self.app.e.get("sicherungsordner")
+        anzahl = int(self.app.e.get("sicherungen_anzahl", 5) or 5)
+        neu = []
+        for e in g:
+            try:
+                neu.append(kx.kopieren(e, da[ort], ort, sich, anzahl))
+            except OSError as f:
+                self.app.status.set(str(f))
+                break
+        self._geaendert(neu)
+        self.einlesen()
+        self.app.status.set(ngettext("{n} copied.", "{n} copied.", len(neu)).format(n=len(neu)) + " "
+                            + self._meldung_neustart(neu))
 
     def eigene_installieren(self):
         g = [e for e in self.gewaehlt() if e.fehlt]

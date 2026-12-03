@@ -1070,9 +1070,10 @@ class App(QMainWindow):
         if not self.ordner or not self.buecher:
             self.status.set(_("Open a library first."))
             return False
-        if not bi.ist_bibliothek(self.ordner):
+        from bookbench.core import reading
+        if not bi.ist_bibliothek(self.ordner) and reading._wurzel(self.ordner) is None:
             self.status.set(_("Renaming by folder scheme works in a library on this computer (File > New library "
-                              "from e-reader …), not in a loose folder or on the e-reader itself."))
+                              "from e-reader …) or on an e-reader, not in a loose folder."))
             return False
         if self._arbeit:
             self.status.set(_("Still running: {arbeit}.").format(arbeit=self._arbeit))

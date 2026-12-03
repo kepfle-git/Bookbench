@@ -166,7 +166,7 @@ All books of the opened folder (with all subfolders) with series, number, author
 - **New books**: File > Add books (Ctrl+I) or drag them onto the window ([[bibliothek_hinzufuegen]]); a library on this computer instead of the e-reader: [[bibliothek_rechner]].
 - **Advert lines** like OceanofPDF.com: Edit > Remove advert text … ([[bibliothek_cleaner]]).
 - **Duplicates**: Edit > Find duplicates … ([[bibliothek_duplikate]]).
-- **Renaming by folder scheme** (library on this computer): Edit > Rename by folder scheme …, or right-click on books ([[bibliothek_umbenennen]]).
+- **Renaming by folder scheme** (library on this computer or e-reader): Edit > Rename by folder scheme …, or right-click on books ([[bibliothek_umbenennen]]).
 - **Broken EPUB files**: Edit > Check EPUB files … ([[bibliothek_epub]]).
 
 **Columns**
@@ -225,12 +225,12 @@ New or changed books get to the e-reader (and back) with the sync in the E-reade
 Books that lie elsewhere than the folder scheme says can be moved to their place with **Edit > Rename by folder scheme …** ([[bibliothek_umbenennen]]).
 """)),
     ("bibliothek", "bibliothek_umbenennen", N_("Renaming by folder scheme"), N_("""
-Moves the books of a **library on this computer** ([[bibliothek_rechner]]) to where the folder scheme puts them ([[bibliothek_ordnerschema]]) - after you corrected authors, series or numbers, or to file books Calibre or the e-reader put somewhere else. Not in a loose folder or on the e-reader itself.
+Moves the books of a **library on this computer** ([[bibliothek_rechner]]) or of an **e-reader** to where the folder scheme puts them ([[bibliothek_ordnerschema]]) - after you corrected authors, series or numbers, or to file books Calibre or the e-reader put somewhere else. Not in a loose folder.
 
 **Starting**: **Edit > Rename by folder scheme …** (Library area) for all books, or **right-click** on selected books in the library > Rename … by folder scheme.
 
 **The window**
-- **Folder scheme**: the library's scheme; you can change it here, e.g. to try another one. **Library's scheme** goes back to the saved one; **Save as the library's folder scheme** keeps the changed scheme for this library (new books are filed by it too).
+- **Folder scheme**: the library's scheme; you can change it here, e.g. to try another one. **Library's scheme** goes back to the saved one; **Save as the library's folder scheme** keeps the changed scheme for this library (new books are filed by it too). On an e-reader: the scheme of the library it belongs to, otherwise the one Bookbench detects from the books (or the default, like when adding books); **Usual scheme** goes back to it.
 - **All books** or **Selected books**.
 - The list shows every book that would move, with its path now and the new one; everything is checked, untick what should stay. Books that already lie right are not listed.
 - **name taken - gets a number**: another file already has that name; the book gets " (2)" (" (3)" …) like when adding books.
@@ -246,7 +246,14 @@ Moves the books of a **library on this computer** ([[bibliothek_rechner]]) to wh
 
 **Undo**: **Edit > Undo last renaming …** moves the books of the last run back - as far as they still lie at their new place and the old place is free. Only the last run can be undone, and only once.
 
-**The e-reader** keeps the old names for now. The sync in the E-reader area shows such books as **renamed on the computer** ([[kobo_abgleich]]) and leaves them alone - instead of offering to delete the old one and copy a "new" one, which would leave KOReader's reading data behind with the old file. Renaming on the e-reader as well will come in one of the next versions.
+**On the e-reader**: KOReader keeps a book's data and several lists by its path. When you rename books on the e-reader (directly, or through the sync), Bookbench moves along:
+- the book's data folder (.sdr: reading position, highlights, notes), also when KOReader keeps it in its central docsettings folder
+- the history and the last opened book (Bookshelf's top card)
+- collections, including stories in anthologies
+- Bookshelf's Hardcover links and its "finished on" dates, and the cover cache (so covers need not be made again)
+Each KOReader file is backed up before it changes. The reading statistics and the hash-based book data do not depend on the path. Eject the e-reader properly afterwards; KOReader reads the changes when it starts.
+
+**Library and e-reader together**: renamed on the computer, the sync in the E-reader area shows such books as **renamed on the computer** ([[kobo_abgleich]]) and offers **Rename on the e-reader** (checked) - instead of deleting the old file and copying a "new" one, which would leave KOReader's reading data behind. Renamed on the e-reader, the sync offers **Rename on the computer**.
 """)),
     ("bibliothek", "bibliothek_cleaner", N_("Removing advert text"), N_("""
 Some books carry lines like "OceanofPDF.com" at the end of each chapter. **Edit > Remove advert text …** (in the Library area) searches all books for them, **right-click a book in the library > Remove advert text …** only that book.
@@ -792,7 +799,7 @@ After every sync Bookbench notes for each book its size and date on both sides a
 - **changed on the computer** / **changed on the e-reader**: copied to the other side (checked).
 - **changed on both sides**: *Leave as it is* by default; choose which side wins. Below the list the differences: title, authors, series and other metadata, chapter names and number, which files in the EPUB differ.
 - **deleted on the e-reader** / **deleted on the computer**: deleting it on the other side is offered, but not checked. Or copy it back.
-- **renamed on the computer** (old name → new name): moved by Rename by folder scheme ([[bibliothek_umbenennen]]). Nothing to do for now; the book stays under its old name on the e-reader.
+- **renamed on the computer** / **renamed on the e-reader** (old name → new name): moved by Rename by folder scheme ([[bibliothek_umbenennen]]), or renamed elsewhere (a file manager, KOReader) - then Bookbench recognises it because the new file has exactly the content of the old one. **Rename on the e-reader** / **Rename on the computer** (checked) moves it on the other side as well, with KOReader's data, history and collections; nothing is copied.
 - Selecting a row shows what differs or what the state means.
 - **Collections** ([[sammlungen]]) are in the same list, after the books, as "Collection: name", with the same states: new, changed on one side, changed on both sides, deleted. For a collection only the books that are on the e-reader count; a book of the collection that is not synced yet is not a difference (KOReader drops entries whose file it cannot find). Before collection.lua on the e-reader is changed, it is backed up.
 

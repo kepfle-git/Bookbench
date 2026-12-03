@@ -11,6 +11,7 @@ der Basis verglichen:
     beide geändert                   → Konflikt         nur auf einer Seite neu         → hinüber kopieren
     in der Basis, auf einer Seite weg → dort gelöscht: auf der anderen Seite löschen anbieten (nicht angehakt)
     auf dem Rechner umbenannt (core/rename, "umbenannt" in abgleich.json) → ein Eintrag statt gelöscht + neu
+    sonst umbenannt (Dateimanager, KOReader): gelöscht + neu mit gleicher Prüfsumme wie die Basis → umbenannt
 
 Geändert heißt: Größe oder Zeit weichen von der Basis ab UND die Prüfsumme auch. Die Zeit allein reicht nicht:
 der Reader hat FAT (2-Sekunden-Raster, Ortszeit - nach der Sommerzeit-Umstellung sehen unter Linux alle Dateien
@@ -50,7 +51,8 @@ ZUSTAENDE = {
     "konflikt": ("nichts", False),
     "reader_geloescht": ("loeschen_rechner", False),     # auf dem Reader gelöscht → auf dem Rechner löschen?
     "rechner_geloescht": ("loeschen_reader", False),     # auf dem Rechner gelöscht → auf dem Reader löschen?
-    "rechner_umbenannt": ("nichts", False),              # seit 2.6-beta2; auf dem Reader nachziehen: 2.6-beta3
+    "rechner_umbenannt": ("umbenennen_reader", True),    # seit 2.6-beta2 (bis beta2 nur „nichts“)
+    "reader_umbenannt": ("umbenennen_rechner", True),    # seit 2.6-beta3 (über die Prüfsumme erkannt)
 }
 AKTIONEN = {
     "neu_rechner": ("zum_reader", "nichts"),
@@ -60,7 +62,8 @@ AKTIONEN = {
     "konflikt": ("nichts", "zum_reader", "zum_rechner"),
     "reader_geloescht": ("loeschen_rechner", "zum_reader", "nichts"),
     "rechner_geloescht": ("loeschen_reader", "zum_rechner", "nichts"),
-    "rechner_umbenannt": ("nichts",),
+    "rechner_umbenannt": ("umbenennen_reader", "nichts"),
+    "reader_umbenannt": ("umbenennen_rechner", "nichts"),
 }
 
 
@@ -72,7 +75,7 @@ class Eintrag:
         self.rechner = rechner          # (Größe, Zeit) oder None
         self.reader = reader
         self.sammlung = sammlung        # Name einer KOReader-Sammlung statt eines Buchs (seit 2.4-beta2)
-        self.alt = None                 # bei rechner_umbenannt: Pfad auf dem Reader (rel = neuer Pfad)
+        self.alt = None                 # bei *_umbenannt: alter Pfad (auf beiden Seiten gleich), rel = neuer Pfad
 
 
 def _stat(p):
@@ -185,9 +188,18 @@ def vergleichen(bib, reader, fortschritt=None):
             erg.append(Eintrag(rel, "reader_geloescht" if b is not None else "neu_rechner", p, None))
         else:
             erg.append(Eintrag(rel, "rechner_geloescht" if b is not None else "neu_reader", None, r))
-    # Sammlungen (seit 2.4-beta2): eigene Einträge hinter den Büchern, Basis unter "sammlungen"
+    # umbenannt ohne Bookbench (seit 2.6-beta3): gelöscht + neu mit dem Inhalt der Basis = ein Umbenennen
+    erg = _umbenennungen_erkennen(erg, basis, bib, reader, sha1)
+    # Sammlungen (seit 2.4-beta2): eigene Einträge hinter den Büchern, Basis unter "sammlungen"; Umbenennungen
+    # gelten dabei als schon nachgezogen ({Reader-Pfad: Rechner-Pfad})
     from bookbench.core import book_collections as kbc
-    s_erg, s_basis = kbc.abgleich_vergleichen(bib, reader, d.get("sammlungen"), geraet, d.get("umbenannt"))
+    zuordnung = dict(d.get("umbenannt") or {})
+    for e in erg:
+        if e.zustand == "rechner_umbenannt":
+            zuordnung[e.alt] = e.rel
+        elif e.zustand == "reader_umbenannt":
+            zuordnung[e.rel] = e.alt
+    s_erg, s_basis = kbc.abgleich_vergleichen(bib, reader, d.get("sammlungen"), geraet, zuordnung)
     for name, zustand in s_erg:
         erg.append(Eintrag(SAMMLUNG + name, zustand, sammlung=name))
     if s_basis is not None:
@@ -199,6 +211,60 @@ def vergleichen(bib, reader, fortschritt=None):
         except OSError:
             pass
     return erg
+
+
+def _umbenennungen_erkennen(erg, basis, bib, reader, sha1):
+    """Paare aus „auf dem Rechner gelöscht“ + „neu auf dem Rechner“ (bzw. dasselbe auf dem Reader), deren neue Datei
+    genau den Inhalt der Basis hat (Größe, dann SHA-1), werden zu einem Eintrag „umbenannt“."""
+    def paaren(weg_zustand, neu_zustand, ordner, wird, seite):
+        weg = [e for e in erg if e.zustand == weg_zustand]
+        neu = [e for e in erg if e.zustand == neu_zustand]
+        paare = []
+        for x in weg:
+            b = basis.get(x.rel) or {}
+            for y in neu:
+                st = getattr(y, seite)
+                if st and b.get("sha1") and st[0] == b.get("groesse") and sha1(ordner / y.rel) == b["sha1"]:
+                    paare.append((x, y))
+                    neu.remove(y)
+                    break
+        for x, y in paare:
+            e = Eintrag(y.rel, wird, y.rechner or x.rechner, y.reader or x.reader)
+            e.alt = x.rel
+            erg[erg.index(x)] = e
+            erg.remove(y)
+    paaren("rechner_geloescht", "neu_rechner", bib, "rechner_umbenannt", "rechner")
+    paaren("reader_geloescht", "neu_reader", reader, "reader_umbenannt", "reader")
+    return erg
+
+
+def _umbenennen(e, bib, reader, d, sicherungsordner, anzahl):
+    """Umbenennen auf der anderen Seite nachziehen: e.alt → e.rel. Basis auf den neuen Pfad umschreiben."""
+    from bookbench.core import rename as kr
+    basis = d.setdefault("dateien", {})
+    if e.aktion == "umbenennen_reader":
+        from bookbench.device import move
+        erledigt, fehler = move.verschieben(reader, [(e.alt, e.rel)], sicherungsordner, anzahl, merken=False)
+    else:
+        lj = bib / bi.ORDNER / bi.DATEI
+        if lj.is_file():
+            _sichern_und(lj, sicherungsordner, anzahl)
+        erledigt, fehler = kr.dateien_verschieben(bib, [(e.alt, e.rel)])
+        if erledigt:
+            daten = bi.bibliothek_lesen(bib)
+            kr._umhaengen_bibliothek(daten, {e.alt: e.rel})
+            bi.bibliothek_schreiben(bib, daten)
+    if fehler:
+        raise OSError(fehler[0][1])
+    alt_b = basis.pop(e.alt, None)
+    sp, sr = _stat(bib / e.rel), _stat(reader / e.rel)
+    if sp and sr:
+        basis[e.rel] = {"groesse": sp[0], "rechner": sp[1], "reader": sr[1],
+                        "sha1": (alt_b or {}).get("sha1") or _sha1(bib / e.rel)}
+    umb = d.get("umbenannt") or {}
+    umb.pop(e.alt, None)
+    if not umb:
+        d.pop("umbenannt", None)
 
 
 def _kopieren(q, z):
@@ -241,6 +307,13 @@ def ausfuehren(bib, reader, eintraege, sicherungsordner, anzahl=5, fortschritt=N
         if fortschritt:
             fortschritt(i, len(zu_tun), e)
         p, r = bib / e.rel, reader / e.rel
+        if e.aktion in ("umbenennen_reader", "umbenennen_rechner"):      # seit 2.6-beta3
+            try:
+                _umbenennen(e, bib, reader, d, sicherungsordner, anzahl)
+                erledigt.append(e.rel)
+            except Exception as ex:
+                fehler.append((e.rel, str(ex) or ex.__class__.__name__))
+            continue
         try:
             if e.aktion == "zum_reader":
                 _sichern_und(r, sicherungsordner, anzahl)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-rename.py - Bücher einer Bibliothek auf dem Rechner nach dem Ordnerschema umbenennen (seit 2.6-beta2), ohne
-Oberfläche. Das Schema ist dasselbe wie beim Hinzufügen (core/folder_scheme, library.json "ordnerschema").
+rename.py - Bücher nach dem Ordnerschema umbenennen (seit 2.6-beta2 in einer Bibliothek auf dem Rechner, seit
+2.6-beta3 auch direkt auf einem E-Reader: dort über device/move.py mit KOReaders Verweisen), ohne Oberfläche. Das Schema ist dasselbe wie beim Hinzufügen (core/folder_scheme, library.json "ordnerschema").
 
   planen(buecher, wurzel, vorlage)       [Plan] - nur Bücher, deren Pfad sich ändert, dazu übersprungene mit Grund
   ausfuehren(wurzel, plaene, sicherungsordner, anzahl)   (erledigt [(alt, neu)], fehler [(alt, text)])
@@ -143,29 +143,21 @@ def _verschiebungen_merken(d, paare):
         d.pop("umbenannt", None)
 
 
-def ausfuehren(wurzel, plaene, sicherungsordner=None, anzahl=5):
-    """Angehakte Pläne ausführen. Rückgabe (erledigt [(alt, neu)], fehler [(alt, text)])."""
-    from bookbench.core import library as kd
-    from bookbench.core import sync
+def dateien_verschieben(wurzel, paare):
+    """Dateien (mit .sdr daneben) unter der Wurzel verschieben: [(alt, neu)] relativ. Zwei Schritte über
+    Zwischennamen (Tauschen, Groß-/Kleinschreibung); was am Ziel scheitert, kommt an den alten Platz zurück; leere
+    Ordner verschwinden. Rückgabe (erledigt [(alt, neu)], fehler [(alt, text)]). Auch für den E-Reader
+    (device/move.py)."""
     wurzel = Path(wurzel)
-    zu_tun = [p for p in plaene if p.ok() and p.an and p.neu and p.neu != p.alt]
-    if not zu_tun:
-        return [], []
-    for datei in (wurzel / bi.ORDNER / bi.DATEI, wurzel / bi.ORDNER / sync.DATEI):
-        if sicherungsordner and datei.is_file():
-            try:
-                kd.sicherung_anlegen(datei, sicherungsordner, anzahl)
-            except OSError:
-                pass
     erledigt, fehler, zwischen = [], [], []
     marke = f"{ZWISCHEN}-{os.getpid()}-{int(time.time())}"
-    for i, p in enumerate(zu_tun):                       # Schritt 1: auf Zwischennamen
-        q = wurzel / p.alt
+    for i, (alt, neu) in enumerate(paare):              # Schritt 1: auf Zwischennamen
+        q = wurzel / alt
         z = q.with_name(f"{marke}-{i}")
         try:
             os.replace(q, z)
         except OSError as e:
-            fehler.append((p.alt, str(e)))
+            fehler.append((alt, str(e)))
             continue
         sdr = _sdr(q)
         zs = None
@@ -175,31 +167,56 @@ def ausfuehren(wurzel, plaene, sicherungsordner=None, anzahl=5):
                 os.replace(sdr, zs)
             except OSError:
                 zs = None
-        zwischen.append((p, z, zs))
-    for p, z, zs in zwischen:                           # Schritt 2: ans Ziel
-        ziel = wurzel / p.neu
+        zwischen.append((alt, neu, z, zs))
+    for alt, neu, z, zs in zwischen:                    # Schritt 2: ans Ziel
+        ziel = wurzel / neu
         try:
             ziel.parent.mkdir(parents=True, exist_ok=True)
             if ziel.exists():
-                raise OSError(f"{p.neu} exists")
+                raise OSError(f"{neu} exists")
             os.replace(z, ziel)
         except OSError as e:
             try:
-                os.replace(z, wurzel / p.alt)            # zurück an den alten Platz
+                os.replace(z, wurzel / alt)              # zurück an den alten Platz
                 if zs is not None:
-                    os.replace(zs, _sdr(wurzel / p.alt))
+                    os.replace(zs, _sdr(wurzel / alt))
             except OSError:
                 pass
-            fehler.append((p.alt, str(e)))
+            fehler.append((alt, str(e)))
             continue
         if zs is not None:
             try:
                 os.replace(zs, _sdr(ziel))
             except OSError:
                 pass
-        erledigt.append((p.alt, p.neu))
+        erledigt.append((alt, neu))
     for alt, __ in erledigt:
         _leere_ordner_weg(wurzel, (wurzel / alt).parent)
+    return erledigt, fehler
+
+
+def ausfuehren(wurzel, plaene, sicherungsordner=None, anzahl=5):
+    """Angehakte Pläne ausführen. Rückgabe (erledigt [(alt, neu)], fehler [(alt, text)]).
+    In einer Bibliothek auf dem Rechner: library.json und abgleich.json nachziehen; auf einem E-Reader (seit
+    2.6-beta3): device/move.verweise_umhaengen (Verlauf, Sammlungen, Bookshelf …)."""
+    from bookbench.core import library as kd
+    from bookbench.core import sync
+    wurzel = Path(wurzel)
+    zu_tun = [(p.alt, p.neu) for p in plaene if p.ok() and p.an and p.neu and p.neu != p.alt]
+    if not zu_tun:
+        return [], []
+    reader = _reader(wurzel)
+    if reader is not None:
+        from bookbench.device import move
+        return move.verschieben(reader, [(_unter(wurzel, reader, a), _unter(wurzel, reader, n)) for a, n in zu_tun],
+                                sicherungsordner, anzahl, ordner=wurzel)
+    for datei in (wurzel / bi.ORDNER / bi.DATEI, wurzel / bi.ORDNER / sync.DATEI):
+        if sicherungsordner and datei.is_file():
+            try:
+                kd.sicherung_anlegen(datei, sicherungsordner, anzahl)
+            except OSError:
+                pass
+    erledigt, fehler = dateien_verschieben(wurzel, zu_tun)
     if erledigt:
         paare = dict(erledigt)
         daten = bi.bibliothek_lesen(wurzel)
@@ -213,10 +230,36 @@ def ausfuehren(wurzel, plaene, sicherungsordner=None, anzahl=5):
     return erledigt, fehler
 
 
+def _unter(ordner, reader, rel):
+    """Pfad relativ zum geöffneten Ordner → relativ zur Reader-Wurzel."""
+    return (Path(ordner).resolve() / rel).relative_to(Path(reader).resolve()).as_posix()
+
+
 # ------------------------------------------------------------------------------- Rückgängig
+def _reader(wurzel):
+    from bookbench.core import reading
+    return None if bi.ist_bibliothek(wurzel) else reading._wurzel(wurzel)
+
+
 def zuletzt(wurzel):
-    z = bi.bibliothek_lesen(wurzel).get("umbenennen_zuletzt")
-    return z if isinstance(z, dict) and z.get("paare") else None
+    """Letztes Umbenennen {"stand", "paare"}: Bibliothek aus library.json, Reader aus <ko>/settings (Pfade dann
+    relativ zum geöffneten Ordner umgerechnet; was außerhalb liegt, fällt weg)."""
+    reader = _reader(wurzel)
+    if reader is None:
+        z = bi.bibliothek_lesen(wurzel).get("umbenennen_zuletzt")
+        return z if isinstance(z, dict) and z.get("paare") else None
+    from bookbench.device import move
+    z = move.zuletzt(reader)
+    if not z:
+        return None
+    o, r = Path(wurzel).resolve(), Path(reader).resolve()
+    paare = []
+    for a, n in z["paare"]:
+        try:
+            paare.append([(r / a).relative_to(o).as_posix(), (r / n).relative_to(o).as_posix()])
+        except ValueError:
+            continue
+    return {"stand": z.get("stand", ""), "paare": paare} if paare else None
 
 
 def rueckgaengig_plan(wurzel):
@@ -239,7 +282,12 @@ def rueckgaengig_plan(wurzel):
 def rueckgaengig(wurzel, sicherungsordner=None, anzahl=5):
     plaene = rueckgaengig_plan(wurzel)
     erledigt, fehler = ausfuehren(wurzel, plaene, sicherungsordner, anzahl)
-    daten = bi.bibliothek_lesen(wurzel)
-    daten.pop("umbenennen_zuletzt", None)               # Rückgängig nicht noch einmal rückgängig machen
-    bi.bibliothek_schreiben(wurzel, daten)
+    reader = _reader(wurzel)                            # Rückgängig nicht noch einmal rückgängig machen
+    if reader is not None:
+        from bookbench.device import move
+        move.zuletzt_vergessen(reader)
+    else:
+        daten = bi.bibliothek_lesen(wurzel)
+        daten.pop("umbenennen_zuletzt", None)
+        bi.bibliothek_schreiben(wurzel, daten)
     return erledigt, fehler, [p for p in plaene if not p.ok()]

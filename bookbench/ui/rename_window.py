@@ -2,9 +2,10 @@
 """
 rename_window.py - Fenster „Nach Ordnerschema umbenennen“ (seit 2.6-beta2). Logik in core/rename.py.
 
-Nur in einer Bibliothek auf dem Rechner (library.json). Bearbeiten > Nach Ordnerschema umbenennen … (alle Bücher)
-oder Rechtsklick in der Bibliothek (die gewählten). Oben das Schema (aus der Bibliothek, hier änderbar, auf Wunsch
-als Schema der Bibliothek gemerkt), darunter die Vorschau: je Buch jetziger und neuer Pfad, angehakt; was nicht
+In einer Bibliothek auf dem Rechner (library.json) und seit 2.6-beta3 direkt auf einem E-Reader (Verweise von
+KOReader zieht device/move.py nach). Bearbeiten > Nach Ordnerschema umbenennen … (alle Bücher) oder Rechtsklick
+in der Bibliothek (die gewählten). Oben das Schema (Bibliothek: ihr Schema, auf Wunsch dort gemerkt; Reader: das
+der verknüpften Bibliothek, sonst erkannt bzw. die Vorgabe wie beim Hinzufügen), darunter die Vorschau: je Buch jetziger und neuer Pfad, angehakt; was nicht
 geht (ungespeichert, unlesbar), grau mit Grund. „Umbenennen“ verschiebt die Dateien, sichert vorher library.json
 und abgleich.json und liest die Bibliothek neu ein. Rückgängig: Bearbeiten > Letztes Umbenennen rückgängig.
 
@@ -33,6 +34,9 @@ class UmbenennenFenster(QDialog):
         super().__init__(app)
         self.app = app
         self.wurzel = app.ordner
+        self.reader = kr._reader(self.wurzel)            # seit 2.6-beta3: direkt auf dem E-Reader
+        self.bib = None if self.reader is None else self._verknuepfte_bibliothek()
+        self.vorlage = self._schema()
         self.auswahl = [b for b in (buecher or []) if b in app.buecher]
         self.plaene = []
         self._still = False
@@ -42,13 +46,14 @@ class UmbenennenFenster(QDialog):
 
         z = QHBoxLayout()
         z.addWidget(QLabel(_("Folder scheme:")))
-        self.schema = QLineEdit(bi.schema(self.wurzel))
+        self.schema = QLineEdit(self.vorlage)
         self.schema.setClearButtonEnabled(True)
         self.schema.textChanged.connect(lambda __: self._timer.start(300))
         z.addWidget(self.schema, 1)
-        k = QPushButton(_("Library's scheme"))
-        k.setToolTip(_("Back to the folder scheme saved for this library (Settings > Library)"))
-        k.clicked.connect(lambda: self.schema.setText(bi.schema(self.wurzel)))
+        k = QPushButton(_("Library's scheme") if self.reader is None or self.bib else _("Usual scheme"))
+        k.setToolTip(_("Back to the folder scheme saved for this library (Settings > Library)") if self.reader is None
+                     else _("Back to the folder scheme of the linked library, or the one Bookbench detected"))
+        k.clicked.connect(lambda: self.schema.setText(self.vorlage))
         z.addWidget(k)
         lay.addLayout(z)
         self.schema_hinweis = QLabel(_("Placeholders: {liste}. A part in [ ] is left out when a placeholder in it is "
@@ -71,6 +76,7 @@ class UmbenennenFenster(QDialog):
         z.addStretch(1)
         self.merken = QCheckBox(_("Save as the library's folder scheme"))
         self.merken.setToolTip(_("New books are filed by this scheme too (Add books)"))
+        self.merken.setVisible(self.reader is None)       # auf dem Reader gibt es keine library.json
         z.addWidget(self.merken)
         lay.addLayout(z)
 
@@ -81,11 +87,16 @@ class UmbenennenFenster(QDialog):
             b.setColumnWidth(i, w)
         b.itemChanged.connect(self._haken)
         lay.addWidget(b, 1)
-        hinweis = QLabel(_("Only the files move; their content stays as it is. KOReader's data folders (.sdr) next "
-                           "to the books move with them, collections and the remembered reading state follow. "
-                           "library.json and the sync state are backed up first; Edit > Undo last renaming moves "
-                           "everything back. The e-reader keeps the old names for now: the sync shows these books as "
-                           "\"renamed on the computer\" and leaves them alone."))
+        hinweis = QLabel(_(
+            "Only the files move; their content stays as it is. KOReader's data folders (.sdr) next to the books "
+            "move with them, collections and the remembered reading state follow. library.json and the sync state "
+            "are backed up first; Edit > Undo last renaming moves everything back. The next sync offers to rename "
+            "the books on the e-reader too.") if self.reader is None else _(
+            "Renames the books directly on the e-reader. Only the files move; KOReader's data (reading position, "
+            "highlights), its history, the last opened book, collections and Bookshelf's data follow. Every "
+            "KOReader file that changes is backed up first; Edit > Undo last renaming moves everything back. If "
+            "the e-reader belongs to a library on this computer, the next sync offers to rename the books there "
+            "too."))
         hinweis.setProperty("rolle", "hinweis")
         hinweis.setWordWrap(True)
         lay.addWidget(hinweis)
@@ -106,11 +117,28 @@ class UmbenennenFenster(QDialog):
         self._timer.timeout.connect(self.planen)
         self.planen()
 
+    def _verknuepfte_bibliothek(self):
+        from bookbench.core import sync
+        from bookbench.device import device as kg
+        try:
+            return sync.verknuepft(self.app.e, kg.geraet_info(self.reader), self.reader)
+        except Exception:
+            return None
+
+    def _schema(self):
+        if self.reader is None:
+            return bi.schema(self.wurzel)
+        if self.bib is not None:
+            return bi.schema(self.bib)
+        from bookbench.ui.import_window import schema_fuer
+        return schema_fuer(self.app)[0]
+
     # ================================================================ Vorschau
     def _buecher(self):
         return self.auswahl if self.r_auswahl.isChecked() and self.auswahl else list(self.app.buecher)
 
     def planen(self):
+        self._timer.stop()                               # ein ausstehender verzögerter Lauf ist damit erledigt
         vorlage = self.schema.text().strip()
         fehler = fs.pruefen(vorlage) if vorlage else _("The folder scheme is empty.")
         self._still = True
@@ -182,7 +210,7 @@ class UmbenennenFenster(QDialog):
         try:
             erledigt, fehler = kr.ausfuehren(self.wurzel, self.plaene, self.app.e.get("sicherungsordner"),
                                              int(self.app.e.get("sicherungen_anzahl", 5) or 5))
-            if self.merken.isChecked() and vorlage != bi.schema(self.wurzel):
+            if self.reader is None and self.merken.isChecked() and vorlage != bi.schema(self.wurzel):
                 daten = bi.bibliothek_lesen(self.wurzel)
                 daten["ordnerschema"] = vorlage
                 bi.bibliothek_schreiben(self.wurzel, daten)

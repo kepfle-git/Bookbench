@@ -29,9 +29,11 @@ ZUSTAND_TEXT = {"neu_rechner": N_("new on the computer"), "neu_reader": N_("only
                 "rechner_geaendert": N_("changed on the computer"), "reader_geaendert": N_("changed on the e-reader"),
                 "konflikt": N_("changed on both sides"), "reader_geloescht": N_("deleted on the e-reader"),
                 "rechner_geloescht": N_("deleted on the computer"),
-                "rechner_umbenannt": N_("renamed on the computer")}
+                "rechner_umbenannt": N_("renamed on the computer"),
+                "reader_umbenannt": N_("renamed on the e-reader")}
 AKTION_TEXT = {"zum_reader": N_("→ to the e-reader"), "zum_rechner": N_("← to the computer"),
                "loeschen_reader": N_("Delete on the e-reader"), "loeschen_rechner": N_("Delete on the computer"),
+               "umbenennen_reader": N_("Rename on the e-reader"), "umbenennen_rechner": N_("Rename on the computer"),
                "nichts": N_("Leave as it is")}
 FELD_TEXT = {"titel": N_("Title"), "autoren": N_("Authors"), "autor_sort": N_("Author sort"), "reihe": N_("Series"),
              "nummer": N_("Number"), "verlag": N_("Publisher"), "sprache": N_("Language"), "isbn": N_("ISBN"),
@@ -227,9 +229,12 @@ class AbgleichTeil:
                                       "the computer too, or put it back on the e-reader."),
                 "rechner_geloescht": _("Was synced before and has since been deleted on the computer. Delete it on "
                                        "the e-reader too (its KOReader data stays), or bring it back."),
-                "rechner_umbenannt": _("Renamed on the computer by the folder scheme; on the e-reader it is still "
-                                       "{alt}. Bookbench leaves it there for now, so KOReader keeps its reading "
-                                       "data.").format(alt=e.alt or ""),
+                "rechner_umbenannt": _("Renamed on the computer (old name: {alt}). Rename it on the e-reader too: "
+                                       "the file is moved together with KOReader's data (reading position, "
+                                       "highlights), history and collections, nothing is copied.")
+                                     .format(alt=e.alt or ""),
+                "reader_umbenannt": _("Renamed on the e-reader (old name: {alt}). Rename it on the computer too; "
+                                      "collections and the remembered reading state follow.").format(alt=e.alt or ""),
                 }.get(e.zustand, "")
 
     def _ab_details_text(self, e, u):

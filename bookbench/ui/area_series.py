@@ -475,7 +475,8 @@ class ReihenBereich(Bereich):
         if x is not None:
             standard = self.app.e.get("buch_oeffnen") or "kapitel"
             for k, text in self.app.oeffnen_ziele():
-                a = m.addAction(_("Open in {ziel}").format(ziel=_(text)) if k != "koreader" else _("Start in KOReader"),
+                a = m.addAction(_("Open in {ziel}").format(ziel=_(text))
+                                if k != "koreader" else _("Start in the KOReader window"),
                                 lambda k=k: self.app.buch_oeffnen(x, k))
                 if k == standard:
                     f = a.font()

@@ -58,9 +58,9 @@ class EinstellungsDialog(QDialog):
         ("cover", "buecher", N_("Covers"), N_("Inserting and marking covers")),
         ("cover_nachschlagen", "cover", N_("Looking up covers"), N_("Sources and which images count")),
         ("metadaten", "buecher", N_("Metadata and Calibre"), N_("Own fields from Calibre columns, comparing with Calibre")),
-        ("geraet", "", N_("Device"), N_("E-reader and preview")),
+        ("geraet", "", N_("Device"), N_("E-reader and KOReader")),
         ("kobo", "geraet", N_("E-reader"), N_("Detection, copying dictionaries, ejecting")),
-        ("vorschau", "geraet", N_("Preview"), N_("Desktop KOReader and the device shown")),
+        ("vorschau", "geraet", N_("KOReader"), N_("Desktop KOReader and the device shown")),
         ("online", "", N_("Online services"), N_("Google Books key, Claude API: key, model, cost estimate, GitHub token")),
         ("erweitert", "", N_("Advanced"), N_("Files of the program, cache, export, reset")),
     )
@@ -246,8 +246,8 @@ class EinstellungsDialog(QDialog):
         f.abschnitt(_("Library"))
         f.text(_("Double-click on a book opens it in:"))
         f.auswahl("buch_oeffnen", [(k, _(t)) for k, t in self.app.oeffnen_ziele()],
-                  _("Right-click on a book offers all of them. KOReader: selects the book in the Preview and "
-                    "starts the desktop KOReader with it."), wert=self._w("buch_oeffnen"))
+                  _("Right-click on a book offers all of them. KOReader window: selects the book in the KOReader "
+                    "area and starts the desktop KOReader with it."), wert=self._w("buch_oeffnen"))
         f.abschnitt(_("Sidebar"))
         f.schalter("navi_ausgeklappt", _("Sidebar expanded"),
                    _("With names and counters; collapsed only the symbols. Ctrl+B switches at any time."),
@@ -822,7 +822,7 @@ class EinstellungsDialog(QDialog):
                    _("Only if something was written to the e-reader in this session."), self._w("auswerfen_erinnern"))
 
     def _seite_vorschau(self, f):
-        f.ueberschrift(_("Preview"))
+        f.ueberschrift(_("KOReader"))
         f.feld("koreader_pfad", _("Desktop KOReader (optional)"),
                _("Empty: searched for (koreader in PATH, AppImage in ~/Applications or ~/Downloads, "
                  "Flatpak). Only fill in if it is somewhere else. flatpak: always the Flatpak "

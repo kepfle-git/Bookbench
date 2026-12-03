@@ -8,7 +8,7 @@ preview/workbench.py, hier nur die Oberfläche.
   Kopf      gefundener KOReader, sonst ein Hinweis zur Installation
   links     Unterseiten (in der Seitenleiste unter Vorschau): Ansicht (Leseseite/Startbildschirm, Buch,
             Blättern, aufklappbar Profil, Gerät, Fenstergröße, KOReaders Ausgabe), Schrift und Ränder,
-            Sperrbildschirm, Patches, je Plugin im Profil eine Seite (Bookends, Bookshelf). Ohne Profil
+            Sperrbildschirm, je Plugin im Profil eine Seite (Bookends, Bookshelf). Ohne Profil
             gibt es nur die Ansicht.
   rechts    das Bild von KOReader, eingepasst: Klick links/rechts blättert, auf dem Startbildschirm tippt
             er; Strg+Klick tippt, Rechtsklick drückt lange, Ziehen wischt, Mausrad blättert bzw. wischt
@@ -46,7 +46,8 @@ TAKT = 50                                        # ms, Ereignisse der Werkbank a
 BLINDTEXT = "blindtext"                          # Kennung in der Buchauswahl
 WISCHEN_AB = 24                                  # so viele Pixel gezogen gilt als Wischen statt Klick
 HILFE = {"bookends": "vorschau_bookends", "bookshelf": "vorschau_bookshelf", "lesen": "vorschau_lesen",
-         "patches": "vorschau_patches", "sperrbildschirm": "vorschau_sperrbildschirm"}
+         "sperrbildschirm": "vorschau_sperrbildschirm"}
+TEILE = {"patches": N_("Patches"), "plugins": N_("Plugins")}       # Änderungen aus dem Bereich Erweiterungen
 
 
 def installieren_text():
@@ -56,7 +57,7 @@ def installieren_text():
             "  •  Flatpak: flatpak install flathub rocks.koreader.KOReader\n"
             "  •  " + _("AppImage from github.com/koreader/koreader/releases into ~/Applications or ~/Downloads, "
                        "or \"Choose KOReader …\" below") + "\n" +
-            _("Then \"Find KOReader\" in the Preview menu."))
+            _("Then \"Find KOReader\" in the KOReader menu."))
 
 
 def _datum(iso):
@@ -158,7 +159,7 @@ class _Bild(QWidget):
 
 class VorschauBereich(Bereich):
     kennung = "vorschau"
-    titel = N_("Preview")
+    titel = N_("KOReader")
     symbol = "vorschau"
 
     def __init__(self, app):
@@ -189,7 +190,7 @@ class VorschauBereich(Bereich):
         from bookbench.ui import workbench_reader as kwr
         from bookbench.ui import workbench_sleep as kws
         self.plugin_seiten = {"lesen": kwr.LesenSeite(self), "sperrbildschirm": kws.SperrSeite(self),
-                              "patches": kwr.PatchSeite(self), kpl.BOOKENDS: kwp.BookendsSeite(self),
+                              kpl.BOOKENDS: kwp.BookendsSeite(self),
                               kpl.BOOKSHELF: kwp.BookshelfSeite(self)}
         self.koreader_suchen(still=True)
         self._sichtbar_berechnen()
@@ -357,7 +358,7 @@ class VorschauBereich(Bereich):
     def _sichtbar_berechnen(self):
         sichtbar = set(kpl.erkennen(self.profil))
         if kv.profil_stand(self.profil)["vorhanden"]:
-            sichtbar |= {"lesen", "sperrbildschirm", "patches"}
+            sichtbar |= {"lesen", "sperrbildschirm"}
         self._sichtbar = sichtbar & set(self.plugin_seiten)
         if self.unterseite_name not in self._sichtbar | {"ansicht"}:
             self.unterseite_name = "ansicht"
@@ -466,11 +467,12 @@ class VorschauBereich(Bereich):
                         "copy.")), None]
         seite = self.plugin_seite()
         rueckweg = ("sichern", _("To the e-reader …"), self.auf_den_reader,
-                    _("Write what is changed in the preview profile to the connected e-reader (with a backup before) "
+                    _("Write what is changed in the KOReader profile to the connected e-reader (with a backup before) "
                       "- you choose what"))
         if seite:
             return eintraege + [("uebernehmen", _("Save to profile"), seite.speichern,
-                                 _("Keep the changes in the preview profile (until now they only show in the picture)")),
+                                 _("Keep the changes in the KOReader profile (until now they only show in the "
+                                   "picture)")),
                                 ("rueckgaengig", _("Discard"), seite.verwerfen, _("Back to what is in the profile")),
                                 None, rueckweg]
         return eintraege + [("uebernehmen", _("From the e-reader"), self.vom_kobo,
@@ -482,7 +484,7 @@ class VorschauBereich(Bereich):
                             rueckweg]
 
     def menue(self, leiste):
-        m = leiste.addMenu(_("Preview"))
+        m = leiste.addMenu(_("KOReader"))
         for eintrag in ((_("Open in KOReader"), self.starten),
                         (_("Changes from the KOReader window …"), self.fenster_aenderungen),
                         (_("Restart the workbench"), self.werkbank_starten),
@@ -655,7 +657,7 @@ class VorschauBereich(Bereich):
             k.setText(f"{_(kv.GROESSE_TEXT[name])} ({w} × {h}, {dpi} dpi)")
         woher = {"eigen": _("own size from the settings"), "einstellung": _("chosen in the settings"),
                  "profil": _("device of the profile"), "kobo": _("connected e-reader"),
-                 "standard": _("⚠ device unknown, standard size - choose it in Settings > Preview")}[bs["quelle"]]
+                 "standard": _("⚠ device unknown, standard size - choose it in Settings > KOReader")}[bs["quelle"]]
         self.geraet_text.setText(_(
             "{name}: {w} × {h} pixels, {dpi} dpi, {farbe} ({woher}). The workbench always renders at full size and "
             "fits the picture into the area.").format(
@@ -791,6 +793,10 @@ class VorschauBereich(Bereich):
             if e["art"] == "bereit":
                 for seite in self.plugin_seiten.values():
                     seite.nach_start()
+                ext = self.app.bereich_obj("erweiterungen")      # ⚠ bei Patches, die in der Werkbank scheitern
+                if ext is not None and ext.baum is not None:
+                    for ms in (300, 1800):                         # späte Patches laufen erst nach "ready"
+                        self._spaeter(ms, ext.einlesen)
                 wb.bild()
                 if wb.modus == "bibliothek":           # Cover liest KOReader im Hintergrund nach und nach aus
                     for ms in (1500, 4000, 8000, 15000):
@@ -962,7 +968,8 @@ class VorschauBereich(Bereich):
         if geaendert and not dialogs.frage(self.app, self.name(), _(
                 "Bookbench has changed {liste} in the profile, and these changes are not on the e-reader yet. Taking "
                 "the profile again replaces them. Continue?").format(
-                liste=", ".join(self.plugin_seiten[n].name() if n in self.plugin_seiten else n for n in geaendert))):
+                liste=", ".join(self.plugin_seiten[n].name() if n in self.plugin_seiten
+                                else _(TEILE.get(n, n)) for n in geaendert))):
             return False
         return True
 
@@ -973,6 +980,9 @@ class VorschauBereich(Bereich):
         seite = self.plugin_seite()
         if seite is not None:
             seite.neu_laden()
+        ext = self.app.bereich_obj("erweiterungen")
+        if ext is not None and ext.baum is not None:
+            ext.einlesen()
         self.werkbank_starten(still=True)
 
     def aus_sicherung(self):
@@ -1100,7 +1110,7 @@ class VorschauBereich(Bereich):
         n = self.protokoll_zeigen()
         text = _("KOReader closed") + (" " + _("(exit code {code})").format(code=code) if code else "")
         if n:
-            text += ", " + _("{n} warnings/errors in the output (Preview > Profile, device and output)").format(n=n)
+            text += ", " + _("{n} warnings/errors in the output (KOReader > Profile, device and output)").format(n=n)
         self.app.status.set(text + ".")
         grund = kv.absturz_grund(self._protokoll_ordner or self.profil, self.befund) if code else None
         if not grund:

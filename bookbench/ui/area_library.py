@@ -336,7 +336,8 @@ class BibliothekBereich(Bereich):
         standard = self.app.e.get("buch_oeffnen") or "kapitel"
         m = QMenu(self.tabelle)
         for k, text in self.app.oeffnen_ziele():
-            a = m.addAction(_("Open in {ziel}").format(ziel=_(text)) if k != "koreader" else _("Start in KOReader"),
+            a = m.addAction(_("Open in {ziel}").format(ziel=_(text))
+                            if k != "koreader" else _("Start in the KOReader window"),
                             lambda k=k: self.app.buch_oeffnen(b, k))
             if k == standard:
                 a.setShortcut(QKeySequence(Qt.Key_Return))       # zeigt "Eingabe" als Hinweis auf den Doppelklick

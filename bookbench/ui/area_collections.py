@@ -397,7 +397,7 @@ class SammlungenBereich(Bereich):
                                 "on the e-reader (Install patch).")
             elif self.ort == "bibliothek":
                 text += " " + _("Stories, series and covers of collections need the patch 2-bookbench-collections on "
-                                "the e-reader (Preview > Patches, or open the e-reader here and install it).")
+                                "the e-reader (Extensions, or open the e-reader here and install it).")
         self.ort_text.setText(text)
         self.k_patch.setVisible(self.ort == "reader" and not self._patch_da() and self._braucht_patch())
         self.k_neu.setEnabled(self.ort is not None and not self.fehler)
@@ -762,7 +762,8 @@ class SammlungenBereich(Bereich):
         x = getattr(it, "buch", None)
         if x is not None and len(self._gewaehlte_indizes()) == 1:
             for k, text in self.app.oeffnen_ziele():
-                m.addAction(_("Open in {ziel}").format(ziel=_(text)) if k != "koreader" else _("Start in KOReader"),
+                m.addAction(_("Open in {ziel}").format(ziel=_(text))
+                            if k != "koreader" else _("Start in the KOReader window"),
                             lambda k=k: self.app.buch_oeffnen(x, k))
             m.addAction(_("Show in Library"), lambda: (self.app.bereich_zeigen("bibliothek"),
                                                         self.app.bibliothek.auswaehlen(x)))

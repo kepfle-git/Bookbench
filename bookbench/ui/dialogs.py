@@ -12,6 +12,7 @@ KDE-Dialog, unter Windows der Explorer-Dialog.
   datei_oeffnen(eltern, titel, start="", typen=None)   -> Pfad oder ""
   datei_speichern(eltern, titel, start="", typen=None) -> Pfad oder ""
   eingabe(eltern, titel, text, vorgabe="")       -> Text oder None
+  auswahl(eltern, titel, text, punkte, start=0)  -> Index oder None
 
 typen wie bei tkinter: [("JSON", "*.json"), (_("Images"), "*.jpg *.png")]; "Alle Dateien" hängt Qt
 nicht von selbst an, deshalb hier.
@@ -90,3 +91,9 @@ def datei_speichern(eltern, titel, start="", typen=None):
 def eingabe(eltern, titel, text, vorgabe=""):
     t, ok = QInputDialog.getText(eltern, titel, text, text=vorgabe)
     return t if ok else None
+
+
+def auswahl(eltern, titel, text, punkte, start=0):
+    """Eine Wahl aus einer Liste -> Index oder None (Abbrechen)."""
+    t, ok = QInputDialog.getItem(eltern, titel, text, list(punkte), start, False)
+    return list(punkte).index(t) if ok and t in punkte else None

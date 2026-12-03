@@ -115,8 +115,8 @@ class TransferFenster(QDialog):
         if not self.eintraege:
             self.kopf.setText(_("Nothing to transfer: the profile matches the e-reader.") + "\n" + basis)
         else:
-            self.kopf.setText(ngettext("{n} difference between the preview profile and the e-reader.",
-                                       "{n} differences between the preview profile and the e-reader.",
+            self.kopf.setText(ngettext("{n} difference between the KOReader profile and the e-reader.",
+                                       "{n} differences between the KOReader profile and the e-reader.",
                                        len(self.eintraege)).format(n=len(self.eintraege)) + "\n" + basis)
         self.hinweis.setText(_("Before writing, the KOReader settings of the e-reader are backed up (E-reader area > "
                                "backups). KOReader reads the files at its next start - eject the e-reader afterwards. "

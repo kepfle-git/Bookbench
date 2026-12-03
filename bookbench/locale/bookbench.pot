@@ -47,7 +47,7 @@ msgstr ""
 msgid "Close library"
 msgstr ""
 
-#: app.py:245 app.py:388 app.py:660 app.py:687
+#: app.py:245 app.py:388 app.py:661 app.py:688
 msgid "Save"
 msgstr ""
 
@@ -67,7 +67,7 @@ msgstr ""
 msgid "Settings …"
 msgstr ""
 
-#: app.py:253 app.py:1427 area_preview.py:917
+#: app.py:253 app.py:1428 area_preview.py:923
 msgid "Quit"
 msgstr ""
 
@@ -131,7 +131,7 @@ msgstr ""
 msgid "Show cover large"
 msgstr ""
 
-#: app.py:282 area_library.py:361
+#: app.py:282 area_library.py:362
 msgid "Remove advert text …"
 msgstr ""
 
@@ -163,7 +163,7 @@ msgstr ""
 msgid "Fill metadata gaps from Calibre"
 msgstr ""
 
-#: app.py:294 area_preview.py:252 area_preview.py:378 workbench_shelves.py:48
+#: app.py:294 area_preview.py:253 area_preview.py:379 workbench_shelves.py:48
 msgid "View"
 msgstr ""
 
@@ -245,348 +245,348 @@ msgstr ""
 msgid "Metadata"
 msgstr ""
 
-#: app.py:518 area_preview.py:161 area_preview.py:485 help_topics.py:887 help_topics.py:1304 settings.py:63
-msgid "Preview"
+#: app.py:519 area_preview.py:203
+msgid "KOReader workbench"
 msgstr ""
 
-#: app.py:519
-msgid "KOReader (start the preview)"
+#: app.py:520
+msgid "KOReader window (start)"
 msgstr ""
 
-#: app.py:526
+#: app.py:527
 msgid "Open books folder"
 msgstr ""
 
-#: app.py:536 app.py:707 app.py:908 app.py:976 app.py:1087 app.py:1153
+#: app.py:537 app.py:708 app.py:909 app.py:977 app.py:1088 app.py:1154
 msgid "Still running: {arbeit}."
 msgstr ""
 
-#: app.py:543
+#: app.py:544
 msgid "Reading"
 msgstr ""
 
-#: app.py:556
+#: app.py:557
 msgid "Reading books … {i}/{n}"
 msgstr ""
 
-#: app.py:601
+#: app.py:602
 msgid ""
 "The backup folder is inside the books folder - better put it elsewhere "
 "(Settings)."
 msgstr ""
 
-#: app.py:604
+#: app.py:605
 msgid "Calibre data for {n} book ({ordner})."
 msgid_plural "Calibre data for {n} books ({ordner})."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:606
+#: app.py:607
 msgid "metadata.calibre found, but it matches no book."
 msgstr ""
 
-#: app.py:612 import_window.py:424
+#: app.py:613 import_window.py:424
 msgid "{n} book added."
 msgid_plural "{n} books added."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:614
+#: app.py:615
 msgid "{n} book read."
 msgid_plural "{n} books read."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:615
+#: app.py:616
 msgid "{n} not readable."
 msgstr ""
 
-#: app.py:631
+#: app.py:632
 msgid "Library closed."
 msgstr ""
 
-#: app.py:640
+#: app.py:641
 msgid ""
 "The folder {ordner} is no longer reachable (e-reader ejected or "
 "unplugged?). Nothing was saved."
 msgstr ""
 
-#: app.py:642
+#: app.py:643
 msgid "{n} book file is missing, e.g. {datei}. Nothing was saved."
 msgid_plural "{n} book files are missing, e.g. {datei}. Nothing was saved."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:645
+#: app.py:646
 msgid ""
 "The changes are kept as long as Bookbench is open. Connect the e-reader "
 "again and save, or discard them with Reload."
 msgstr ""
 
-#: app.py:654
+#: app.py:655
 msgid "Nothing to save."
 msgstr ""
 
-#: app.py:654
+#: app.py:655
 msgid "{n} book with changes not yet applied."
 msgid_plural "{n} books with changes not yet applied."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:661
+#: app.py:662
 msgid "Not saved: the books are not reachable."
 msgstr ""
 
-#: app.py:687
+#: app.py:688
 msgid "Not saved:"
 msgstr ""
 
-#: app.py:688
+#: app.py:689
 msgid "{n} book saved, backups in {ordner}."
 msgid_plural "{n} books saved, backups in {ordner}."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:690
+#: app.py:691
 msgid "{n} with changes not yet applied."
 msgstr ""
 
-#: app.py:698 calibre_import.py:107 updates.py:133
+#: app.py:699 calibre_import.py:107 updates.py:149
 msgid "Changes"
 msgstr ""
 
-#: app.py:698
+#: app.py:699
 msgid "{n} book has unsaved changes. Discard them?"
 msgid_plural "{n} books have unsaved changes. Discard them?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:716
+#: app.py:717
 msgid "error ({fehler})"
 msgstr ""
 
-#: app.py:749 area_chapters.py:370
+#: app.py:750 area_chapters.py:370
 msgid "Apply: choose a book in the Table of contents or Metadata area."
 msgstr ""
 
-#: app.py:829
+#: app.py:830
 msgid "Move to series"
 msgid_plural "Move {n} books to series"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:845
+#: app.py:846
 msgid "Remove from series"
 msgstr ""
 
-#: app.py:846
+#: app.py:847
 msgid "Other series or numbering …"
 msgstr ""
 
-#: app.py:905
+#: app.py:906
 msgid "Look up: choose a book in the Metadata area."
 msgstr ""
 
-#: app.py:923 app.py:1012 help_topics.py:513
+#: app.py:924 app.py:1013 help_topics.py:513
 msgid "Looking up blurbs"
 msgstr ""
 
-#: app.py:937 blurb_compare_window.py:358 lookup_window.py:240
+#: app.py:938 blurb_compare_window.py:358 lookup_window.py:240
 msgid "{n} hit"
 msgid_plural "{n} hits"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:940 blurb_compare_window.py:413 blurb_lookup.py:150
+#: app.py:941 blurb_compare_window.py:413 blurb_lookup.py:150
 msgid "API error ({fehler})"
 msgstr ""
 
-#: app.py:942 blurb_lookup.py:170
+#: app.py:943 blurb_lookup.py:170
 msgid "Claude was not asked (no API key)."
 msgstr ""
 
-#: app.py:946
+#: app.py:947
 msgid "no other blurb found."
 msgstr ""
 
-#: app.py:950 app.py:1024
+#: app.py:951 app.py:1025
 msgid "blurb found ({quelle}), not yet applied."
 msgstr ""
 
-#: app.py:953
+#: app.py:954
 msgid "{n} blurb found - choose in the window."
 msgid_plural "{n} blurbs found - choose in the window."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:969
+#: app.py:970
 msgid "All books have a blurb."
 msgstr ""
 
-#: app.py:985 blurb_panel.py:39 cover_panel.py:129 cover_panel.py:194
+#: app.py:986 blurb_panel.py:39 cover_panel.py:129 cover_panel.py:194
 msgid "Look up"
 msgstr ""
 
-#: app.py:989
+#: app.py:990
 msgid "Look up all"
 msgstr ""
 
-#: app.py:990
+#: app.py:991
 msgid "{n} book without a blurb."
 msgid_plural "{n} books without a blurb."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:991
+#: app.py:992
 msgid ""
 "The free sources are asked first; Claude only for what they do not have."
 msgstr ""
 
-#: app.py:993
+#: app.py:994
 msgid "At most {n} book goes to Claude: up to about {kosten} $."
 msgid_plural "At most {n} books go to Claude: up to about {kosten} $."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:996
+#: app.py:997
 msgid "Start?"
 msgstr ""
 
-#: app.py:1027
+#: app.py:1028
 msgid "no blurb found."
 msgstr ""
 
-#: app.py:1038 app.py:1052 app.py:1066 app.py:1079
+#: app.py:1039 app.py:1053 app.py:1067 app.py:1080
 msgid "Open a library first."
 msgstr ""
 
-#: app.py:1083
+#: app.py:1084
 msgid ""
 "Renaming by folder scheme works in a library on this computer (File > New "
 "library from e-reader …) or on an e-reader, not in a loose folder."
 msgstr ""
 
-#: app.py:1108
+#: app.py:1109
 msgid "Nothing to undo: no renaming remembered in this library."
 msgstr ""
 
-#: app.py:1111
+#: app.py:1112
 msgid ""
 "Save or discard the unsaved changes first (the library is read in again)."
 msgstr ""
 
-#: app.py:1114
+#: app.py:1115
 msgid "Undo last renaming"
 msgstr ""
 
-#: app.py:1114
+#: app.py:1115
 msgid "Move {n} book back to where it was before the renaming of {stand}?"
 msgid_plural "Move {n} books back to where they were before the renaming of {stand}?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:1121
+#: app.py:1122
 msgid "{n} book moved back."
 msgid_plural "{n} books moved back."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:1123
+#: app.py:1124
 msgid "{n} not (moved or deleted since, or the old place is taken)."
 msgid_plural "{n} not (moved or deleted since, or the old place is taken)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:1149
+#: app.py:1150
 msgid ""
 "Open a library first (File > Open folder) or create one on this computer "
 "(File > New library from e-reader …), then add books."
 msgstr ""
 
-#: app.py:1184 app.py:1195 app.py:1201 app.py:1228 app.py:1239
+#: app.py:1185 app.py:1196 app.py:1202 app.py:1229 app.py:1240
 msgid "New library from e-reader"
 msgstr ""
 
-#: app.py:1184
+#: app.py:1185
 msgid ""
 "No e-reader found. Connect it (USB), wait until it shows up in the E-reader "
 "area, then try again."
 msgstr ""
 
-#: app.py:1188
+#: app.py:1189
 msgid "Folder for the new library (empty, or a library from before)"
 msgstr ""
 
-#: app.py:1196 device_sync.py:325
+#: app.py:1197 device_sync.py:325
 msgid "Choose a folder on this computer, not on the e-reader."
 msgstr ""
 
-#: app.py:1201
+#: app.py:1202
 msgid ""
 "The folder {ordner} is not empty. Copy the books into it anyway? Existing "
 "files with the same name are only overwritten if they differ."
 msgstr ""
 
-#: app.py:1213
+#: app.py:1214
 msgid "Copying books from the e-reader … {i}/{n}"
 msgstr ""
 
-#: app.py:1226
+#: app.py:1227
 msgid "{n} file could not be copied:"
 msgid_plural "{n} files could not be copied:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:1229
+#: app.py:1230
 msgid ""
 "Library created in {ordner}: {k} copied, {u} already there. Folder scheme: "
 "{v} ({t} of {g} books match)."
 msgstr ""
 
-#: app.py:1244
+#: app.py:1245
 msgid "Open a folder with books first, then import from Calibre."
 msgstr ""
 
-#: app.py:1255 area_metadata.py:894
+#: app.py:1256 area_metadata.py:894
 msgid "The Calibre comparison is switched off (Settings > Books > Calibre)."
 msgstr ""
 
-#: app.py:1263
+#: app.py:1264
 msgid ""
 "No metadata.calibre found (it is in the root folder of the e-reader when "
 "Calibre transfers the books). Open the folder on the e-reader or copy the "
 "file into the books folder."
 msgstr ""
 
-#: app.py:1278
+#: app.py:1279
 msgid ""
 "Taken from Calibre: {reihen} series, {texte} blurbs - not yet saved "
 "(Ctrl+S)."
 msgstr ""
 
-#: app.py:1280
+#: app.py:1281
 msgid "Nothing to take from Calibre; the EPUBs already have everything."
 msgstr ""
 
-#: app.py:1319
+#: app.py:1320
 msgid "Filtered: {marke}"
 msgstr ""
 
-#: app.py:1355 blurb_compare_window.py:255
+#: app.py:1356 blurb_compare_window.py:255
 msgid "Language: {sprache}"
 msgstr ""
 
-#: app.py:1378
+#: app.py:1379
 msgid "Settings saved. Chapter settings apply after reloading (F5)."
 msgstr ""
 
-#: app.py:1427
+#: app.py:1428
 msgid "{n} book has unsaved changes. Quit anyway?"
 msgid_plural "{n} books have unsaved changes. Quit anyway?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:1477
+#: app.py:1478
 msgid "books folder to open"
 msgstr ""
 
@@ -762,7 +762,7 @@ msgstr ""
 msgid "Rename …"
 msgstr ""
 
-#: area_collections.py:114 area_collections.py:612 area_extensions.py:434 settings.py:530 settings.py:716 workbench_plugins.py:350
+#: area_collections.py:114 area_collections.py:612 area_extensions.py:613 settings.py:530 settings.py:716 workbench_plugins.py:350
 msgid "Delete"
 msgstr ""
 
@@ -792,15 +792,15 @@ msgstr ""
 msgid "Read status"
 msgstr ""
 
-#: area_collections.py:175 area_collections.py:770
+#: area_collections.py:175 area_collections.py:771
 msgid "Move up"
 msgstr ""
 
-#: area_collections.py:177 area_collections.py:771
+#: area_collections.py:177 area_collections.py:772
 msgid "Move down"
 msgstr ""
 
-#: area_collections.py:181 area_collections.py:772 area_dictionary.py:471 area_metadata.py:52 workbench_plugins.py:1731 workbench_plugins.py:1922
+#: area_collections.py:181 area_collections.py:773 area_dictionary.py:471 area_metadata.py:52 workbench_plugins.py:1731 workbench_plugins.py:1922
 msgid "Remove"
 msgstr ""
 
@@ -860,7 +860,7 @@ msgstr ""
 msgid "This book has no cover."
 msgstr ""
 
-#: area_collections.py:339 area_collections.py:606 area_collections.py:790
+#: area_collections.py:339 area_collections.py:606 area_collections.py:791
 msgid "New collection …"
 msgstr ""
 
@@ -903,8 +903,8 @@ msgstr ""
 #: area_collections.py:399
 msgid ""
 "Stories, series and covers of collections need the patch "
-"2-bookbench-collections on the e-reader (Preview > Patches, or open the "
-"e-reader here and install it)."
+"2-bookbench-collections on the e-reader (Extensions, or open the e-reader "
+"here and install it)."
 msgstr ""
 
 #: area_collections.py:430
@@ -987,28 +987,28 @@ msgid "Story “{titel}” added."
 msgstr ""
 
 #: area_collections.py:765 area_library.py:339 area_series.py:478
-msgid "Start in KOReader"
-msgstr ""
-
-#: area_collections.py:765 area_library.py:339 area_series.py:478
 msgid "Open in {ziel}"
 msgstr ""
 
-#: area_collections.py:767 area_series.py:484 duplicates_window.py:69
+#: area_collections.py:766 area_library.py:340 area_series.py:479
+msgid "Start in the KOReader window"
+msgstr ""
+
+#: area_collections.py:768 area_series.py:485 duplicates_window.py:69
 msgid "Show in Library"
 msgstr ""
 
-#: area_collections.py:780
+#: area_collections.py:781
 msgid "Add to collection"
 msgid_plural "Add {n} books to collection"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_collections.py:784
+#: area_collections.py:785
 msgid "Collections need a library on this computer or the e-reader."
 msgstr ""
 
-#: area_device.py:36 device.py:87 help_topics.py:1135 settings.py:84 settings.py:800 settings.py:886
+#: area_device.py:36 device.py:87 help_topics.py:1141 settings.py:84 settings.py:800 settings.py:886
 msgid "Settings"
 msgstr ""
 
@@ -1052,11 +1052,11 @@ msgstr ""
 msgid "before writing from the preview"
 msgstr ""
 
-#: area_device.py:59 area_device.py:215 area_extensions.py:33 device_sync.py:91 help_topics.py:764 help_topics.py:1291
+#: area_device.py:59 area_device.py:215 area_extensions.py:41 device_sync.py:91 help_topics.py:764 help_topics.py:1297
 msgid "E-reader"
 msgstr ""
 
-#: area_device.py:110 help_topics.py:847
+#: area_device.py:110 help_topics.py:871
 msgid "Backups of the KOReader settings"
 msgstr ""
 
@@ -1064,7 +1064,7 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
-#: area_device.py:121 area_preview.py:326 settings.py:61
+#: area_device.py:121 area_preview.py:327 settings.py:61
 msgid "Device"
 msgstr ""
 
@@ -1244,7 +1244,7 @@ msgstr ""
 msgid "{frei} of {gesamt} free"
 msgstr ""
 
-#: area_device.py:408 area_device.py:530 area_preview.py:510 area_preview.py:944 transfer_window.py:202
+#: area_device.py:408 area_device.py:530 area_preview.py:512 area_preview.py:950 transfer_window.py:202
 msgid "No e-reader connected."
 msgstr ""
 
@@ -1254,7 +1254,7 @@ msgid ""
 "the device (KOReader: USB mass storage). It is detected automatically."
 msgstr ""
 
-#: area_device.py:418 area_preview.py:649
+#: area_device.py:418 area_preview.py:651
 msgid "Folder: {ordner}"
 msgstr ""
 
@@ -1464,7 +1464,7 @@ msgstr ""
 msgid "StarDict folder"
 msgstr ""
 
-#: area_dictionary.py:46 area_dictionary.py:1116 area_preview.py:638 sleep_screen.py:32
+#: area_dictionary.py:46 area_dictionary.py:1116 area_preview.py:640 sleep_screen.py:32
 msgid "none"
 msgstr ""
 
@@ -1560,7 +1560,7 @@ msgid ""
 "e-reader."
 msgstr ""
 
-#: area_dictionary.py:245 area_extensions.py:99
+#: area_dictionary.py:245 area_extensions.py:130 area_extensions.py:638
 msgid "Show:"
 msgstr ""
 
@@ -1636,7 +1636,7 @@ msgstr ""
 msgid "Apply the entry (Ctrl+Enter); it goes into the dictionary with Build"
 msgstr ""
 
-#: area_dictionary.py:464 area_dictionary.py:492 area_metadata.py:417 area_metadata.py:777 area_preview.py:474
+#: area_dictionary.py:464 area_dictionary.py:492 area_metadata.py:417 area_metadata.py:777 area_preview.py:476
 msgid "Discard"
 msgstr ""
 
@@ -2131,270 +2131,380 @@ msgstr ""
 msgid "Properties saved."
 msgstr ""
 
-#: area_extensions.py:33
-msgid "Preview profile"
+#: area_extensions.py:41
+msgid "KOReader profile"
 msgstr ""
 
-#: area_extensions.py:34
+#: area_extensions.py:42
 msgid "Patch"
 msgstr ""
 
-#: area_extensions.py:34
+#: area_extensions.py:42 area_extensions.py:767
 msgid "Plugin"
 msgstr ""
 
-#: area_extensions.py:35 updates.py:115
+#: area_extensions.py:43 updates.py:131
 msgid "Update available"
 msgstr ""
 
-#: area_extensions.py:35
+#: area_extensions.py:43
 msgid "Up to date"
 msgstr ""
 
-#: area_extensions.py:35
+#: area_extensions.py:43
 msgid "Check failed"
 msgstr ""
 
-#: area_extensions.py:36
+#: area_extensions.py:44
 msgid "Not checked"
 msgstr ""
 
-#: area_extensions.py:37 workbench_plugins.py:362 workbench_shelves.py:44
+#: area_extensions.py:45 area_extensions.py:46 workbench_plugins.py:362 workbench_shelves.py:44
 msgid "Name"
 msgstr ""
 
-#: area_extensions.py:37
+#: area_extensions.py:45 area_extensions.py:46
 msgid "Kind"
 msgstr ""
 
-#: area_extensions.py:37
+#: area_extensions.py:45
+msgid "Stage"
+msgstr ""
+
+#: area_extensions.py:45
 msgid "Place"
 msgstr ""
 
-#: area_extensions.py:37
+#: area_extensions.py:45
 msgid "On"
 msgstr ""
 
-#: area_extensions.py:37 workbench_shelves.py:24
+#: area_extensions.py:45 workbench_shelves.py:24
 msgid "Source"
 msgstr ""
 
-#: area_extensions.py:37 device_sync.py:91
+#: area_extensions.py:45 device_sync.py:91
 msgid "State"
 msgstr ""
 
-#: area_extensions.py:43
+#: area_extensions.py:46 plugins.py:643 workbench_plugins.py:362
+msgid "Description"
+msgstr ""
+
+#: area_extensions.py:46
+msgid "Stars"
+msgstr ""
+
+#: area_extensions.py:46
+msgid "Last change"
+msgstr ""
+
+#: area_extensions.py:46 area_extensions.py:116
+msgid "Installed"
+msgstr ""
+
+#: area_extensions.py:52
 msgid "Extensions"
 msgstr ""
 
-#: area_extensions.py:91
+#: area_extensions.py:117
+msgid "Catalog"
+msgstr ""
+
+#: area_extensions.py:122
 msgid "Place:"
 msgstr ""
 
-#: area_extensions.py:93
+#: area_extensions.py:124
 msgid "All places"
 msgstr ""
 
-#: area_extensions.py:101 transfer_window.py:53 workbench_plugins.py:1461
+#: area_extensions.py:132 area_extensions.py:640 transfer_window.py:53 workbench_plugins.py:1461
 msgid "All"
 msgstr ""
 
-#: area_extensions.py:101
+#: area_extensions.py:132
 msgid "Updates available"
 msgstr ""
 
-#: area_extensions.py:101
+#: area_extensions.py:132
 msgid "Without source"
 msgstr ""
 
-#: area_extensions.py:102
+#: area_extensions.py:133
 msgid "Switched off"
 msgstr ""
 
-#: area_extensions.py:108
+#: area_extensions.py:139 area_extensions.py:647
 msgid "Search …"
 msgstr ""
 
-#: area_extensions.py:137 workbench_reader.py:359
+#: area_extensions.py:146
+msgid "Switch off all patches (like KOReader's switch):"
+msgstr ""
+
+#: area_extensions.py:179 area_extensions.py:683 area_extensions.py:868 area_extensions.py:872 area_extensions.py:899
+msgid "Install"
+msgstr ""
+
+#: area_extensions.py:180
 msgid "Update"
 msgstr ""
 
-#: area_extensions.py:137
+#: area_extensions.py:181
 msgid "Source …"
 msgstr ""
 
-#: area_extensions.py:138
+#: area_extensions.py:181
 msgid "Remove source"
 msgstr ""
 
-#: area_extensions.py:138 transfer_window.py:53 workbench_plugins.py:2054 workbench_reader.py:322
+#: area_extensions.py:182 area_extensions.py:686
+msgid "Source code …"
+msgstr ""
+
+#: area_extensions.py:182 transfer_window.py:53 workbench_plugins.py:2054
 msgid "On/off"
 msgstr ""
 
-#: area_extensions.py:139
+#: area_extensions.py:183
 msgid "Delete …"
 msgstr ""
 
-#: area_extensions.py:158
+#: area_extensions.py:189
+msgid "Add patch …"
+msgstr ""
+
+#: area_extensions.py:190
+msgid "Add a patch file (.lua) from this computer"
+msgstr ""
+
+#: area_extensions.py:206
 msgid "Check for updates"
 msgstr ""
 
-#: area_extensions.py:159
+#: area_extensions.py:207
 msgid ""
 "Ask GitHub whether the patches and plugins with a known source have changed"
 msgstr ""
 
-#: area_extensions.py:160 area_extensions.py:395
+#: area_extensions.py:208 area_extensions.py:479
 msgid "Install all updates"
 msgstr ""
 
-#: area_extensions.py:161
+#: area_extensions.py:209
 msgid "Install every update found (with a backup before)"
 msgstr ""
 
-#: area_extensions.py:162
+#: area_extensions.py:210
 msgid "Suggest sources"
 msgstr ""
 
-#: area_extensions.py:163
+#: area_extensions.py:211
 msgid ""
 "Look for the source of patches and plugins without one: Bookshelf/Bookends, "
 "KOReader's list of third-party plugins, known patch collections"
 msgstr ""
 
-#: area_extensions.py:215
+#: area_extensions.py:268 area_extensions.py:641
+msgid "Not installed"
+msgstr ""
+
+#: area_extensions.py:272
 msgid "Unknown source"
 msgstr ""
 
-#: area_extensions.py:227
+#: area_extensions.py:301
 msgid "Connect the e-reader to see its patches and plugins."
 msgstr ""
 
-#: area_extensions.py:228
-msgid "Or build the preview profile (Preview > From the e-reader)."
+#: area_extensions.py:302
+msgid "Or build the KOReader profile (KOReader > From the e-reader)."
 msgstr ""
 
-#: area_extensions.py:231
+#: area_extensions.py:305
 msgid ""
 "No third-party patches or plugins found (KOReader's own plugins are not "
 "listed)."
 msgstr ""
 
-#: area_extensions.py:234
+#: area_extensions.py:308
 msgid "{n} update available."
 msgid_plural "{n} updates available."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:254
+#: area_extensions.py:335
 msgid "{n} selected"
 msgid_plural "{n} selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:261
+#: area_extensions.py:342
+msgid "Comes with Bookbench and is not installed here: \"Install\" copies it."
+msgstr ""
+
+#: area_extensions.py:344
 msgid "Comes with Bookbench; an update copies the version of this Bookbench."
 msgstr ""
 
-#: area_extensions.py:265
+#: area_extensions.py:348
 msgid "latest release {ref}"
 msgstr ""
 
-#: area_extensions.py:265
+#: area_extensions.py:348
 msgid "branch {ref}"
 msgstr ""
 
-#: area_extensions.py:266
+#: area_extensions.py:349
 msgid "Source: {link}, compared with the {stand}"
 msgstr ""
 
-#: area_extensions.py:270
+#: area_extensions.py:353
 msgid "Last checked: {wann}"
 msgstr ""
 
-#: area_extensions.py:273
+#: area_extensions.py:356
 msgid "{n} file differs from the source."
 msgid_plural "{n} files differ from the source."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:276
+#: area_extensions.py:359
 msgid "Not found in the source any more."
 msgstr ""
 
-#: area_extensions.py:279
+#: area_extensions.py:362
 msgid ""
 "Source unknown: \"Source …\" links it with its GitHub repository, then "
 "Bookbench can check for updates."
 msgstr ""
 
-#: area_extensions.py:291
+#: area_extensions.py:365
+msgid "Failed in the workbench: {meldung}"
+msgstr ""
+
+#: area_extensions.py:366
+msgid "(Some patches need the e-reader and never run on the computer.)"
+msgstr ""
+
+#: area_extensions.py:378
 msgid "Still busy with GitHub …"
 msgstr ""
 
-#: area_extensions.py:325
+#: area_extensions.py:412
 msgid ""
 "No patch or plugin with a known source - \"Suggest sources\" or \"Source "
 "…\" first."
 msgstr ""
 
-#: area_extensions.py:336
+#: area_extensions.py:423
 msgid "{n} update for patches and plugins (Extensions)."
 msgid_plural "{n} updates for patches and plugins (Extensions)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:338
+#: area_extensions.py:425
 msgid "All patches and plugins with a known source are up to date."
 msgstr ""
 
-#: area_extensions.py:339
+#: area_extensions.py:426
 msgid "Checking {n} patches and plugins on GitHub …"
 msgstr ""
 
-#: area_extensions.py:344
+#: area_extensions.py:431
 msgid "Every patch and plugin already has a source."
 msgstr ""
 
-#: area_extensions.py:358
+#: area_extensions.py:445
 msgid ""
 "Source found for {n} of {gesamt}; the others: select, then \"Source …\"."
 msgstr ""
 
-#: area_extensions.py:360
+#: area_extensions.py:447
 msgid "Looking for sources …"
 msgstr ""
 
-#: area_extensions.py:379
+#: area_extensions.py:466
 msgid "{n} patch or plugin updated."
 msgid_plural "{n} patches and plugins updated."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:381
+#: area_extensions.py:468
 msgid "KOReader loads them at its next start (eject the e-reader first)."
 msgstr ""
 
-#: area_extensions.py:388
+#: area_extensions.py:472
 msgid "Installing updates …"
 msgstr ""
 
-#: area_extensions.py:393
+#: area_extensions.py:477
 msgid "No updates found (yet) - \"Check for updates\" first."
 msgstr ""
 
-#: area_extensions.py:395
+#: area_extensions.py:479
 msgid "Install the update of {n} patch or plugin? A backup is made before."
 msgid_plural ""
 "Install the updates of {n} patches and plugins? A backup is made before."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:427
-msgid "Switched; KOReader takes it over at its next start."
+#: area_extensions.py:516
+msgid "KOReader on the e-reader takes it over at its next start."
 msgstr ""
 
-#: area_extensions.py:434
+#: area_extensions.py:518
+msgid "The workbench restarts with it."
+msgstr ""
+
+#: area_extensions.py:533
+msgid "Switched."
+msgstr ""
+
+#: area_extensions.py:545
+msgid "{n} patch from Bookbench installed."
+msgid_plural "{n} patches from Bookbench installed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: area_extensions.py:558 area_extensions.py:875
+msgid "Connect the e-reader first."
+msgstr ""
+
+#: area_extensions.py:564
+msgid "Where to?"
+msgstr ""
+
+#: area_extensions.py:570 area_extensions.py:573 area_extensions.py:584 area_extensions.py:588
+msgid "Add a patch"
+msgstr ""
+
+#: area_extensions.py:570
+msgid "Lua patches"
+msgstr ""
+
+#: area_extensions.py:584
+msgid "Add it anyway?"
+msgstr ""
+
+#: area_extensions.py:588
+msgid "{name} is already there. Replace it?"
+msgstr ""
+
+#: area_extensions.py:594
+msgid "Patch {name} added."
+msgstr ""
+
+#: area_extensions.py:605
+msgid "All patches switched off."
+msgstr ""
+
+#: area_extensions.py:605
+msgid "Patches switched on again."
+msgstr ""
+
+#: area_extensions.py:613
 msgid "Delete {namen}? It is copied to the backup folder first."
 msgid_plural ""
 "Delete {n} patches and plugins ({namen})? They are copied to the backup "
@@ -2402,54 +2512,144 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_extensions.py:474
+#: area_extensions.py:633
+msgid "Install to:"
+msgstr ""
+
+#: area_extensions.py:640 area_preview.py:50
+msgid "Plugins"
+msgstr ""
+
+#: area_extensions.py:640
+msgid "Patch collections"
+msgstr ""
+
+#: area_extensions.py:651
+msgid "Reload catalog"
+msgstr ""
+
+#: area_extensions.py:652
+msgid "Ask GitHub again (otherwise the catalog is kept for a day)"
+msgstr ""
+
+#: area_extensions.py:689 area_extensions.py:1005
+msgid "Open on GitHub"
+msgstr ""
+
+#: area_extensions.py:698
+msgid ""
+"Patches and plugins from other people run inside KOReader with all its "
+"rights. Install only what you trust; look at the source code if in doubt."
+msgstr ""
+
+#: area_extensions.py:738
+msgid "Catalog: {n} entry."
+msgid_plural "Catalog: {n} entries."
+msgstr[0] ""
+msgstr[1] ""
+
+#: area_extensions.py:740
+msgid "Loading the catalog from GitHub …"
+msgstr ""
+
+#: area_extensions.py:767 area_preview.py:50 transfer.py:42
+msgid "Patches"
+msgstr ""
+
+#: area_extensions.py:800
+msgid "in KOReader's list of third-party plugins"
+msgstr ""
+
+#: area_extensions.py:802
+msgid "archived (no longer maintained)"
+msgstr ""
+
+#: area_extensions.py:809 area_extensions.py:884
+msgid "Loading …"
+msgstr ""
+
+#: area_extensions.py:844
+msgid "No README."
+msgstr ""
+
+#: area_extensions.py:853
+msgid ""
+"This collection has an icons folder: some patches need its icons in "
+"KOReader's icons folder (copy them by hand)."
+msgstr ""
+
+#: area_extensions.py:867
+msgid "Install {n} patch"
+msgid_plural "Install {n} patches"
+msgstr[0] ""
+msgstr[1] ""
+
+#: area_extensions.py:899
+msgid "Install {namen} from {repo} to: {ort}?"
+msgstr ""
+
+#: area_extensions.py:901
+msgid "A plugin of the same name is replaced (with a backup before)."
+msgstr ""
+
+#: area_extensions.py:921
+msgid "{n} installed."
+msgid_plural "{n} installed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: area_extensions.py:924
+msgid "The patch mentions plugins that are not installed there: {namen}."
+msgstr ""
+
+#: area_extensions.py:927
+msgid "Installing …"
+msgstr ""
+
+#: area_extensions.py:983
 msgid "Source of {name}"
 msgstr ""
 
-#: area_extensions.py:477
+#: area_extensions.py:986
 msgid ""
 "GitHub repository of this patch or plugin: an address like "
 "https://github.com/owner/repo (also the address of the file or folder) or "
 "just owner/repo."
 msgstr ""
 
-#: area_extensions.py:484
+#: area_extensions.py:993
 msgid "Suggest"
 msgstr ""
 
-#: area_extensions.py:485
+#: area_extensions.py:994
 msgid ""
 "Bookshelf/Bookends, KOReader's list of third-party plugins, known patch "
 "collections"
 msgstr ""
 
-#: area_extensions.py:496
-msgid "Open on GitHub"
-msgstr ""
-
-#: area_extensions.py:506
+#: area_extensions.py:1015
 msgid "Looking …"
 msgstr ""
 
-#: area_extensions.py:514
+#: area_extensions.py:1023
 msgid "Found: {repo} ({pfad})"
 msgstr ""
 
-#: area_extensions.py:516
+#: area_extensions.py:1025
 msgid ""
 "Nothing found. Search GitHub for the name (\"Open on GitHub\") and paste "
 "the address."
 msgstr ""
 
-#: area_extensions.py:532
+#: area_extensions.py:1041
 msgid "This repository does not contain {name}."
 msgstr ""
 
-#: area_extensions.py:533
+#: area_extensions.py:1042
 msgid "a plugin (_meta.lua)"
 msgstr ""
 
-#: area_library.py:51 area_library.py:540
+#: area_library.py:51 area_library.py:541
 msgid "Status"
 msgstr ""
 
@@ -2504,69 +2704,69 @@ msgstr ""
 msgid "Series from the {quelle} data, not in the EPUB"
 msgstr ""
 
-#: area_library.py:347
+#: area_library.py:348
 msgid "Show series"
 msgstr ""
 
-#: area_library.py:351
+#: area_library.py:352
 msgid "Look up metadata …"
 msgid_plural "Look up metadata of {n} books …"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_library.py:354 area_series.py:468 area_series.py:498
+#: area_library.py:355 area_series.py:468 area_series.py:499
 msgid "Edit metadata of {n} book"
 msgid_plural "Edit metadata of {n} books"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_library.py:356
+#: area_library.py:357
 msgid "Remove advert text from {n} book …"
 msgid_plural "Remove advert text from {n} books …"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_library.py:358
+#: area_library.py:359
 msgid "Check EPUB of {n} book …"
 msgid_plural "Check EPUB files of {n} books …"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_library.py:362
+#: area_library.py:363
 msgid "Check EPUB …"
 msgstr ""
 
-#: area_library.py:367
+#: area_library.py:368
 msgid "Rename by folder scheme …"
 msgid_plural "Rename {n} books by folder scheme …"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_library.py:530
+#: area_library.py:531
 msgid "Sort ascending"
 msgstr ""
 
-#: area_library.py:531
+#: area_library.py:532
 msgid "Sort descending"
 msgstr ""
 
-#: area_library.py:533
+#: area_library.py:534
 msgid "Move \"{name}\" left"
 msgstr ""
 
-#: area_library.py:535
+#: area_library.py:536
 msgid "Move \"{name}\" right"
 msgstr ""
 
-#: area_library.py:537
+#: area_library.py:538
 msgid "Hide \"{name}\""
 msgstr ""
 
-#: area_library.py:549
+#: area_library.py:550
 msgid "Fit columns to the window"
 msgstr ""
 
-#: area_library.py:550
+#: area_library.py:551
 msgid "Reset columns"
 msgstr ""
 
@@ -2659,7 +2859,7 @@ msgstr ""
 msgid "Look up blurbs …"
 msgstr ""
 
-#: area_metadata.py:439 area_series.py:112 area_series.py:497
+#: area_metadata.py:439 area_series.py:112 area_series.py:498
 msgid "Number series …"
 msgstr ""
 
@@ -2857,284 +3057,284 @@ msgstr[1] ""
 msgid "Nothing to fill: no book has empty fields that Calibre knows."
 msgstr ""
 
-#: area_preview.py:53
+#: area_preview.py:54
 msgid ""
 "The preview needs the desktop KOReader. It is only needed for this, "
 "everything else works without it. Install it (one of these):"
 msgstr ""
 
-#: area_preview.py:57
+#: area_preview.py:58
 msgid ""
 "AppImage from github.com/koreader/koreader/releases into ~/Applications or "
 "~/Downloads, or \"Choose KOReader …\" below"
 msgstr ""
 
-#: area_preview.py:59
-msgid "Then \"Find KOReader\" in the Preview menu."
+#: area_preview.py:60
+msgid "Then \"Find KOReader\" in the KOReader menu."
 msgstr ""
 
-#: area_preview.py:97
+#: area_preview.py:98
 msgid "The picture from KOReader appears here."
 msgstr ""
 
-#: area_preview.py:107
+#: area_preview.py:108
 msgid "KOReader is loading …"
 msgstr ""
 
-#: area_preview.py:202
-msgid "KOReader workbench"
+#: area_preview.py:162 area_preview.py:487 help_topics.py:911 help_topics.py:1310 settings.py:63 settings.py:825
+msgid "KOReader"
 msgstr ""
 
-#: area_preview.py:211 area_preview.py:492
+#: area_preview.py:212 area_preview.py:494
 msgid "Choose KOReader …"
 msgstr ""
 
-#: area_preview.py:255
+#: area_preview.py:256
 msgid "Reading page"
 msgstr ""
 
-#: area_preview.py:255
+#: area_preview.py:256
 msgid "Start screen (library, Bookshelf)"
 msgstr ""
 
-#: area_preview.py:263
+#: area_preview.py:264
 msgid "with sample books"
 msgstr ""
 
-#: area_preview.py:263
+#: area_preview.py:264
 msgid "with the opened library"
 msgstr ""
 
-#: area_preview.py:272 calibre_import.py:100 calibre_import.py:109 device_sync.py:91 plugins.py:278
+#: area_preview.py:273 calibre_import.py:100 calibre_import.py:109 device_sync.py:91 plugins.py:278
 msgid "Book"
 msgstr ""
 
-#: area_preview.py:276 area_preview.py:490
+#: area_preview.py:277 area_preview.py:492
 msgid "Other file …"
 msgstr ""
 
-#: area_preview.py:289
+#: area_preview.py:290
 msgid "Restart"
 msgstr ""
 
-#: area_preview.py:289
+#: area_preview.py:290
 msgid "New picture"
 msgstr ""
 
-#: area_preview.py:300
+#: area_preview.py:301
 msgid "Profile, device and output"
 msgstr ""
 
-#: area_preview.py:319
+#: area_preview.py:320
 msgid "Profile (settings, plugins, fonts from the e-reader)"
 msgstr ""
 
-#: area_preview.py:329
+#: area_preview.py:330
 msgid "Window for \"Open in KOReader\":"
 msgstr ""
 
-#: area_preview.py:338
+#: area_preview.py:339
 msgid "KOReader output"
 msgstr ""
 
-#: area_preview.py:463 area_preview.py:486
+#: area_preview.py:464 area_preview.py:488
 msgid "Open in KOReader"
 msgstr ""
 
-#: area_preview.py:464
+#: area_preview.py:465
 msgid ""
 "Open the full desktop KOReader in a window (reading page or start screen, "
 "as chosen), with the settings from the e-reader and the drafts - for trying "
 "out menus. Works on its own copy."
 msgstr ""
 
-#: area_preview.py:468
+#: area_preview.py:469
 msgid "To the e-reader …"
 msgstr ""
 
-#: area_preview.py:469
+#: area_preview.py:470
 msgid ""
-"Write what is changed in the preview profile to the connected e-reader "
+"Write what is changed in the KOReader profile to the connected e-reader "
 "(with a backup before) - you choose what"
 msgstr ""
 
-#: area_preview.py:472
+#: area_preview.py:473
 msgid "Save to profile"
 msgstr ""
 
-#: area_preview.py:473
+#: area_preview.py:474
 msgid ""
-"Keep the changes in the preview profile (until now they only show in the "
+"Keep the changes in the KOReader profile (until now they only show in the "
 "picture)"
 msgstr ""
 
-#: area_preview.py:474
+#: area_preview.py:476
 msgid "Back to what is in the profile"
 msgstr ""
 
-#: area_preview.py:476
+#: area_preview.py:478
 msgid "From the e-reader"
 msgstr ""
 
-#: area_preview.py:477
+#: area_preview.py:479
 msgid ""
 "Rebuild the profile from the connected e-reader: settings, Bookends, "
 "patches, plugins, fonts"
 msgstr ""
 
-#: area_preview.py:479
+#: area_preview.py:481
 msgid "From backup"
 msgstr ""
 
-#: area_preview.py:480
+#: area_preview.py:482
 msgid ""
 "Settings from the backup selected in the E-reader area (otherwise the "
 "newest); plugins and fonts stay"
 msgstr ""
 
-#: area_preview.py:487
+#: area_preview.py:489
 msgid "Changes from the KOReader window …"
 msgstr ""
 
-#: area_preview.py:488
+#: area_preview.py:490
 msgid "Restart the workbench"
 msgstr ""
 
-#: area_preview.py:489
+#: area_preview.py:491
 msgid "Take profile from the e-reader"
 msgstr ""
 
-#: area_preview.py:490
+#: area_preview.py:492
 msgid "Take profile from a backup"
 msgstr ""
 
-#: area_preview.py:491
+#: area_preview.py:493
 msgid "Find KOReader"
 msgstr ""
 
-#: area_preview.py:492
+#: area_preview.py:494
 msgid "Open profile folder"
 msgstr ""
 
-#: area_preview.py:513 area_preview.py:745 area_preview.py:1048
+#: area_preview.py:515 area_preview.py:747 area_preview.py:1058
 msgid "The profile is empty: first \"From the e-reader\" or \"From backup\"."
 msgstr ""
 
-#: area_preview.py:531
+#: area_preview.py:533
 msgid "KOReader is still open. Close its window first."
 msgstr ""
 
-#: area_preview.py:535
+#: area_preview.py:537
 msgid ""
 "KOReader has not been opened from Bookbench yet (\"Open in KOReader\")."
 msgstr ""
 
-#: area_preview.py:549
+#: area_preview.py:551
 msgid "{n} change from the KOReader window taken into the profile."
 msgid_plural "{n} changes from the KOReader window taken into the profile."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_preview.py:581
+#: area_preview.py:583
 msgid "Sample text (Lorem ipsum)"
 msgstr ""
 
-#: area_preview.py:584 area_preview.py:1005
+#: area_preview.py:586 area_preview.py:1015
 msgid "[File] {name}"
 msgstr ""
 
-#: area_preview.py:624 area_preview.py:742 emulator.py:533 workbench.py:440
+#: area_preview.py:626 area_preview.py:744 emulator.py:533 workbench.py:440
 msgid "Desktop KOReader not found."
 msgstr ""
 
-#: area_preview.py:628
+#: area_preview.py:630
 msgid "Still empty."
 msgstr ""
 
-#: area_preview.py:629
+#: area_preview.py:631
 msgid ""
 "Connect the e-reader and \"From the e-reader\". \"From backup\" works too, "
 "but then plugins (Bookends) and fonts are missing."
 msgstr ""
 
-#: area_preview.py:635
+#: area_preview.py:637
 msgid "Taken from the e-reader on {datum}"
 msgstr ""
 
-#: area_preview.py:637
+#: area_preview.py:639
 msgid "Taken from backup {name} on {datum}"
 msgstr ""
 
-#: area_preview.py:638
+#: area_preview.py:640
 msgid "Plugins: {liste}"
 msgstr ""
 
-#: area_preview.py:639
+#: area_preview.py:641
 msgid "Fonts: {n}"
 msgstr ""
 
-#: area_preview.py:639
+#: area_preview.py:641
 msgid "Patches: {n}"
 msgstr ""
 
-#: area_preview.py:640
+#: area_preview.py:642
 msgid "Style tweaks: {n}"
 msgstr ""
 
-#: area_preview.py:641
+#: area_preview.py:643
 msgid "Bookends presets: {n}"
 msgstr ""
 
-#: area_preview.py:645
+#: area_preview.py:647
 msgid ""
 "⚠ Plugins and fonts are missing: take \"From the e-reader\" once, otherwise "
 "Bookends is missing."
 msgstr ""
 
-#: area_preview.py:648
+#: area_preview.py:650
 msgid "Bookends is not in the profile (not installed on the e-reader?)."
 msgstr ""
 
-#: area_preview.py:656
+#: area_preview.py:658
 msgid "own size from the settings"
 msgstr ""
 
-#: area_preview.py:656
+#: area_preview.py:658
 msgid "chosen in the settings"
 msgstr ""
 
-#: area_preview.py:657
+#: area_preview.py:659
 msgid "device of the profile"
 msgstr ""
 
-#: area_preview.py:657
+#: area_preview.py:659
 msgid "connected e-reader"
 msgstr ""
 
-#: area_preview.py:658
-msgid "⚠ device unknown, standard size - choose it in Settings > Preview"
+#: area_preview.py:660
+msgid "⚠ device unknown, standard size - choose it in Settings > KOReader"
 msgstr ""
 
-#: area_preview.py:659
+#: area_preview.py:661
 msgid ""
 "{name}: {w} × {h} pixels, {dpi} dpi, {farbe} ({woher}). The workbench "
 "always renders at full size and fits the picture into the area."
 msgstr ""
 
-#: area_preview.py:663
+#: area_preview.py:665
 msgid "colour"
 msgstr ""
 
-#: area_preview.py:663
+#: area_preview.py:665
 msgid "black and white"
 msgstr ""
 
-#: area_preview.py:672
+#: area_preview.py:674
 msgid ""
 "\"{name}\" counts as the book read last (Bookshelf shows it at the top). "
 msgstr ""
 
-#: area_preview.py:675
+#: area_preview.py:677
 msgid ""
 "The start screen shows the opened library, with the reading progress from "
 "the book data and the most recently read books first. Click into the "
@@ -3142,158 +3342,158 @@ msgid ""
 "long press."
 msgstr ""
 
-#: area_preview.py:679
+#: area_preview.py:681
 msgid ""
 "The start screen shows eight sample books with covers. Click into the "
 "picture to tap there (e.g. Bookshelf's shelf buttons), right-click for a "
 "long press."
 msgstr ""
 
-#: area_preview.py:682
+#: area_preview.py:684
 msgid ""
 "Sample text with chapters, title, author and series - enough for Bookends."
 msgstr ""
 
-#: area_preview.py:684
+#: area_preview.py:686
 msgid ""
 "Book data (.sdr) is next to the book: font size, margins etc. as on the "
 "e-reader."
 msgstr ""
 
-#: area_preview.py:686
+#: area_preview.py:688
 msgid ""
 "No book data next to the book. The connected e-reader and the newest backup "
 "are searched for the same file name, otherwise the general settings apply."
 msgstr ""
 
-#: area_preview.py:771
+#: area_preview.py:773
 msgid "KOReader is starting in the background …"
 msgstr ""
 
-#: area_preview.py:801
+#: area_preview.py:807
 msgid ""
 "KOReader did not open the book. On top: {fenster}. The picture shows "
 "KOReader's screen; click into it to tap there (e.g. a button of a dialog)."
 msgstr ""
 
-#: area_preview.py:812
+#: area_preview.py:818
 msgid "Running in the background. Started in {s:.1f} s."
 msgstr ""
 
-#: area_preview.py:815
+#: area_preview.py:821
 msgid "Running in the background. Last picture in {s:.2f} s."
 msgstr ""
 
-#: area_preview.py:821 area_preview.py:823 workbench_sleep.py:446
+#: area_preview.py:827 area_preview.py:829 workbench_sleep.py:446
 msgid "KOReader reports: {text}"
 msgstr ""
 
-#: area_preview.py:826
+#: area_preview.py:832
 msgid "KOReader in the background has stopped"
 msgstr ""
 
-#: area_preview.py:827 area_preview.py:1101
+#: area_preview.py:833 area_preview.py:1111
 msgid "(exit code {code})"
 msgstr ""
 
-#: area_preview.py:829
+#: area_preview.py:835
 msgid "{n} warnings/errors in the output."
 msgstr ""
 
-#: area_preview.py:831
+#: area_preview.py:837
 msgid "Stopped."
 msgstr ""
 
-#: area_preview.py:917
+#: area_preview.py:923
 msgid ""
 "The workbench has unsaved changes ({liste}) that are not in the profile. "
 "Quit anyway?"
 msgstr ""
 
-#: area_preview.py:952
+#: area_preview.py:958
 msgid ""
 "Profile taken from the e-reader: {plugins} plugins, {schriften} fonts, "
 "{vorlagen} Bookends presets."
 msgstr ""
 
-#: area_preview.py:955 area_preview.py:996
+#: area_preview.py:961 area_preview.py:1006
 msgid "Taking profile"
 msgstr ""
 
-#: area_preview.py:962
+#: area_preview.py:968
 msgid ""
 "Bookbench has changed {liste} in the profile, and these changes are not on "
 "the e-reader yet. Taking the profile again replaces them. Continue?"
 msgstr ""
 
-#: area_preview.py:984
+#: area_preview.py:994
 msgid "No backup available (E-reader area: Back up)."
 msgstr ""
 
-#: area_preview.py:992
+#: area_preview.py:1002
 msgid "Settings taken from {name}."
 msgstr ""
 
-#: area_preview.py:994
+#: area_preview.py:1004
 msgid ""
 "Plugins and fonts are still missing (take them from the e-reader once)."
 msgstr ""
 
-#: area_preview.py:999
+#: area_preview.py:1009
 msgid "Book for the preview"
 msgstr ""
 
-#: area_preview.py:1001 dialogs.py:73 workbench_plugins.py:2440 workbench_reader.py:519 workbench_sleep.py:359
+#: area_preview.py:1011 dialogs.py:74 workbench_plugins.py:2440 workbench_sleep.py:359
 msgid "All files"
 msgstr ""
 
-#: area_preview.py:1014 settings.py:979
+#: area_preview.py:1024 settings.py:979
 msgid "Choose the KOReader program or AppImage"
 msgstr ""
 
-#: area_preview.py:1028
+#: area_preview.py:1038
 msgid "The folder could not be opened: {fehler}"
 msgstr ""
 
-#: area_preview.py:1039
+#: area_preview.py:1049
 msgid "KOReader is already running. Close its window, then start again."
 msgstr ""
 
-#: area_preview.py:1044
+#: area_preview.py:1054
 msgid "Desktop KOReader not found (see the note at the top of the area)."
 msgstr ""
 
-#: area_preview.py:1074
+#: area_preview.py:1084
 msgid "KOReader started with the start screen ({w} × {h}, {dpi} dpi)."
 msgstr ""
 
-#: area_preview.py:1077
+#: area_preview.py:1087
 msgid "without book data, general settings"
 msgstr ""
 
-#: area_preview.py:1079
+#: area_preview.py:1089
 msgid "book data from the backup"
 msgstr ""
 
-#: area_preview.py:1081
+#: area_preview.py:1091
 msgid "book data next to the book"
 msgstr ""
 
-#: area_preview.py:1083
+#: area_preview.py:1093
 msgid "book data from the e-reader"
 msgstr ""
 
-#: area_preview.py:1085
+#: area_preview.py:1095
 msgid "KOReader started: {name} ({w} × {h}, {dpi} dpi, {woher})."
 msgstr ""
 
-#: area_preview.py:1101
+#: area_preview.py:1111
 msgid "KOReader closed"
 msgstr ""
 
-#: area_preview.py:1103
+#: area_preview.py:1113
 msgid ""
-"{n} warnings/errors in the output (Preview > Profile, device and output)"
+"{n} warnings/errors in the output (KOReader > Profile, device and output)"
 msgstr ""
 
 #: area_series.py:26 area_stats.py:27 import_window.py:32 listing.py:63 plugins.py:643
@@ -3422,27 +3622,27 @@ msgid_plural "{name}: {n} books"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_series.py:492
+#: area_series.py:493
 msgid "Show in Collections"
 msgstr ""
 
-#: area_series.py:500
+#: area_series.py:501
 msgid "Show series in Library"
 msgstr ""
 
-#: area_series.py:502
+#: area_series.py:503
 msgid "Move whole series"
 msgstr ""
 
-#: area_series.py:503
+#: area_series.py:504
 msgid "Collection from series"
 msgstr ""
 
-#: area_series.py:514
+#: area_series.py:515
 msgid "Choose a series of books first."
 msgstr ""
 
-#: area_series.py:517
+#: area_series.py:518
 msgid "This series has only one book."
 msgstr ""
 
@@ -4053,6 +4253,10 @@ msgid_plural "Calibre import: {n} books changed, not yet saved (Ctrl+S)."
 msgstr[0] ""
 msgstr[1] ""
 
+#: catalog.py:177
+msgid "{repo}: no plugin folder (with _meta.lua) found."
+msgstr ""
+
 #: cleaner_window.py:32 cleaner_window.py:199 cleaner_window.py:202 cleaner_window.py:234
 msgid "Remove advert text"
 msgstr ""
@@ -4345,7 +4549,7 @@ msgstr ""
 msgid "looking for covers …"
 msgstr ""
 
-#: cover_panel.py:283 cover_panel.py:323 help_topics.py:1267 settings.py:59 settings.py:684
+#: cover_panel.py:283 cover_panel.py:323 help_topics.py:1273 settings.py:59 settings.py:684
 msgid "Looking up covers"
 msgstr ""
 
@@ -4913,7 +5117,7 @@ msgid ""
 "another one (slower on the e-reader)"
 msgstr ""
 
-#: duplicates_window.py:55 help_topics.py:1220 listing.py:63 settings.py:54 settings.py:481
+#: duplicates_window.py:55 help_topics.py:1226 listing.py:63 settings.py:54 settings.py:481
 msgid "Chapters"
 msgstr ""
 
@@ -5026,7 +5230,7 @@ msgid ""
 "Way out: KOReader as Flatpak (rocks.koreader.KOReader) does not see the "
 "files of the system. Install it (flatpak install flathub "
 "rocks.koreader.KOReader) and enter flatpak under Settings > Device > "
-"Preview > Desktop KOReader, or remove the file if nothing else needs it."
+"KOReader > Desktop KOReader, or remove the file if nothing else needs it."
 msgstr ""
 
 #: emulator.py:197
@@ -5401,7 +5605,7 @@ msgid ""
 "Book series, Dictionary), otherwise of the library; **Esc** in a search "
 "field empties it\n"
 "- **Ctrl+B** collapse and expand the sidebar\n"
-"- **Ctrl+1 … 9** choose an area in the order of the sidebar (9: Preview, "
+"- **Ctrl+1 … 9** choose an area in the order of the sidebar (9: KOReader, "
 "Linux/macOS only)\n"
 "- **F1** help for the current area; in the settings: help for the page "
 "shown\n"
@@ -5516,18 +5720,18 @@ msgid ""
 "- [[kobo]] - the connected e-reader: backups, dictionaries, ejecting\n"
 "- [[vorschau]] - a book in the desktop KOReader (Linux/macOS)\n"
 "- [[erweiterungen]] - patches and plugins from GitHub: source, updates "
-"(below Preview; on Windows an area of its own)\n"
+"(below KOReader; on Windows an area of its own)\n"
 "\n"
 "The toolbar has the buttons of the current area on the left; on the right, "
 "separated, Open, Reload and Save (only in Library, Table of contents, "
 "Metadata and Book series - the areas with the books of the folder) and "
 "Help. [[speichern]] applies to all book areas together. The **Edit** menu "
-"only holds the commands of the area shown; Dictionary, E-reader and Preview "
-"have menus of their own.\n"
+"only holds the commands of the area shown; Dictionary, E-reader and "
+"KOReader have menus of their own.\n"
 "\n"
 "The **book lists** on the left of Table of contents and Metadata (and the "
-"list of the dictionary; in the Preview the left column) can be made wider "
-"or narrower by dragging the divider to their right; the width is "
+"list of the dictionary; in the KOReader area the left column) can be made "
+"wider or narrower by dragging the divider to their right; the width is "
 "remembered, a double-click on the divider restores the default. A name that "
 "does not fit is shown completely in a tooltip when the mouse is over it, "
 "together with what its pictograms mean.\n"
@@ -5541,9 +5745,9 @@ msgstr ""
 msgid ""
 "\n"
 "Above the book lists of **Table of contents** and **Metadata** there is a "
-"search field and a filter (the Preview has a book selection instead of a "
-"list since 1.4). Each list has its own; they do not affect each other or "
-"the library.\n"
+"search field and a filter (the KOReader area has a book selection instead "
+"of a list since 1.4). Each list has its own; they do not affect each other "
+"or the library.\n"
 "\n"
 "- **Search** finds parts of the title, series or author, case does not "
 "matter. **×** in the field empties the search, **Esc** search and filter.\n"
@@ -5585,10 +5789,10 @@ msgid ""
 "Filters by chapters, blurbs and covers are above the lists of those areas "
 "([[suche_filter]]).\n"
 "- **Double-click** opens the book in the Table of contents area; under "
-"Settings > General > Interface it can be Metadata, the Preview or KOReader "
-"instead ([[einst_oberflaeche]]).\n"
+"Settings > General > Interface it can be Metadata, the KOReader area or the "
+"KOReader window instead ([[einst_oberflaeche]]).\n"
 "- **Right-click** on a book: open it in Table of contents, Metadata, the "
-"Preview or start it in KOReader (Preview and KOReader not on Windows). The "
+"KOReader area or start it in the KOReader window (both not on Windows). The "
 "entry marked \"Double-click\" is the one the double-click uses. **Show "
 "series** jumps to the book in [[reihen]]; **Move to series …** and **Add to "
 "collection** work on all selected books ([[reihen]], [[sammlungen]]).\n"
@@ -6553,7 +6757,7 @@ msgid ""
 "them one after another; the status bar says at the end how many changed.\n"
 msgstr ""
 
-#: help_topics.py:553 help_topics.py:1236 settings.py:56 settings.py:522
+#: help_topics.py:553 help_topics.py:1242 settings.py:56 settings.py:522
 msgid "Source profiles"
 msgstr ""
 
@@ -6860,8 +7064,8 @@ msgid ""
 "changed chapter names before syncing.\n"
 "\n"
 "**On the e-reader** (patch needed - **Install patch** in the Collections "
-"area when the e-reader is opened directly, or Preview > Patches; it also "
-"removes the older 2-bookbench-stories):\n"
+"area when the e-reader is opened directly, or Extensions; it also removes "
+"the older 2-bookbench-stories):\n"
 "- The collection shows the story at its place, with \"in <anthology>\" and "
 "✓ or a percentage once it was read.\n"
 "- Tapping opens the anthology right at the start of the story, or where you "
@@ -7122,30 +7326,56 @@ msgstr ""
 msgid ""
 "\n"
 "Third-party **patches** (koreader/patches) and **plugins** "
-"(koreader/plugins) on the e-reader and in the preview profile, with the "
-"GitHub repository they come from, and their updates. On Linux and macOS the "
-"page is below **Preview** in the sidebar, on Windows (no preview) it is an "
-"area of its own. KOReader's own plugins are not listed; Bookbench's patches "
-"are (an update copies the version of this Bookbench).\n"
+"(koreader/plugins) on the e-reader and in the KOReader profile: switch them "
+"on and off, add and delete them, see where they come from and update them, "
+"and find new ones in the catalog ([[erweiterungen_katalog]]). On Linux and "
+"macOS the page is below **KOReader** in the sidebar, on Windows (no desktop "
+"KOReader) it is an area of its own. KOReader's own plugins are not listed; "
+"Bookbench's patches are, also where they are missing "
+"([[bookbench_patches]]). Since 2.7-beta2 this page also replaces the former "
+"page Patches below KOReader.\n"
 "\n"
-"**The list**: name, kind, place (e-reader or preview profile), on/off, "
-"source, state. **Place**, **Show** (all, updates available, without source, "
-"switched off) and the search field narrow it down. Below: description, "
-"version, source with a link, when it was last checked, the path.\n"
+"**The tab Installed**: name, kind, stage (patches), place (e-reader or "
+"KOReader profile), on/off, source, state. **Place**, **Show** (all, updates "
+"available, without source, switched off) and the search field narrow it "
+"down. Below: description, version, source with a link, when it was last "
+"checked, the path.\n"
+"- **Stage** is the first digit of a patch's file name, when KOReader runs "
+"it: early once after an update (0), early (1), late after the start (2), "
+"before quitting (8), when quitting (9). Files without such a number or "
+"without .lua never run and are not listed.\n"
+"- **On/off** like KOReader, at once: a patch is renamed to ….lua.disabled, "
+"a plugin is entered in plugins_disabled (settings.reader.lua). **Switch off "
+"all patches** is KOReader's main switch (file .patches_disabled), for each "
+"place. In the KOReader profile the workbench restarts after every change; "
+"on the e-reader KOReader takes it over at its next start.\n"
+"- ⚠ marks a patch of the profile that failed in the workbench; select it to "
+"see KOReader's message. Many patches need the e-reader (a Kobo-only "
+"function, the frontlight …) and can never run on the computer - that says "
+"nothing about the e-reader.\n"
+"- **Source code …** shows a patch (or a plugin's main.lua) read-only. **Add "
+"patch …** copies a .lua file from the computer (without a number it gets "
+"\"2-\", otherwise KOReader would never run it). **Delete …** removes a "
+"patch or plugin after a backup.\n"
+"- **Install** (only for Bookbench's patches that are missing at a place) "
+"copies it there.\n"
+"- To bring changes of the profile onto the e-reader: **To the e-reader …** "
+"([[vorschau_rueckweg]]).\n"
 "\n"
 "**Source**: Bookbench can only look for updates if it knows the "
 "repository.\n"
 "- **Suggest sources** (toolbar) looks for all without one: Bookshelf and "
 "Bookends are known; plugins are looked up in KOReader's list of third-party "
-"plugins (github.com/koreader/contrib); patches by their file name in known "
-"patch collections.\n"
+"plugins (github.com/koreader/contrib), then by searching GitHub for a "
+"repository of that name (the one with the most stars); patches by their "
+"file name in known patch collections.\n"
 "- **Source …** (or double-click): paste the address of the repository "
 "(https://github.com/owner/repo), of the file or folder, or just owner/repo. "
 "With the address of a file or folder on a branch (…/blob/dev/…) Bookbench "
 "stays on that branch.\n"
 "- **Remove source** forgets it. The sources are kept on the e-reader / in "
 "the profile (settings/bookbench_extensions.json), so they stay with the "
-"device.\n"
+"device. What is installed from the catalog gets its source at once.\n"
 "\n"
 "**Updates**: Bookbench does not compare version numbers but the files "
 "themselves: it asks GitHub for the checksums of all files of the latest "
@@ -7154,35 +7384,110 @@ msgid ""
 "- **Check for updates** (toolbar); with *Settings > Updates > Check for "
 "updates when the e-reader is connected* (on by default) it also happens on "
 "its own when the e-reader is connected, at most once an hour. Updates are "
-"shown in the status line and with a symbol at Extensions (or at Preview); a "
-"double-click on the symbol shows only the updates.\n"
+"shown in the status line and with a symbol at Extensions (or at KOReader); "
+"a double-click on the symbol shows only the updates.\n"
 "- **Update** (selected) and **Install all updates**: patch = the file is "
 "replaced (switched off stays off); plugin = the changed files are written, "
 "files that only exist on the e-reader stay (some plugins keep data in their "
 "folder). Before that the old file or folder goes to the backup folder (a "
 "folder as ZIP).\n"
 "- KOReader loads new versions at its next start: eject the e-reader first. "
-"In the preview profile the workbench restarts.\n"
-"\n"
-"**On/off** like KOReader: a patch is renamed to ….lua.disabled, a plugin is "
-"entered in plugins_disabled (settings.reader.lua). **Delete …** removes it "
-"after a backup.\n"
+"In the KOReader profile the workbench restarts.\n"
 "\n"
 "**GitHub's limits**: without logging in GitHub allows 60 requests an hour "
-"per internet connection; checking costs one or two requests per repository. "
-"If the limit is used up, the status line says until when. With your own "
-"GitHub token (Settings > Online services; no rights needed) the limit is "
-"5,000 an hour.\n"
+"per internet connection (searching: 10 a minute); checking costs one or two "
+"requests per repository. If the limit is used up, the status line says "
+"until when. With your own GitHub token (Settings > Online services; no "
+"rights needed) the limit is 5,000 an hour.\n"
 "\n"
 "Patches and plugins are other people's code that runs on your e-reader: "
 "Bookbench shows where they come from, but cannot vouch for them.\n"
 msgstr ""
 
-#: help_topics.py:806
+#: help_topics.py:810
+msgid "Extensions: catalog"
+msgstr ""
+
+#: help_topics.py:810
+msgid ""
+"\n"
+"The tab **Catalog** of [[erweiterungen]] lists KOReader plugins and patch "
+"collections on GitHub: the plugins of KOReader's list of third-party "
+"plugins (github.com/koreader/contrib) and what a GitHub search finds "
+"(topics koreader-plugin, koreader-user-patch, koreader-patches; names like "
+"….koplugin or KOReader.patches). Forks are left out. The catalog is kept "
+"for a day; **Reload catalog** asks GitHub again.\n"
+"\n"
+"- **Install to**: the e-reader or the KOReader profile (only the places "
+"that are there). **Show**: all, plugins, patch collections, not installed. "
+"The search field looks in name and description. The column **Installed** "
+"names the places where it already is.\n"
+"- On the right the README of the repository; for a patch collection also "
+"the list of its patches (✓ = already installed from there). Select one or "
+"more patches, **Install** copies them; **Source code …** (or double-click) "
+"shows one first.\n"
+"- **Install** for a plugin fetches the repository (latest release, "
+"otherwise the main branch) and writes the plugin folder (the one with "
+"_meta.lua) to koreader/plugins; a plugin of the same name goes to the "
+"backup folder first.\n"
+"- Everything installed gets its source at once, so \"Check for updates\" "
+"knows it. If a patch mentions a plugin that is not installed at that place, "
+"the status line says so; if a collection has an icons folder, the patches "
+"may need those icons (copy them by hand into koreader/icons).\n"
+"- **Open on GitHub** opens the repository in the browser.\n"
+"\n"
+"Searching GitHub without a token is limited to 10 requests a minute; if the "
+"limit is used up, the catalog shows what it found so far (at least "
+"KOReader's list).\n"
+msgstr ""
+
+#: help_topics.py:821
+msgid "Patches from Bookbench"
+msgstr ""
+
+#: help_topics.py:821
+msgid ""
+"\n"
+"Patches Bookbench brings along. [[erweiterungen]] lists them at every "
+"place, also where they are missing (state \"Not installed\"; **Install** "
+"copies them); an update copies the version of this Bookbench. They are also "
+"attached to every Bookbench release on GitHub, for copying into "
+"koreader/patches on the e-reader by hand.\n"
+"Patches Bookbench brings along, with their state (not in the profile, in "
+"the profile, another version) and **Add** or **Update**. They are also "
+"attached to every Bookbench release on GitHub, for copying into "
+"koreader/patches on the e-reader by hand.\n"
+"- **2-bookbench-subtitle**: reads the subtitle and calibre's custom columns "
+"straight from each EPUB on the e-reader. Bookshelf gets the token "
+"**%subtitle** (top panel, list lines, cover labels, [if:subtitle]); "
+"**%calibre{name}** in Bookshelf and Bookends also finds columns stored in "
+"the book, without calibre's metadata.calibre (a value in the book wins). "
+"Subtitle = the column #subtitle, otherwise the EPUB 3 subtitle. Bookbench "
+"writes these columns into the book when you edit them in Metadata. The "
+"patch hooks into Bookshelf's and Bookends' insides; if a new version "
+"changes them, the values stay empty and nothing else breaks.\n"
+"- **2-bookbench-collections** (until 2.4-beta3 called 2-bookbench-stories, "
+"which it replaces): collections with series, number, blurb and cover - a "
+"series is one entry in KOReader's list of collections, like a folder "
+"([[sammlungen_metadaten]]) - and stories inside anthologies as entries of a "
+"collection, opened right inside the anthology with a reading position of "
+"their own ([[sammlungen_geschichten]]).\n"
+"- **2-bookbench-screensaver**: sleep screen with a picture and a message - "
+"the picture moves into the free space next to the message instead of lying "
+"under it. Switch and options on the page Sleep screen "
+"([[vorschau_sperrbildschirm]]). It only adjusts how KOReader puts picture "
+"and message together; if KOReader changes that, the sleep screen looks as "
+"without the patch.\n"
+"\n"
+"Bookbench's internal patches for the workbench (1-bookbench-desktop, "
+"2-bookbench-workbench) are not listed.\n"
+msgstr ""
+
+#: help_topics.py:830
 msgid "Syncing books"
 msgstr ""
 
-#: help_topics.py:806
+#: help_topics.py:830
 msgid ""
 "\n"
 "At the top of the E-reader area: the books of the library on this computer "
@@ -7253,11 +7558,11 @@ msgid ""
 "- After saving in the library, and with **Compare**.\n"
 msgstr ""
 
-#: help_topics.py:834
+#: help_topics.py:858
 msgid "Kobo, Kindle, PocketBook"
 msgstr ""
 
-#: help_topics.py:834
+#: help_topics.py:858
 msgid ""
 "\n"
 "KOReader keeps its settings in its own installation folder. Where that is "
@@ -7286,7 +7591,7 @@ msgid ""
 "follow the KOReader source code.\n"
 msgstr ""
 
-#: help_topics.py:847
+#: help_topics.py:871
 msgid ""
 "\n"
 "- **Back up** packs the parts ticked on the right into a ZIP file in the "
@@ -7322,11 +7627,11 @@ msgid ""
 "The preview can take its profile from a backup too ([[vorschau_profil]]).\n"
 msgstr ""
 
-#: help_topics.py:865 settings.py:815
+#: help_topics.py:889 settings.py:815
 msgid "Copying dictionaries"
 msgstr ""
 
-#: help_topics.py:865
+#: help_topics.py:889
 msgid ""
 "\n"
 "- **Choose source**: a folder on the computer somewhere inside which the "
@@ -7349,11 +7654,11 @@ msgid ""
 "there after asking; changes are then saved on the e-reader.\n"
 msgstr ""
 
-#: help_topics.py:871 settings.py:820
+#: help_topics.py:895 settings.py:820
 msgid "Ejecting"
 msgstr ""
 
-#: help_topics.py:871
+#: help_topics.py:895
 msgid ""
 "\n"
 "**Eject** unmounts the e-reader (Linux: udisksctl, Windows: like \"Eject\" "
@@ -7390,7 +7695,7 @@ msgid ""
 "actions).\n"
 msgstr ""
 
-#: help_topics.py:887
+#: help_topics.py:911
 msgid ""
 "\n"
 "The **KOReader workbench**: the desktop KOReader runs invisibly in the "
@@ -7406,13 +7711,12 @@ msgid ""
 "- or put the AppImage from github.com/koreader/koreader/releases into "
 "~/Applications or ~/Downloads\n"
 "It is searched in this order: own path ([[einst_vorschau]]), koreader in "
-"PATH, macOS applications folder, AppImage, Flatpak. Preview menu > **Find "
+"PATH, macOS applications folder, AppImage, Flatpak. KOReader menu > **Find "
 "KOReader** after installing.\n"
 "\n"
 "**More**\n"
 "- [[vorschau_werkbank]]\n"
 "- [[vorschau_lesen]]\n"
-"- [[vorschau_patches]]\n"
 "- [[erweiterungen]]\n"
 "- [[vorschau_bookends]]\n"
 "- [[vorschau_bookshelf]]\n"
@@ -7422,11 +7726,11 @@ msgid ""
 "- [[vorschau_bildschirm]]\n"
 msgstr ""
 
-#: help_topics.py:908
+#: help_topics.py:931
 msgid "Workbench"
 msgstr ""
 
-#: help_topics.py:908
+#: help_topics.py:931
 msgid ""
 "\n"
 "**View**\n"
@@ -7468,8 +7772,8 @@ msgid ""
 "- A book of the opened library, or **Other file …** (button below the book "
 "selection). Its book data (.sdr) is searched next to the book, on the "
 "connected e-reader and in the backup, so font size and margins are those of "
-"the e-reader. From the library: right-click on a book > **Open in "
-"Preview**.\n"
+"the e-reader. From the library: right-click on a book > **Open in KOReader "
+"workbench**.\n"
 "\n"
 "**How it works**\n"
 "KOReader starts without a window (SDL offscreen) at the full resolution of "
@@ -7489,14 +7793,14 @@ msgid ""
 "before, for trying out menus: [[vorschau_starten]].\n"
 msgstr ""
 
-#: help_topics.py:932 workbench_reader.py:60
+#: help_topics.py:955 workbench_reader.py:54
 msgid "Font and margins"
 msgstr ""
 
-#: help_topics.py:932
+#: help_topics.py:955
 msgid ""
 "\n"
-"Below Preview, **Font and margins** holds KOReader's own general reading "
+"Below KOReader, **Font and margins** holds KOReader's own general reading "
 "settings - what \"Set as default\" in KOReader's reading menu (the bottom "
 "menu while reading) stores in settings.reader.lua. The page appears as soon "
 "as there is a profile ([[vorschau_profil]]).\n"
@@ -7527,14 +7831,14 @@ msgid ""
 "book data.\n"
 msgstr ""
 
-#: help_topics.py:944 workbench_sleep.py:32
+#: help_topics.py:967 workbench_sleep.py:32
 msgid "Sleep screen"
 msgstr ""
 
-#: help_topics.py:944
+#: help_topics.py:967
 msgid ""
 "\n"
-"Below Preview, **Sleep screen** holds KOReader's sleep screen options "
+"Below KOReader, **Sleep screen** holds KOReader's sleep screen options "
 "(Screen > Sleep screen in KOReader's menu, stored in settings.reader.lua). "
 "The page appears as soon as there is a profile ([[vorschau_profil]]).\n"
 "\n"
@@ -7575,7 +7879,7 @@ msgid ""
 "**Picture next to the message** (with a picture and a message): KOReader "
 "lays the message over the picture. Bookbench's patch "
 "2-bookbench-screensaver moves the picture into the free space next to the "
-"message instead, so nothing of the cover is hidden ([[vorschau_patches]]). "
+"message instead, so nothing of the cover is hidden ([[bookbench_patches]]). "
 "**Add patch** copies it into the profile; with **To the e-reader …** it "
 "goes onto the e-reader like any patch. **Keep the picture clear of the "
 "message** switches it on and off (on by default once the patch is there); "
@@ -7589,78 +7893,15 @@ msgid ""
 "as wallpaper. Changes are a draft until **Save to profile**.\n"
 msgstr ""
 
-#: help_topics.py:962 transfer.py:42 workbench_reader.py:292 workbench_reader.py:308
-msgid "Patches"
-msgstr ""
-
-#: help_topics.py:962
-msgid ""
-"\n"
-"Below Preview, **Patches** lists the user patches of the profile (folder "
-"koreader/patches) as KOReader's patch management does (Tools > More tools > "
-"Patch management on the e-reader).\n"
-"\n"
-"- Patches are grouped by when they run: early once after an update (0), "
-"early (1), late after the start (2), before quitting (8), when quitting (9) "
-"- the first digit of the file name. Files without such a number or without "
-".lua never run and are not listed.\n"
-"- ☑ on, ☐ off. Double-click, Space or **On/off** switches. Like KOReader, "
-"Bookbench renames the file: off = \".disabled\" behind \".lua\".\n"
-"- **Switch off all patches** is KOReader's main switch (file "
-".patches_disabled). In the workbench Bookbench switches the patches off one "
-"by one instead, so its own patch keeps running.\n"
-"- ⚠ marks a patch that failed in the workbench; select it to see KOReader's "
-"message. Many patches need the e-reader (a Kobo-only function, the "
-"frontlight …) and can never run on the computer - that says nothing about "
-"the e-reader.\n"
-"- **Show …** opens the patch read-only. **Add …** copies a .lua file into "
-"the profile (without a number it gets \"2-\", otherwise KOReader would "
-"never run it); **Delete** removes one. Adding and deleting change the "
-"profile at once.\n"
-"\n"
-"**Patches from Bookbench**\n"
-"Patches Bookbench brings along, with their state (not in the profile, in "
-"the profile, another version) and **Add** or **Update**. They are also "
-"attached to every Bookbench release on GitHub, for copying into "
-"koreader/patches on the e-reader by hand.\n"
-"- **2-bookbench-subtitle**: reads the subtitle and calibre's custom columns "
-"straight from each EPUB on the e-reader. Bookshelf gets the token "
-"**%subtitle** (top panel, list lines, cover labels, [if:subtitle]); "
-"**%calibre{name}** in Bookshelf and Bookends also finds columns stored in "
-"the book, without calibre's metadata.calibre (a value in the book wins). "
-"Subtitle = the column #subtitle, otherwise the EPUB 3 subtitle. Bookbench "
-"writes these columns into the book when you edit them in Metadata. The "
-"patch hooks into Bookshelf's and Bookends' insides; if a new version "
-"changes them, the values stay empty and nothing else breaks.\n"
-"- **2-bookbench-collections** (until 2.4-beta3 called 2-bookbench-stories, "
-"which it replaces): collections with series, number, blurb and cover - a "
-"series is one entry in KOReader's list of collections, like a folder "
-"([[sammlungen_metadaten]]) - and stories inside anthologies as entries of a "
-"collection, opened right inside the anthology with a reading position of "
-"their own ([[sammlungen_geschichten]]).\n"
-"- **2-bookbench-screensaver**: sleep screen with a picture and a message - "
-"the picture moves into the free space next to the message instead of lying "
-"under it. Switch and options on the page Sleep screen "
-"([[vorschau_sperrbildschirm]]). It only adjusts how KOReader puts picture "
-"and message together; if KOReader changes that, the sleep screen looks as "
-"without the patch.\n"
-"\n"
-"Switching on and off is a draft until **Save to profile**. Patches run when "
-"KOReader starts, so the workbench restarts after every change. To bring "
-"patches onto the e-reader: **To the e-reader …** ([[vorschau_rueckweg]]). "
-"Bookbench's internal patches (1-bookbench-desktop, 2-bookbench-workbench) "
-"are not listed.\n"
-msgstr ""
-
-#: help_topics.py:979
+#: help_topics.py:985
 msgid "Bookends settings"
 msgstr ""
 
-#: help_topics.py:979
+#: help_topics.py:985
 msgid ""
 "\n"
 "If the profile contains the plugin **Bookends**, the sidebar shows "
-"**Bookends** below Preview. Its settings page sits in the left column; the "
+"**Bookends** below KOReader. Its settings page sits in the left column; the "
 "picture stays on the right and shows every change after a short pause (a "
 "tenth of a second, KOReader keeps running). The workbench switches to the "
 "reading page for this.\n"
@@ -7675,7 +7916,7 @@ msgid ""
 "- Changes are a draft at first: they only show in the picture. The red line "
 "says so.\n"
 "- **Save to profile** (toolbar) writes the preset and the switch into the "
-"preview profile; **Discard** goes back to what is in the profile.\n"
+"KOReader profile; **Discard** goes back to what is in the profile.\n"
 "- **To the e-reader …** (toolbar) writes the saved changes to the e-reader: "
 "[[vorschau_rueckweg]].\n"
 "- **From the e-reader** and **From backup** replace the profile; if "
@@ -7792,16 +8033,16 @@ msgid ""
 "change the format; unknown parts stay as they are.\n"
 msgstr ""
 
-#: help_topics.py:1021
+#: help_topics.py:1027
 msgid "Bookshelf settings"
 msgstr ""
 
-#: help_topics.py:1021
+#: help_topics.py:1027
 msgid ""
 "\n"
 "If the profile contains the plugin **Bookshelf**, the sidebar shows "
-"**Bookshelf** below Preview. The workbench switches to the start screen for "
-"this.\n"
+"**Bookshelf** below KOReader. The workbench switches to the start screen "
+"for this.\n"
 "\n"
 "Bookshelf cannot reload its settings while KOReader runs. After a change, "
 "the workbench therefore restarts after a short pause (about a second) and "
@@ -7874,7 +8115,7 @@ msgid ""
 "- **Subtitle** puts the book's subtitle into the line "
 "([if:subtitle]%subtitle[/if]; in the metadata line instead of the series). "
 "It needs the patch 2-bookbench-subtitle in the profile and on the e-reader "
-"([[vorschau_patches]]).\n"
+"([[bookbench_patches]]).\n"
 "\n"
 "**Modules in the top panel**\n"
 "- The modules shown when the top panel is set to modules, with their "
@@ -7934,11 +8175,11 @@ msgid ""
 "Bookbench only reads and writes its settings file.\n"
 msgstr ""
 
-#: help_topics.py:1073 settings.py:526 settings.py:1105 transfer_window.py:41
+#: help_topics.py:1079 settings.py:526 settings.py:1105 transfer_window.py:41
 msgid "Profile"
 msgstr ""
 
-#: help_topics.py:1073
+#: help_topics.py:1079
 msgid ""
 "\n"
 "The preview runs in its own profile in the settings folder (subfolder "
@@ -7960,14 +8201,14 @@ msgid ""
 "profile, book data is always next to the book.\n"
 msgstr ""
 
-#: help_topics.py:1080 transfer_window.py:33 transfer_window.py:202 transfer_window.py:211 transfer_window.py:229
+#: help_topics.py:1086 transfer_window.py:33 transfer_window.py:202 transfer_window.py:211 transfer_window.py:229
 msgid "To the e-reader"
 msgstr ""
 
-#: help_topics.py:1080
+#: help_topics.py:1086
 msgid ""
 "\n"
-"**To the e-reader …** (toolbar) writes what you changed in the preview "
+"**To the e-reader …** (toolbar) writes what you changed in the KOReader "
 "profile to the connected e-reader - the way back after Bookends, Bookshelf, "
 "font and margins, patches.\n"
 "\n"
@@ -8004,11 +8245,11 @@ msgid ""
 "USB), it may overwrite settings.reader.lua when it closes.\n"
 msgstr ""
 
-#: help_topics.py:1096
+#: help_topics.py:1102
 msgid "Starting and output"
 msgstr ""
 
-#: help_topics.py:1096
+#: help_topics.py:1102
 msgid ""
 "\n"
 "**Open in KOReader** (toolbar, always the first button)\n"
@@ -8027,8 +8268,8 @@ msgid ""
 "(like **To the e-reader …**, with **Never offer** for keys you never want). "
 "Values KOReader and the plugins write by themselves (positions, caches, "
 "window size, Bookshelf's own state) are left out. ⚠ = changed in the "
-"profile too since the window was opened - not preselected. Later: Preview > "
-"**Changes from the KOReader window …**, until KOReader is opened again. "
+"profile too since the window was opened - not preselected. Later: KOReader "
+"> **Changes from the KOReader window …**, until KOReader is opened again. "
 "From the profile, **To the e-reader …** brings the changes to the "
 "e-reader.\n"
 "- The selected book (the sample text too) is copied with its book data "
@@ -8049,11 +8290,11 @@ msgid ""
 "run on the computer because it needs something specific to the e-reader.\n"
 msgstr ""
 
-#: help_topics.py:1109
+#: help_topics.py:1115
 msgid "Screen and device"
 msgstr ""
 
-#: help_topics.py:1109
+#: help_topics.py:1115
 msgid ""
 "\n"
 "The workbench and the window copy the screen of a device: size in pixels, "
@@ -8067,7 +8308,7 @@ msgid ""
 "the screen size, from KOReader's log (crash.log) there - once KOReader has "
 "run on the device. Before that automatic falls back to the Libra Colour; "
 "choose the model or **Own size** then.\n"
-"- **Settings > Device > Preview**: a fixed Kobo, tolino, Kindle or "
+"- **Settings > Device > KOReader**: a fixed Kobo, tolino, Kindle or "
 "PocketBook model (PocketBook models whose screen size is not known only "
 "through automatic), or **Own size** for other e-readers with KOReader "
 "(pixels in portrait format and ppi from the data sheet) - "
@@ -8085,11 +8326,11 @@ msgid ""
 "of the window.\n"
 msgstr ""
 
-#: help_topics.py:1121 help_topics.py:1198 settings.py:50 settings.py:358
+#: help_topics.py:1127 help_topics.py:1204 settings.py:50 settings.py:358
 msgid "Saving and backups"
 msgstr ""
 
-#: help_topics.py:1121
+#: help_topics.py:1127
 msgid ""
 "\n"
 "**Save** (Ctrl+S) writes all applied changes (yellow) of all books: chapter "
@@ -8116,7 +8357,7 @@ msgid ""
 "information (Cover browser > Extract and cache book information).\n"
 msgstr ""
 
-#: help_topics.py:1135
+#: help_topics.py:1141
 msgid ""
 "\n"
 "File > **Settings …** opens the settings. The tree on the left has groups "
@@ -8144,11 +8385,11 @@ msgid ""
 "Claude model) only appear when that setting is on.\n"
 msgstr ""
 
-#: help_topics.py:1152 settings.py:45 settings.py:205
+#: help_topics.py:1158 settings.py:45 settings.py:205
 msgid "Language and theme"
 msgstr ""
 
-#: help_topics.py:1152
+#: help_topics.py:1158
 msgid ""
 "\n"
 "**Language** (default: automatic)\n"
@@ -8176,11 +8417,11 @@ msgid ""
 "the system.\n"
 msgstr ""
 
-#: help_topics.py:1162 settings.py:46 settings.py:231
+#: help_topics.py:1168 settings.py:46 settings.py:231
 msgid "Interface"
 msgstr ""
 
-#: help_topics.py:1162
+#: help_topics.py:1168
 msgid ""
 "\n"
 "- **Status strip next to the lists** (default: on): coloured dots and "
@@ -8191,21 +8432,21 @@ msgid ""
 "(default: 96 px): the small cover next to the book title; a click shows it "
 "large. Also under View > Cover.\n"
 "- **Double-click on a book opens it in** (default: Table of contents): "
-"Table of contents, Metadata, the Preview (the book is selected there) or "
-"KOReader (selects it in the Preview and starts the desktop KOReader). "
-"Preview and KOReader only where the Preview exists (not on Windows). A "
-"right-click on a book in the library offers all of them.\n"
+"Table of contents, Metadata, the KOReader area (the book is selected there) "
+"or the KOReader window (selects it in the KOReader area and starts the "
+"desktop KOReader). Both only where the KOReader area exists (not on "
+"Windows). A right-click on a book in the library offers all of them.\n"
 "- **Sidebar expanded** (default: on): with names and counters, or only "
 "symbols. Ctrl+B switches at any time; the last state is remembered.\n"
 "\n"
 "Which pictograms are shown where: [[einst_marken]].\n"
 msgstr ""
 
-#: help_topics.py:1171 settings.py:47 settings.py:257
+#: help_topics.py:1177 settings.py:47 settings.py:257
 msgid "Status symbols"
 msgstr ""
 
-#: help_topics.py:1171
+#: help_topics.py:1177
 msgid ""
 "\n"
 "One row per pictogram ([[status]]), one column per place:\n"
@@ -8224,11 +8465,11 @@ msgid ""
 "series only in the sidebar and in Book series.\n"
 msgstr ""
 
-#: help_topics.py:1181 settings.py:48 settings.py:298
+#: help_topics.py:1187 settings.py:48 settings.py:298
 msgid "Startup"
 msgstr ""
 
-#: help_topics.py:1181
+#: help_topics.py:1187
 msgid ""
 "\n"
 "- **Open the last folder** (default: on): the books folder that was open "
@@ -8241,11 +8482,11 @@ msgid ""
 "A folder given on the command line (start.py <folder>) is always opened.\n"
 msgstr ""
 
-#: help_topics.py:1187 settings.py:49 settings.py:308 updates.py:82 updates.py:90 updates.py:270
+#: help_topics.py:1193 settings.py:49 settings.py:308 updates.py:82 updates.py:90 updates.py:286
 msgid "Updates"
 msgstr ""
 
-#: help_topics.py:1187
+#: help_topics.py:1193
 msgid ""
 "\n"
 "**This copy** says how Bookbench was installed: with the Windows setup, "
@@ -8270,7 +8511,7 @@ msgid ""
 "more than the check needs.\n"
 msgstr ""
 
-#: help_topics.py:1198
+#: help_topics.py:1204
 msgid ""
 "\n"
 "- **Backup folder** (default: Bookbench Backups in the user folder): books "
@@ -8284,11 +8525,11 @@ msgid ""
 "backup before each restore ([[kobo_sicherungen]]).\n"
 msgstr ""
 
-#: help_topics.py:1203 settings.py:52 settings.py:382
+#: help_topics.py:1209 settings.py:52 settings.py:382
 msgid "Library and import"
 msgstr ""
 
-#: help_topics.py:1203
+#: help_topics.py:1209
 msgid ""
 "\n"
 "**Folder scheme**\n"
@@ -8311,11 +8552,11 @@ msgid ""
 "- **Empty reading cache**: the next opening reads all books again.\n"
 msgstr ""
 
-#: help_topics.py:1212 settings.py:53 settings.py:453 settings.py:1010
+#: help_topics.py:1218 settings.py:53 settings.py:453 settings.py:1010
 msgid "Advert text"
 msgstr ""
 
-#: help_topics.py:1212
+#: help_topics.py:1218
 msgid ""
 "\n"
 "Patterns for Remove advert text ([[bibliothek_cleaner]]).\n"
@@ -8328,7 +8569,7 @@ msgid ""
 "- **Reset to default** puts back OceanofPDF.com.\n"
 msgstr ""
 
-#: help_topics.py:1220
+#: help_topics.py:1226
 msgid ""
 "\n"
 "- **Subtitle lines per chapter** (default: 1): how many lines below a "
@@ -8342,11 +8583,11 @@ msgid ""
 "reading the books. See also [[kapitel]].\n"
 msgstr ""
 
-#: help_topics.py:1226 settings.py:55 settings.py:490
+#: help_topics.py:1232 settings.py:55 settings.py:490
 msgid "Blurbs"
 msgstr ""
 
-#: help_topics.py:1226
+#: help_topics.py:1232
 msgid ""
 "\n"
 "The page shows the order of the sources ([[klappentexte_nachschlagen]]).\n"
@@ -8368,7 +8609,7 @@ msgid ""
 "enter yourself.\n"
 msgstr ""
 
-#: help_topics.py:1236
+#: help_topics.py:1242
 msgid ""
 "\n"
 "The list of profiles in the order in which they are checked. The first "
@@ -8387,11 +8628,11 @@ msgid ""
 "books; books it already found stay as they are.\n"
 msgstr ""
 
-#: help_topics.py:1246 settings.py:64 settings.py:538
+#: help_topics.py:1252 settings.py:64 settings.py:538
 msgid "Online services"
 msgstr ""
 
-#: help_topics.py:1246
+#: help_topics.py:1252
 msgid ""
 "\n"
 "Keys for the services Bookbench asks on the internet; both are stored in "
@@ -8422,11 +8663,11 @@ msgid ""
 "sent: [[kosten]].\n"
 msgstr ""
 
-#: help_topics.py:1259 plugins.py:724 settings.py:58 settings.py:670
+#: help_topics.py:1265 plugins.py:724 settings.py:58 settings.py:670
 msgid "Covers"
 msgstr ""
 
-#: help_topics.py:1259
+#: help_topics.py:1265
 msgid ""
 "\n"
 "**Inserting a new cover** ([[cover_bild]])\n"
@@ -8442,7 +8683,7 @@ msgid ""
 "Metadata area and its filter \"Small cover\".\n"
 msgstr ""
 
-#: help_topics.py:1267
+#: help_topics.py:1273
 msgid ""
 "\n"
 "**Sources** (both free, no key needed; Google Books uses your own key if "
@@ -8459,11 +8700,11 @@ msgid ""
 "most 3 per book and uses the largest.\n"
 msgstr ""
 
-#: help_topics.py:1276 settings.py:60 settings.py:698
+#: help_topics.py:1282 settings.py:60 settings.py:698
 msgid "Metadata and Calibre"
 msgstr ""
 
-#: help_topics.py:1276
+#: help_topics.py:1282
 msgid ""
 "\n"
 "**Calibre**\n"
@@ -8494,7 +8735,7 @@ msgid ""
 "the opened folder, with Calibre's labels. Delete the ones you do not want.\n"
 msgstr ""
 
-#: help_topics.py:1291
+#: help_topics.py:1297
 msgid ""
 "\n"
 "**Detection**\n"
@@ -8518,7 +8759,7 @@ msgid ""
 "written to the e-reader in this session ([[kobo_auswerfen]]).\n"
 msgstr ""
 
-#: help_topics.py:1304
+#: help_topics.py:1310
 msgid ""
 "\n"
 "Only on Linux and macOS.\n"
@@ -8533,11 +8774,11 @@ msgid ""
 "screen for other e-readers with KOReader. See [[vorschau_bildschirm]].\n"
 msgstr ""
 
-#: help_topics.py:1310 settings.py:65 settings.py:882
+#: help_topics.py:1316 settings.py:65 settings.py:882
 msgid "Advanced"
 msgstr ""
 
-#: help_topics.py:1310
+#: help_topics.py:1316
 msgid ""
 "\n"
 "**Files of the program**\n"
@@ -8560,11 +8801,11 @@ msgid ""
 "key.\n"
 msgstr ""
 
-#: help_topics.py:1324
+#: help_topics.py:1330
 msgid "Installing and updating"
 msgstr ""
 
-#: help_topics.py:1324
+#: help_topics.py:1330
 msgid ""
 "\n"
 "**Installing**\n"
@@ -8613,11 +8854,11 @@ msgid ""
 "installation ([[vorschau]]).\n"
 msgstr ""
 
-#: help_topics.py:1343
+#: help_topics.py:1349
 msgid "Troubleshooting"
 msgstr ""
 
-#: help_topics.py:1343
+#: help_topics.py:1349
 msgid ""
 "\n"
 "**KOReader still shows the old chapter names, blurb or cover**\n"
@@ -8661,17 +8902,17 @@ msgid ""
 "- nav.xhtml and toc.ncx of this book have a different number of entries; "
 "the status bar names the reason ([[kapitel_ebenen]]).\n"
 "\n"
-"**Preview: window too large or patches fail**\n"
+"**KOReader: window too large or patches fail**\n"
 "- Choose \"Fitted to the screen\" ([[vorschau_bildschirm]]). Patches that "
 "need Kobo hardware fail on the computer; the output under **Profile, device "
 "and output** says which (workbench: vorschau/werkbank/koreader.log).\n"
 "\n"
-"**Preview: the workbench shows no picture**\n"
+"**KOReader: the workbench shows no picture**\n"
 "- The line under ◀ ▶ says what KOReader reports. **Restart** tries again; a "
 "profile from the e-reader is needed ([[vorschau_profil]]). If KOReader "
 "itself does not start, the same causes as for the window apply (below).\n"
 "\n"
-"**Preview: KOReader closes at once (\"device/kobo/device.lua\" in the "
+"**KOReader: KOReader closes at once (\"device/kobo/device.lua\" in the "
 "output)**\n"
 "- The desktop KOReader takes the computer for an e-reader: up to at least "
 "version 2026.07 it recognizes the device by files such as /usr/bin/hwdetect "
@@ -8684,7 +8925,7 @@ msgid ""
 "then Bookbench says so and which file it is.\n"
 "- Way out: KOReader as Flatpak (flatpak install flathub "
 "rocks.koreader.KOReader), it does not see these files. Enter **flatpak** "
-"under Settings > Device > Preview > Desktop KOReader ([[einst_vorschau]]), "
+"under Settings > Device > KOReader > Desktop KOReader ([[einst_vorschau]]), "
 "so that it is taken even if KOReader is also installed normally. Or remove "
 "the file if nothing else needs it.\n"
 "\n"
@@ -9925,10 +10166,6 @@ msgstr ""
 msgid "Rating (interactive)"
 msgstr ""
 
-#: plugins.py:643 workbench_plugins.py:362
-msgid "Description"
-msgstr ""
-
 #: plugins.py:644
 msgid "Tags (interactive)"
 msgstr ""
@@ -10557,7 +10794,7 @@ msgid "Own fields from Calibre columns, comparing with Calibre"
 msgstr ""
 
 #: settings.py:61
-msgid "E-reader and preview"
+msgid "E-reader and KOReader"
 msgstr ""
 
 #: settings.py:62
@@ -10671,8 +10908,8 @@ msgstr ""
 
 #: settings.py:249
 msgid ""
-"Right-click on a book offers all of them. KOReader: selects the book in the "
-"Preview and starts the desktop KOReader with it."
+"Right-click on a book offers all of them. KOReader window: selects the book "
+"in the KOReader area and starts the desktop KOReader with it."
 msgstr ""
 
 #: settings.py:252
@@ -12073,8 +12310,8 @@ msgid "Nothing to transfer: the profile matches the e-reader."
 msgstr ""
 
 #: transfer_window.py:118
-msgid "{n} difference between the preview profile and the e-reader."
-msgid_plural "{n} differences between the preview profile and the e-reader."
+msgid "{n} difference between the KOReader profile and the e-reader."
+msgid_plural "{n} differences between the KOReader profile and the e-reader."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -12174,7 +12411,7 @@ msgstr ""
 msgid "Download cancelled."
 msgstr ""
 
-#: updater.py:257 updates.py:228
+#: updater.py:257 updates.py:244
 msgid "Download failed ({fehler})."
 msgstr ""
 
@@ -12230,82 +12467,82 @@ msgstr ""
 msgid "New version {version} available (installed: {alt})."
 msgstr ""
 
-#: updates.py:121
+#: updates.py:137
 msgid "{programm} {version} is available"
 msgstr ""
 
-#: updates.py:124
+#: updates.py:140
 msgid "Installed: {alt}"
 msgstr ""
 
-#: updates.py:126
+#: updates.py:142
 msgid "published {datum}"
 msgstr ""
 
-#: updates.py:128
+#: updates.py:144
 msgid "pre-release"
 msgstr ""
 
-#: updates.py:137
+#: updates.py:153
 msgid "(no description)"
 msgstr ""
 
-#: updates.py:148
+#: updates.py:164
 msgid "Install now"
 msgstr ""
 
-#: updates.py:152
+#: updates.py:168
 msgid "Release page"
 msgstr ""
 
-#: updates.py:157
+#: updates.py:173
 msgid "Skip this version"
 msgstr ""
 
-#: updates.py:160 updates.py:248
+#: updates.py:176 updates.py:264
 msgid "Later"
 msgstr ""
 
-#: updates.py:167
+#: updates.py:183
 msgid ""
 "Install now downloads the setup ({name}), closes Bookbench, installs the "
 "new version over the old one and starts it again. Settings stay."
 msgstr ""
 
-#: updates.py:170
+#: updates.py:186
 msgid "This release has no Windows setup; download it from the release page."
 msgstr ""
 
-#: updates.py:172
+#: updates.py:188
 msgid ""
 "Install now downloads the new version, replaces the program folder "
 "({ordner}) and restarts Bookbench. Settings and the Python environment stay."
 msgstr ""
 
-#: updates.py:174
+#: updates.py:190
 msgid ""
 "This copy runs from the source code ({ordner}), not from an installation, "
 "so it is not replaced. Update it yourself, e.g. with git pull, or install "
 "the release (install.sh / setup)."
 msgstr ""
 
-#: updates.py:183
+#: updates.py:199
 msgid "Version {version} is skipped; Help > Check for updates still shows it."
 msgstr ""
 
-#: updates.py:199
+#: updates.py:215
 msgid "Downloading {name} …"
 msgstr ""
 
-#: updates.py:238
+#: updates.py:254
 msgid "Downloading … {mb:.1f} MB"
 msgstr ""
 
-#: updates.py:253
+#: updates.py:269
 msgid "Downloaded. Waiting for Bookbench to close …"
 msgstr ""
 
-#: updates.py:255
+#: updates.py:271
 msgid ""
 "Update downloaded; Help > Check for updates > Install now installs it "
 "without downloading again."
@@ -12756,7 +12993,7 @@ msgstr ""
 msgid "Invert the tick colour on the read part"
 msgstr ""
 
-#: workbench_colors.py:136 workbench_plugins.py:393 workbench_reader.py:141 workbench_sleep.py:128
+#: workbench_colors.py:136 workbench_plugins.py:393 workbench_reader.py:135 workbench_sleep.py:128
 msgid "empty = {wert}"
 msgstr ""
 
@@ -12923,7 +13160,7 @@ msgstr ""
 msgid "Click into a line above."
 msgstr ""
 
-#: workbench_plugins.py:226 workbench_reader.py:74 workbench_reader.py:77
+#: workbench_plugins.py:226 workbench_reader.py:68 workbench_reader.py:71
 msgid "Font"
 msgstr ""
 
@@ -13590,32 +13827,32 @@ msgstr ""
 msgid "Bookshelf settings saved in the profile ({n} changed)."
 msgstr ""
 
-#: workbench_reader.py:71
+#: workbench_reader.py:65
 msgid ""
 "KOReader's general reading settings, as \"Set as default\" in KOReader's "
 "menu stores them. They show in the picture after a restart of the workbench "
 "(about a second)."
 msgstr ""
 
-#: workbench_reader.py:86
+#: workbench_reader.py:80
 msgid "Margins"
 msgstr ""
 
-#: workbench_reader.py:90
+#: workbench_reader.py:84
 msgid ""
 "In KOReader's units (pixels at the device's density). Bookends' own margins "
 "are on the Bookends page."
 msgstr ""
 
-#: workbench_reader.py:93
+#: workbench_reader.py:87
 msgid "Values of the book shown"
 msgstr ""
 
-#: workbench_reader.py:99
+#: workbench_reader.py:93
 msgid "Ignore the book's own values in the workbench"
 msgstr ""
 
-#: workbench_reader.py:103
+#: workbench_reader.py:97
 msgid ""
 "KOReader stores font and margins in the book data (.sdr) of every book it "
 "has opened once; there they win over the general values. The general values "
@@ -13623,118 +13860,33 @@ msgid ""
 "affects the workbench (the copy), never the book."
 msgstr ""
 
-#: workbench_reader.py:243
+#: workbench_reader.py:237
 msgid "The start screen shows no book."
 msgstr ""
 
-#: workbench_reader.py:245
+#: workbench_reader.py:239
 msgid "Sample text: it has no book data, so the general values apply."
 msgstr ""
 
-#: workbench_reader.py:247
+#: workbench_reader.py:241
 msgid "The book has no values of its own: the general values apply."
 msgstr ""
 
-#: workbench_reader.py:250
+#: workbench_reader.py:244
 msgid "The book has its own values ({n}): {liste}."
 msgstr ""
 
-#: workbench_reader.py:251
+#: workbench_reader.py:245
 msgid "The workbench ignores them now."
 msgstr ""
 
-#: workbench_reader.py:252
+#: workbench_reader.py:246
 msgid ""
 "They win over the general values - changes above do not show for this book."
 msgstr ""
 
-#: workbench_reader.py:278
+#: workbench_reader.py:272
 msgid "Font and margins saved in the profile ({n} changed)."
-msgstr ""
-
-#: workbench_reader.py:306
-msgid ""
-"User patches (koreader/patches) as in KOReader's patch management. They run "
-"when KOReader starts, so the workbench restarts after a change."
-msgstr ""
-
-#: workbench_reader.py:311
-msgid "Switch off all patches (like KOReader's switch)"
-msgstr ""
-
-#: workbench_reader.py:322
-msgid "Show …"
-msgstr ""
-
-#: workbench_reader.py:323
-msgid "Add …"
-msgstr ""
-
-#: workbench_reader.py:332
-msgid ""
-"☑ on, ☐ off, ⚠ failed in the workbench (message below when selected). Some "
-"patches need the e-reader and never run on the computer. Adding and "
-"deleting change the profile at once; switching on/off is a draft until "
-"\"Save to profile\"."
-msgstr ""
-
-#: workbench_reader.py:335
-msgid "Patches from Bookbench"
-msgstr ""
-
-#: workbench_reader.py:340
-msgid ""
-"They are also attached to every Bookbench release on GitHub, for copying "
-"into koreader/patches by hand. To bring them onto the e-reader from here: "
-"add, then \"To the e-reader …\"."
-msgstr ""
-
-#: workbench_reader.py:357
-msgid "not in the profile"
-msgstr ""
-
-#: workbench_reader.py:357
-msgid "in the profile"
-msgstr ""
-
-#: workbench_reader.py:358
-msgid "in the profile, another version"
-msgstr ""
-
-#: workbench_reader.py:383 workbench_reader.py:541 workbench_sleep.py:283
-msgid "Patch {name} added to the profile."
-msgstr ""
-
-#: workbench_reader.py:447
-msgid "No patches in the profile."
-msgstr ""
-
-#: workbench_reader.py:469
-msgid "⚠ Failed in the workbench: {meldung}"
-msgstr ""
-
-#: workbench_reader.py:518
-msgid "Add a patch"
-msgstr ""
-
-#: workbench_reader.py:518
-msgid "Lua patches"
-msgstr ""
-
-#: workbench_reader.py:529
-msgid "Add it anyway?"
-msgstr ""
-
-#: workbench_reader.py:537
-msgid "{name} is already in the profile. Replace it?"
-msgstr ""
-
-#: workbench_reader.py:550
-msgid "Delete the patch {name} from the profile?"
-msgstr ""
-
-#: workbench_reader.py:594
-msgid "Patches saved in the profile."
 msgstr ""
 
 #: workbench_shelves.py:19
@@ -13762,6 +13914,10 @@ msgid ""
 "KOReader's sleep screen (Screen > Sleep screen in KOReader's menu). While "
 "this page is open, the workbench shows the sleep screen; after a change it "
 "restarts (about a second)."
+msgstr ""
+
+#: workbench_sleep.py:46
+msgid "Preview"
 msgstr ""
 
 #: workbench_sleep.py:50
@@ -13837,7 +13993,7 @@ msgid ""
 msgstr ""
 
 #: workbench_sleep.py:272
-msgid "The patch {name} is switched off: switch it on on the page Patches."
+msgid "The patch {name} is switched off: switch it on under Extensions."
 msgstr ""
 
 #: workbench_sleep.py:274
@@ -13852,6 +14008,10 @@ msgstr ""
 
 #: workbench_sleep.py:276
 msgid "Update patch"
+msgstr ""
+
+#: workbench_sleep.py:283
+msgid "Patch {name} added to the profile."
 msgstr ""
 
 #: workbench_sleep.py:367

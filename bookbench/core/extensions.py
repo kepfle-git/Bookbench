@@ -75,6 +75,8 @@ class Erweiterung:
     version: str = ""
     quelle: dict = field(default_factory=dict)
     eigen: bool = False       # Bookbenchs eigener Patch
+    fehlt: bool = False       # eigener Patch, an diesem Ort nicht installiert (seit 2.7-beta2)
+    stufe: str = ""           # Patch: erste Ziffer (KOReaders Gruppen: 0 sehr früh … 8 beim Beenden)
 
     @property
     def schluessel(self):
@@ -156,12 +158,19 @@ def bestand(ko, ort):
         name = p.name.removesuffix(".disabled")
         if name in kks.EIGENE or "bookbench-probe" in name:
             continue
-        e = Erweiterung("patch", name, ort, ko, p, an=not p.name.endswith(".disabled"), titel=name)
+        e = Erweiterung("patch", name, ort, ko, p, an=not p.name.endswith(".disabled"), titel=name,
+                        stufe=name[0])
         e.eigen = name in kks.MITGEBRACHT
         e.quelle = dict(links.get(e.schluessel) or {})
         if e.eigen:
             e.quelle.setdefault("repo", "Bookbench")
+            e.beschreibung = kks.MITGEBRACHT[name]
         erg.append(e)
+    for m in kks.mitgebracht(ko):                    # seit 2.7-beta2: Bookbenchs Patches, die hier fehlen
+        if m["stand"] == "fehlt":
+            erg.append(Erweiterung("patch", m["name"], ort, ko, pd / m["name"], an=False, titel=m["name"],
+                                   beschreibung=m["beschreibung"], quelle={"repo": "Bookbench"}, eigen=True,
+                                   fehlt=True, stufe=m["name"][0]))
     aus = _deaktiviert(ko)
     pl = ko / "plugins"
     for p in sorted(pl.iterdir() if pl.is_dir() else [], key=lambda x: x.name.casefold()):
@@ -179,7 +188,56 @@ def bestand(ko, ort):
 
 
 def zaehlen_updates(liste):
-    return sum(1 for e in liste if e.stand() == "update")
+    return sum(1 for e in liste if e.stand() == "update" and not e.fehlt)
+
+
+# ------------------------------------------------------------------------------- Patches (seit 2.7-beta2, aus der
+# früheren Werkbank-Seite „Patches“)
+def alle_aus(ko):
+    """KOReaders Schalter „alle Patches aus“ (Datei patches/.patches_disabled)."""
+    from bookbench.preview import koreader_settings as kks
+    return kks.alle_aus(ko)
+
+
+def alle_aus_setzen(ko, aus):
+    from bookbench.preview import koreader_settings as kks
+    kks.patches_anwenden(ko, {}, alle=bool(aus))
+
+
+def text(e):
+    """Quelltext eines Patches (bzw. main.lua eines Plugins)."""
+    p = e.pfad if e.art == "patch" else e.pfad / "main.lua"
+    if e.fehlt:
+        from bookbench.preview import koreader_settings as kks
+        p = kks.MITGEBRACHT_ORDNER / e.name
+    try:
+        return p.read_text(encoding="utf-8", errors="replace")
+    except OSError as f:
+        return str(f)
+
+
+def patch_name(dateiname):
+    """Name, unter dem KOReader einen Patch ausführt: .lua anhängen, ohne Stufe vorne "2-" (sonst nie)."""
+    name = dateiname if dateiname.endswith(".lua") else dateiname + ".lua"
+    return name if re.match(r"^\d+-", name) else "2-" + name
+
+
+def patch_schreiben(ko, name, daten):
+    """Patch in <ko>/patches schreiben; eine ausgeschaltete Fassung gleichen Namens wird ersetzt und bleibt aus."""
+    d = Path(ko) / "patches"
+    d.mkdir(parents=True, exist_ok=True)
+    aus = d / (name + ".disabled")
+    ziel = aus if aus.is_file() else d / name
+    tmp = ziel.with_name(ziel.name + ".tmp")
+    tmp.write_bytes(daten)
+    os.replace(tmp, ziel)
+    return ziel
+
+
+def mitgebracht_installieren(e):
+    from bookbench.preview import koreader_settings as kks
+    kks.mitgebracht_einspielen(e.ko, e.name)
+    e.fehlt, e.an = False, True
 
 
 # ------------------------------------------------------------------------------- GitHub
@@ -252,7 +310,7 @@ class Pruefer:
     def vorschlag(self, e):
         """Quelle für eine Erweiterung ohne Herkunft oder None."""
         if e.art == "plugin":
-            repo = BEKANNT.get(e.name) or self.contrib().get(e.name)
+            repo = BEKANNT.get(e.name) or self.contrib().get(e.name) or self.suche_plugin(e.name)
             if not repo:
                 return None
             ref, art = self.stand_fuer(repo)
@@ -269,6 +327,20 @@ class Pruefer:
             if treffer:
                 return {"repo": repo, "pfad": sorted(treffer, key=len)[0], "art": art}
         return None
+
+    def suche_plugin(self, name):
+        """GitHub-Suche nach einem Repo „<name>.koplugin“ (seit 2.7-beta2; fand z. B. Silverfish, das nicht in
+        contrib steht): genau dieser Name, keine Forks, die meisten Sterne."""
+        try:
+            d = gh.json_holen(f"search/repositories?q={name}.koplugin+in:name&per_page=20", self.token)
+        except gh.GitHubFehler as f:
+            if f.kontingent():
+                raise
+            return None
+        treffer = [x for x in d.get("items") or [] if x.get("name", "").casefold() in
+                   (f"{name}.koplugin".casefold(), name.casefold()) and not x.get("fork")]
+        treffer.sort(key=lambda x: -int(x.get("stargazers_count") or 0))
+        return treffer[0]["full_name"] if treffer else None
 
     def quelle_aus_url(self, e, text):
         """Quelle aus einer eingegebenen URL bzw. owner/repo; Patch: Datei gleichen Namens im Repo suchen."""
@@ -296,6 +368,8 @@ class Pruefer:
     def pruefen(self, e):
         """Stand einer Erweiterung mit Herkunft ermitteln und merken; Rückgabe stand."""
         q = e.quelle
+        if e.fehlt:
+            return ""
         if e.eigen:
             from bookbench.preview import koreader_settings as kks
             mit = kks.MITGEBRACHT_ORDNER / e.name

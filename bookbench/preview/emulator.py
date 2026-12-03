@@ -197,7 +197,7 @@ def absturz_grund(profil, befund, wurzel="/"):
         else _("that did not help here, perhaps a KOReader version that checks differently.")) + _(
         "Way out: KOReader as Flatpak (rocks.koreader.KOReader) does not see the files of the system. "
         "Install it (flatpak install flathub rocks.koreader.KOReader) and enter flatpak under Settings > "
-        "Device > Preview > Desktop KOReader, or remove the file if nothing else needs it.")
+        "Device > KOReader > Desktop KOReader, or remove the file if nothing else needs it.")
 
 
 def beschreibung(befund):

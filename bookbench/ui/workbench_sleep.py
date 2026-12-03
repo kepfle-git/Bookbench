@@ -269,7 +269,7 @@ class SperrSeite(_NeustartSeite):
             _("Bookbench's patch {name} moves the picture into the free space next to the message, so nothing of the "
               "cover is hidden. Add it here; it goes to the e-reader with \"To the e-reader …\".").format(name=name)
             if stand == "fehlt" else
-            _("The patch {name} is switched off: switch it on on the page Patches.").format(name=name)
+            _("The patch {name} is switched off: switch it on under Extensions.").format(name=name)
             if stand == "aus" else
             _("Needs the patch {name} on the e-reader too (\"To the e-reader …\"). Without it, KOReader lays the "
               "message over the picture.").format(name=name))
@@ -281,9 +281,9 @@ class SperrSeite(_NeustartSeite):
         kks.mitgebracht_einspielen(self.ko, kss.PATCH)
         kpl._profil_geaendert(self.bereich.profil, "patches")
         self.app.status.set(_("Patch {name} added to the profile.").format(name=kss.PATCH))
-        seite = self.bereich.plugin_seiten.get("patches")
-        if seite is not None:
-            seite.liste_neu()
+        ext = self.app.bereich_obj("erweiterungen")
+        if ext is not None and ext.baum is not None:
+            ext.einlesen()
         self._ausgrauen()
         self.ins_bild()
 

@@ -515,8 +515,9 @@ class App(QMainWindow):
     def oeffnen_ziele(self):
         """[(Kennung, Text)] der Ziele für den Doppelklick in der Bibliothek; Vorschau und KOReader nur,
         wo es die Vorschau gibt."""
-        ziele = (("kapitel", N_("Table of contents")), ("metadaten", N_("Metadata")), ("vorschau", N_("Preview")),
-                 ("koreader", N_("KOReader (start the preview)")))
+        ziele = (("kapitel", N_("Table of contents")), ("metadaten", N_("Metadata")),
+                 ("vorschau", N_("KOReader workbench")),
+                 ("koreader", N_("KOReader window (start)")))
         return [(k, t) for k, t in ziele if k in ("kapitel", "metadaten") or kv.verfuegbar()]
 
     # ================================================================ Bücher laden und speichern

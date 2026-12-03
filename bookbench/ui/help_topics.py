@@ -77,7 +77,7 @@ The strip can be switched off: Settings > General > Interface ([[einst_oberflaec
 - **Ctrl+Enter** apply (current book, or the dictionary form)
 - **Ctrl+F** search field of the current area (Table of contents, Metadata, Book series, Dictionary), otherwise of the library; **Esc** in a search field empties it
 - **Ctrl+B** collapse and expand the sidebar
-- **Ctrl+1 … 9** choose an area in the order of the sidebar (9: Preview, Linux/macOS only)
+- **Ctrl+1 … 9** choose an area in the order of the sidebar (9: KOReader, Linux/macOS only)
 - **F1** help for the current area; in the settings: help for the page shown
 
 **Chapter table**
@@ -134,14 +134,14 @@ The sidebar on the left switches between the areas (Ctrl+1 … 9):
 - [[woerterbuch]] - your own dictionaries
 - [[kobo]] - the connected e-reader: backups, dictionaries, ejecting
 - [[vorschau]] - a book in the desktop KOReader (Linux/macOS)
-- [[erweiterungen]] - patches and plugins from GitHub: source, updates (below Preview; on Windows an area of its own)
+- [[erweiterungen]] - patches and plugins from GitHub: source, updates (below KOReader; on Windows an area of its own)
 
-The toolbar has the buttons of the current area on the left; on the right, separated, Open, Reload and Save (only in Library, Table of contents, Metadata and Book series - the areas with the books of the folder) and Help. [[speichern]] applies to all book areas together. The **Edit** menu only holds the commands of the area shown; Dictionary, E-reader and Preview have menus of their own.
+The toolbar has the buttons of the current area on the left; on the right, separated, Open, Reload and Save (only in Library, Table of contents, Metadata and Book series - the areas with the books of the folder) and Help. [[speichern]] applies to all book areas together. The **Edit** menu only holds the commands of the area shown; Dictionary, E-reader and KOReader have menus of their own.
 
-The **book lists** on the left of Table of contents and Metadata (and the list of the dictionary; in the Preview the left column) can be made wider or narrower by dragging the divider to their right; the width is remembered, a double-click on the divider restores the default. A name that does not fit is shown completely in a tooltip when the mouse is over it, together with what its pictograms mean.
+The **book lists** on the left of Table of contents and Metadata (and the list of the dictionary; in the KOReader area the left column) can be made wider or narrower by dragging the divider to their right; the width is remembered, a double-click on the divider restores the default. A name that does not fit is shown completely in a tooltip when the mouse is over it, together with what its pictograms mean.
 """)),
     ("bereiche", "suche_filter", N_("Search and filters in the lists"), N_("""
-Above the book lists of **Table of contents** and **Metadata** there is a search field and a filter (the Preview has a book selection instead of a list since 1.4). Each list has its own; they do not affect each other or the library.
+Above the book lists of **Table of contents** and **Metadata** there is a search field and a filter (the KOReader area has a book selection instead of a list since 1.4). Each list has its own; they do not affect each other or the library.
 
 - **Search** finds parts of the title, series or author, case does not matter. **×** in the field empties the search, **Esc** search and filter.
 - When a filter is active, the line above says how many books are shown: "Books: 3 of 12".
@@ -161,8 +161,8 @@ All books of the opened folder (with all subfolders) with series, number, author
 
 - A click on a column header sorts (▲ ascending, ▼ descending), a second click reverses. Moving, hiding and widths of the columns: [[bibliothek_spalten]].
 - **Search** filters by title, series and author; the **filter** shows only changed books, unreadable files or books whose series is not in the EPUB. Filters by chapters, blurbs and covers are above the lists of those areas ([[suche_filter]]).
-- **Double-click** opens the book in the Table of contents area; under Settings > General > Interface it can be Metadata, the Preview or KOReader instead ([[einst_oberflaeche]]).
-- **Right-click** on a book: open it in Table of contents, Metadata, the Preview or start it in KOReader (Preview and KOReader not on Windows). The entry marked "Double-click" is the one the double-click uses. **Show series** jumps to the book in [[reihen]]; **Move to series …** and **Add to collection** work on all selected books ([[reihen]], [[sammlungen]]).
+- **Double-click** opens the book in the Table of contents area; under Settings > General > Interface it can be Metadata, the KOReader area or the KOReader window instead ([[einst_oberflaeche]]).
+- **Right-click** on a book: open it in Table of contents, Metadata, the KOReader area or start it in the KOReader window (both not on Windows). The entry marked "Double-click" is the one the double-click uses. **Show series** jumps to the book in [[reihen]]; **Move to series …** and **Add to collection** work on all selected books ([[reihen]], [[sammlungen]]).
 - **Several books**: Ctrl+click and Shift+click select more than one; right-click > **Edit metadata of n books** takes them to the Metadata area for editing together ([[metadaten_mehrere]]), **Remove advert text from n books** and **Check EPUB files of n books** work on just those; **Look up metadata …** opens the look-up window for the selected books ([[metadaten_nachschlagen]]).
 - **New books**: File > Add books (Ctrl+I) or drag them onto the window ([[bibliothek_hinzufuegen]]); a library on this computer instead of the e-reader: [[bibliothek_rechner]].
 - **Advert lines** like OceanofPDF.com: Edit > Remove advert text … ([[bibliothek_cleaner]]).
@@ -670,7 +670,7 @@ A KOReader collection can only hold whole files. With Bookbench's patch **2-book
 
 **In Bookbench**: **Add story …** in the Collections area. On the left the books (the search also looks into their tables of contents), on the right the table of contents of the selected book. One entry = the story runs to the next entry of the same or a higher level; several entries in a row = a story with parts, from the first to the last. The title is that of the entry, it can be changed. Entries are matched in KOReader by their title (and which one it is, if the title appears more than once), so **save** changed chapter names before syncing.
 
-**On the e-reader** (patch needed - **Install patch** in the Collections area when the e-reader is opened directly, or Preview > Patches; it also removes the older 2-bookbench-stories):
+**On the e-reader** (patch needed - **Install patch** in the Collections area when the e-reader is opened directly, or Extensions; it also removes the older 2-bookbench-stories):
 - The collection shows the story at its place, with "in <anthology>" and ✓ or a percentage once it was read.
 - Tapping opens the anthology right at the start of the story, or where you stopped. The story has a **reading position of its own**: the anthology keeps its own (KOReader's progress of the anthology is put back when you leave the story).
 - At the **end of the story** (when you turn past its last page) a window offers: **Next: …** (the next entry of the collection, book or story), **Back to "collection"**, **Read on in this book** (leave the story and go on in the anthology from here) and **Back to the last page**.
@@ -783,25 +783,49 @@ Shows the connected e-reader with KOReader - Kobo, Kindle or PocketBook: model, 
 - [[kobo_auswerfen]]
 """)),
     ("kobo", "erweiterungen", N_("Extensions: patches and plugins"), N_("""
-Third-party **patches** (koreader/patches) and **plugins** (koreader/plugins) on the e-reader and in the preview profile, with the GitHub repository they come from, and their updates. On Linux and macOS the page is below **Preview** in the sidebar, on Windows (no preview) it is an area of its own. KOReader's own plugins are not listed; Bookbench's patches are (an update copies the version of this Bookbench).
+Third-party **patches** (koreader/patches) and **plugins** (koreader/plugins) on the e-reader and in the KOReader profile: switch them on and off, add and delete them, see where they come from and update them, and find new ones in the catalog ([[erweiterungen_katalog]]). On Linux and macOS the page is below **KOReader** in the sidebar, on Windows (no desktop KOReader) it is an area of its own. KOReader's own plugins are not listed; Bookbench's patches are, also where they are missing ([[bookbench_patches]]). Since 2.7-beta2 this page also replaces the former page Patches below KOReader.
 
-**The list**: name, kind, place (e-reader or preview profile), on/off, source, state. **Place**, **Show** (all, updates available, without source, switched off) and the search field narrow it down. Below: description, version, source with a link, when it was last checked, the path.
+**The tab Installed**: name, kind, stage (patches), place (e-reader or KOReader profile), on/off, source, state. **Place**, **Show** (all, updates available, without source, switched off) and the search field narrow it down. Below: description, version, source with a link, when it was last checked, the path.
+- **Stage** is the first digit of a patch's file name, when KOReader runs it: early once after an update (0), early (1), late after the start (2), before quitting (8), when quitting (9). Files without such a number or without .lua never run and are not listed.
+- **On/off** like KOReader, at once: a patch is renamed to ….lua.disabled, a plugin is entered in plugins_disabled (settings.reader.lua). **Switch off all patches** is KOReader's main switch (file .patches_disabled), for each place. In the KOReader profile the workbench restarts after every change; on the e-reader KOReader takes it over at its next start.
+- ⚠ marks a patch of the profile that failed in the workbench; select it to see KOReader's message. Many patches need the e-reader (a Kobo-only function, the frontlight …) and can never run on the computer - that says nothing about the e-reader.
+- **Source code …** shows a patch (or a plugin's main.lua) read-only. **Add patch …** copies a .lua file from the computer (without a number it gets "2-", otherwise KOReader would never run it). **Delete …** removes a patch or plugin after a backup.
+- **Install** (only for Bookbench's patches that are missing at a place) copies it there.
+- To bring changes of the profile onto the e-reader: **To the e-reader …** ([[vorschau_rueckweg]]).
 
 **Source**: Bookbench can only look for updates if it knows the repository.
-- **Suggest sources** (toolbar) looks for all without one: Bookshelf and Bookends are known; plugins are looked up in KOReader's list of third-party plugins (github.com/koreader/contrib); patches by their file name in known patch collections.
+- **Suggest sources** (toolbar) looks for all without one: Bookshelf and Bookends are known; plugins are looked up in KOReader's list of third-party plugins (github.com/koreader/contrib), then by searching GitHub for a repository of that name (the one with the most stars); patches by their file name in known patch collections.
 - **Source …** (or double-click): paste the address of the repository (https://github.com/owner/repo), of the file or folder, or just owner/repo. With the address of a file or folder on a branch (…/blob/dev/…) Bookbench stays on that branch.
-- **Remove source** forgets it. The sources are kept on the e-reader / in the profile (settings/bookbench_extensions.json), so they stay with the device.
+- **Remove source** forgets it. The sources are kept on the e-reader / in the profile (settings/bookbench_extensions.json), so they stay with the device. What is installed from the catalog gets its source at once.
 
 **Updates**: Bookbench does not compare version numbers but the files themselves: it asks GitHub for the checksums of all files of the latest release (without releases: of the main branch) and compares them with the files on the e-reader. A file that differs or is missing = update.
-- **Check for updates** (toolbar); with *Settings > Updates > Check for updates when the e-reader is connected* (on by default) it also happens on its own when the e-reader is connected, at most once an hour. Updates are shown in the status line and with a symbol at Extensions (or at Preview); a double-click on the symbol shows only the updates.
+- **Check for updates** (toolbar); with *Settings > Updates > Check for updates when the e-reader is connected* (on by default) it also happens on its own when the e-reader is connected, at most once an hour. Updates are shown in the status line and with a symbol at Extensions (or at KOReader); a double-click on the symbol shows only the updates.
 - **Update** (selected) and **Install all updates**: patch = the file is replaced (switched off stays off); plugin = the changed files are written, files that only exist on the e-reader stay (some plugins keep data in their folder). Before that the old file or folder goes to the backup folder (a folder as ZIP).
-- KOReader loads new versions at its next start: eject the e-reader first. In the preview profile the workbench restarts.
+- KOReader loads new versions at its next start: eject the e-reader first. In the KOReader profile the workbench restarts.
 
-**On/off** like KOReader: a patch is renamed to ….lua.disabled, a plugin is entered in plugins_disabled (settings.reader.lua). **Delete …** removes it after a backup.
-
-**GitHub's limits**: without logging in GitHub allows 60 requests an hour per internet connection; checking costs one or two requests per repository. If the limit is used up, the status line says until when. With your own GitHub token (Settings > Online services; no rights needed) the limit is 5,000 an hour.
+**GitHub's limits**: without logging in GitHub allows 60 requests an hour per internet connection (searching: 10 a minute); checking costs one or two requests per repository. If the limit is used up, the status line says until when. With your own GitHub token (Settings > Online services; no rights needed) the limit is 5,000 an hour.
 
 Patches and plugins are other people's code that runs on your e-reader: Bookbench shows where they come from, but cannot vouch for them.
+""")),
+    ("kobo", "erweiterungen_katalog", N_("Extensions: catalog"), N_("""
+The tab **Catalog** of [[erweiterungen]] lists KOReader plugins and patch collections on GitHub: the plugins of KOReader's list of third-party plugins (github.com/koreader/contrib) and what a GitHub search finds (topics koreader-plugin, koreader-user-patch, koreader-patches; names like ….koplugin or KOReader.patches). Forks are left out. The catalog is kept for a day; **Reload catalog** asks GitHub again.
+
+- **Install to**: the e-reader or the KOReader profile (only the places that are there). **Show**: all, plugins, patch collections, not installed. The search field looks in name and description. The column **Installed** names the places where it already is.
+- On the right the README of the repository; for a patch collection also the list of its patches (✓ = already installed from there). Select one or more patches, **Install** copies them; **Source code …** (or double-click) shows one first.
+- **Install** for a plugin fetches the repository (latest release, otherwise the main branch) and writes the plugin folder (the one with _meta.lua) to koreader/plugins; a plugin of the same name goes to the backup folder first.
+- Everything installed gets its source at once, so "Check for updates" knows it. If a patch mentions a plugin that is not installed at that place, the status line says so; if a collection has an icons folder, the patches may need those icons (copy them by hand into koreader/icons).
+- **Open on GitHub** opens the repository in the browser.
+
+Searching GitHub without a token is limited to 10 requests a minute; if the limit is used up, the catalog shows what it found so far (at least KOReader's list).
+""")),
+    ("kobo", "bookbench_patches", N_("Patches from Bookbench"), N_("""
+Patches Bookbench brings along. [[erweiterungen]] lists them at every place, also where they are missing (state "Not installed"; **Install** copies them); an update copies the version of this Bookbench. They are also attached to every Bookbench release on GitHub, for copying into koreader/patches on the e-reader by hand.
+Patches Bookbench brings along, with their state (not in the profile, in the profile, another version) and **Add** or **Update**. They are also attached to every Bookbench release on GitHub, for copying into koreader/patches on the e-reader by hand.
+- **2-bookbench-subtitle**: reads the subtitle and calibre's custom columns straight from each EPUB on the e-reader. Bookshelf gets the token **%subtitle** (top panel, list lines, cover labels, [if:subtitle]); **%calibre{name}** in Bookshelf and Bookends also finds columns stored in the book, without calibre's metadata.calibre (a value in the book wins). Subtitle = the column #subtitle, otherwise the EPUB 3 subtitle. Bookbench writes these columns into the book when you edit them in Metadata. The patch hooks into Bookshelf's and Bookends' insides; if a new version changes them, the values stay empty and nothing else breaks.
+- **2-bookbench-collections** (until 2.4-beta3 called 2-bookbench-stories, which it replaces): collections with series, number, blurb and cover - a series is one entry in KOReader's list of collections, like a folder ([[sammlungen_metadaten]]) - and stories inside anthologies as entries of a collection, opened right inside the anthology with a reading position of their own ([[sammlungen_geschichten]]).
+- **2-bookbench-screensaver**: sleep screen with a picture and a message - the picture moves into the free space next to the message instead of lying under it. Switch and options on the page Sleep screen ([[vorschau_sperrbildschirm]]). It only adjusts how KOReader puts picture and message together; if KOReader changes that, the sleep screen looks as without the patch.
+
+Bookbench's internal patches for the workbench (1-bookbench-desktop, 2-bookbench-workbench) are not listed.
 """)),
     ("kobo", "kobo_abgleich", N_("Syncing books"), N_("""
 At the top of the E-reader area: the books of the library on this computer ([[bibliothek_rechner]]) compared with those on the connected e-reader. You can edit on both sides; the sync brings them together.
@@ -884,19 +908,18 @@ On Linux ejecting fails while a program still has a file or folder on the e-read
 - Dolphin's terminal panel (F4) follows the folder shown in Dolphin and keeps running when it is hidden: Bookbench then names the terminal panel in a Dolphin window. Opening another folder in Dolphin moves it away.
 - That KDE opens the file manager when the e-reader is connected can be switched off in the KDE system settings (removable storage / device actions).
 """)),
-    ("bereiche", "vorschau", N_("Preview"), N_("""
+    ("bereiche", "vorschau", N_("KOReader"), N_("""
 The **KOReader workbench**: the desktop KOReader runs invisibly in the background with the settings from your e-reader and shows the page or the start screen as it looks on the device - font, margins, headers and footers from Bookends, the shelves of Bookshelf, style tweaks and patches. Only on Linux and macOS; there is no official KOReader for Windows, so the area is missing there.
 
 **Installing KOReader** (optional, only needed for this)
 - Arch/EndeavourOS: **yay -S koreader-bin**
 - Flatpak: **flatpak install flathub rocks.koreader.KOReader**
 - or put the AppImage from github.com/koreader/koreader/releases into ~/Applications or ~/Downloads
-It is searched in this order: own path ([[einst_vorschau]]), koreader in PATH, macOS applications folder, AppImage, Flatpak. Preview menu > **Find KOReader** after installing.
+It is searched in this order: own path ([[einst_vorschau]]), koreader in PATH, macOS applications folder, AppImage, Flatpak. KOReader menu > **Find KOReader** after installing.
 
 **More**
 - [[vorschau_werkbank]]
 - [[vorschau_lesen]]
-- [[vorschau_patches]]
 - [[erweiterungen]]
 - [[vorschau_bookends]]
 - [[vorschau_bookshelf]]
@@ -920,7 +943,7 @@ It is searched in this order: own path ([[einst_vorschau]]), koreader in PATH, m
 
 **Book**
 - **Sample text** (default): three chapters of Lorem ipsum with title, author and series, enough for the Bookends placeholders.
-- A book of the opened library, or **Other file …** (button below the book selection). Its book data (.sdr) is searched next to the book, on the connected e-reader and in the backup, so font size and margins are those of the e-reader. From the library: right-click on a book > **Open in Preview**.
+- A book of the opened library, or **Other file …** (button below the book selection). Its book data (.sdr) is searched next to the book, on the connected e-reader and in the backup, so font size and margins are those of the e-reader. From the library: right-click on a book > **Open in KOReader workbench**.
 
 **How it works**
 KOReader starts without a window (SDL offscreen) at the full resolution of the device ([[vorschau_bildschirm]]); the picture is fitted into the area. Starting takes about a second, every further picture a tenth of a second. Changing the view or the book restarts it; **Restart** does it by hand. Bookbench stops it when closing; if Bookbench crashes, it stops by itself after 30 seconds.
@@ -930,7 +953,7 @@ It works on a throw-away copy of the profile (folder vorschau/werkbank), new at 
 **Open in KOReader** (toolbar) starts the full KOReader in a window as before, for trying out menus: [[vorschau_starten]].
 """)),
     ("vorschau", "vorschau_lesen", N_("Font and margins"), N_("""
-Below Preview, **Font and margins** holds KOReader's own general reading settings - what "Set as default" in KOReader's reading menu (the bottom menu while reading) stores in settings.reader.lua. The page appears as soon as there is a profile ([[vorschau_profil]]).
+Below KOReader, **Font and margins** holds KOReader's own general reading settings - what "Set as default" in KOReader's reading menu (the bottom menu while reading) stores in settings.reader.lua. The page appears as soon as there is a profile ([[vorschau_profil]]).
 
 **Font**: the font (the family names of the fonts in the profile and in the desktop KOReader; you can also type a name), size, weight, line spacing, word spacing (scaling and reduction), word expansion, kerning, hinting, contrast (gamma), and whether the book's embedded fonts and style are used.
 **Margins**: left and right, top, bottom, and whether top and bottom stay the same. In KOReader's units. The margins of Bookends are on the Bookends page ([[vorschau_bookends]]).
@@ -942,7 +965,7 @@ KOReader stores font and margins in the book data (.sdr) of every book it has op
 **Ignore the book's own values in the workbench** removes them from the copy of the book data in the workbench, so the general values show. The book data of the book itself stays untouched. The sample text never has book data.
 """)),
     ("vorschau", "vorschau_sperrbildschirm", N_("Sleep screen"), N_("""
-Below Preview, **Sleep screen** holds KOReader's sleep screen options (Screen > Sleep screen in KOReader's menu, stored in settings.reader.lua). The page appears as soon as there is a profile ([[vorschau_profil]]).
+Below KOReader, **Sleep screen** holds KOReader's sleep screen options (Screen > Sleep screen in KOReader's menu, stored in settings.reader.lua). The page appears as soon as there is a profile ([[vorschau_profil]]).
 
 While the page is open, the workbench shows the sleep screen as the e-reader would when it goes to sleep, without putting KOReader to sleep. **Show again** brings it back (a click into the picture can close it, like a tap on the e-reader); **Back to the page** closes it. Leaving the page closes it as well. KOReader reads these values when it starts, so the workbench restarts after a change (about a second).
 
@@ -955,35 +978,18 @@ Paths are the ones on the e-reader (on a Kobo /mnt/onboard/…). **Choose …** 
 
 **After waking up**: whether the sleep screen stays after waking (seconds, until a tap, until the "Exit sleep screen" gesture), the message for the gesture, and whether reboot/power-off messages are hidden.
 
-**Picture next to the message** (with a picture and a message): KOReader lays the message over the picture. Bookbench's patch 2-bookbench-screensaver moves the picture into the free space next to the message instead, so nothing of the cover is hidden ([[vorschau_patches]]). **Add patch** copies it into the profile; with **To the e-reader …** it goes onto the e-reader like any patch. **Keep the picture clear of the message** switches it on and off (on by default once the patch is there); **Keep the picture in the middle** keeps the same gap above and below (smaller picture) instead of using the larger free space. If there is too little room (message in the middle with "middle"), KOReader draws as usual. Without the patch in the profile the two switches are hidden.
+**Picture next to the message** (with a picture and a message): KOReader lays the message over the picture. Bookbench's patch 2-bookbench-screensaver moves the picture into the free space next to the message instead, so nothing of the cover is hidden ([[bookbench_patches]]). **Add patch** copies it into the profile; with **To the e-reader …** it goes onto the e-reader like any patch. **Keep the picture clear of the message** switches it on and off (on by default once the patch is there); **Keep the picture in the middle** keeps the same gap above and below (smaller picture) instead of using the larger free space. If there is too little room (message in the middle with "middle"), KOReader draws as usual. Without the patch in the profile the two switches are hidden.
 
 Fields that do nothing with the current choice are hidden (KOReader's menu greys them out); **Ignore the book cover** only appears with the book cover as wallpaper. Changes are a draft until **Save to profile**.
 """)),
-    ("vorschau", "vorschau_patches", N_("Patches"), N_("""
-Below Preview, **Patches** lists the user patches of the profile (folder koreader/patches) as KOReader's patch management does (Tools > More tools > Patch management on the e-reader).
-
-- Patches are grouped by when they run: early once after an update (0), early (1), late after the start (2), before quitting (8), when quitting (9) - the first digit of the file name. Files without such a number or without .lua never run and are not listed.
-- ☑ on, ☐ off. Double-click, Space or **On/off** switches. Like KOReader, Bookbench renames the file: off = ".disabled" behind ".lua".
-- **Switch off all patches** is KOReader's main switch (file .patches_disabled). In the workbench Bookbench switches the patches off one by one instead, so its own patch keeps running.
-- ⚠ marks a patch that failed in the workbench; select it to see KOReader's message. Many patches need the e-reader (a Kobo-only function, the frontlight …) and can never run on the computer - that says nothing about the e-reader.
-- **Show …** opens the patch read-only. **Add …** copies a .lua file into the profile (without a number it gets "2-", otherwise KOReader would never run it); **Delete** removes one. Adding and deleting change the profile at once.
-
-**Patches from Bookbench**
-Patches Bookbench brings along, with their state (not in the profile, in the profile, another version) and **Add** or **Update**. They are also attached to every Bookbench release on GitHub, for copying into koreader/patches on the e-reader by hand.
-- **2-bookbench-subtitle**: reads the subtitle and calibre's custom columns straight from each EPUB on the e-reader. Bookshelf gets the token **%subtitle** (top panel, list lines, cover labels, [if:subtitle]); **%calibre{name}** in Bookshelf and Bookends also finds columns stored in the book, without calibre's metadata.calibre (a value in the book wins). Subtitle = the column #subtitle, otherwise the EPUB 3 subtitle. Bookbench writes these columns into the book when you edit them in Metadata. The patch hooks into Bookshelf's and Bookends' insides; if a new version changes them, the values stay empty and nothing else breaks.
-- **2-bookbench-collections** (until 2.4-beta3 called 2-bookbench-stories, which it replaces): collections with series, number, blurb and cover - a series is one entry in KOReader's list of collections, like a folder ([[sammlungen_metadaten]]) - and stories inside anthologies as entries of a collection, opened right inside the anthology with a reading position of their own ([[sammlungen_geschichten]]).
-- **2-bookbench-screensaver**: sleep screen with a picture and a message - the picture moves into the free space next to the message instead of lying under it. Switch and options on the page Sleep screen ([[vorschau_sperrbildschirm]]). It only adjusts how KOReader puts picture and message together; if KOReader changes that, the sleep screen looks as without the patch.
-
-Switching on and off is a draft until **Save to profile**. Patches run when KOReader starts, so the workbench restarts after every change. To bring patches onto the e-reader: **To the e-reader …** ([[vorschau_rueckweg]]). Bookbench's internal patches (1-bookbench-desktop, 2-bookbench-workbench) are not listed.
-""")),
     ("vorschau", "vorschau_bookends", N_("Bookends settings"), N_("""
-If the profile contains the plugin **Bookends**, the sidebar shows **Bookends** below Preview. Its settings page sits in the left column; the picture stays on the right and shows every change after a short pause (a tenth of a second, KOReader keeps running). The workbench switches to the reading page for this.
+If the profile contains the plugin **Bookends**, the sidebar shows **Bookends** below KOReader. Its settings page sits in the left column; the picture stays on the right and shows every change after a short pause (a tenth of a second, KOReader keeps running). The workbench switches to the reading page for this.
 
 At the top: the preset shown and **Bookends switched on**. Below them the page has three tabs: **Lines**, **Progress bars** and **Preset** (managing presets, colours, general values). A tab with unsaved changes has a red ●. Within a tab, a click on a bold heading folds a section away or opens it. Bookbench remembers the tab and which sections are open.
 
 **Draft and profile**
 - Changes are a draft at first: they only show in the picture. The red line says so.
-- **Save to profile** (toolbar) writes the preset and the switch into the preview profile; **Discard** goes back to what is in the profile.
+- **Save to profile** (toolbar) writes the preset and the switch into the KOReader profile; **Discard** goes back to what is in the profile.
 - **To the e-reader …** (toolbar) writes the saved changes to the e-reader: [[vorschau_rueckweg]].
 - **From the e-reader** and **From backup** replace the profile; if Bookbench has changed something in it, it asks first.
 
@@ -1019,7 +1025,7 @@ Font size and scale, the four margins, the gap before texts overlap and what is 
 Bookends is a plugin by AndyHazz (github.com/AndyHazz/bookends.koplugin); Bookbench only reads and writes its files. Newer Bookends versions can change the format; unknown parts stay as they are.
 """)),
     ("vorschau", "vorschau_bookshelf", N_("Bookshelf settings"), N_("""
-If the profile contains the plugin **Bookshelf**, the sidebar shows **Bookshelf** below Preview. The workbench switches to the start screen for this.
+If the profile contains the plugin **Bookshelf**, the sidebar shows **Bookshelf** below KOReader. The workbench switches to the start screen for this.
 
 Bookshelf cannot reload its settings while KOReader runs. After a change, the workbench therefore restarts after a short pause (about a second) and then shows the new start screen.
 
@@ -1047,7 +1053,7 @@ The page has five tabs: **Appearance** (theme, wallpaper, plank, decoration, col
 - **Shows**: the current book (hero card) or Bookshelf's modules (clock, quote …). Arranging the modules stays in Bookshelf.
 - **Lines of the hero card**: status line, rating, title, author, metadata, description, tags, progress (✓ = shown). For each: **Shown**, the text with tokens (**Insert token** lists Bookshelf's tokens), size, alignment, bold, capitals; **Default** goes back to Bookshelf's default for that line. [if:token]…[/if] shows a part only if the token has a value; an empty text leaves the line out.
 - Rating and tags are buttons, not text: only on/off, size and alignment; for tags also which kinds (authors, series, collections, genres, folder) and how many rows.
-- **Subtitle** puts the book's subtitle into the line ([if:subtitle]%subtitle[/if]; in the metadata line instead of the series). It needs the patch 2-bookbench-subtitle in the profile and on the e-reader ([[vorschau_patches]]).
+- **Subtitle** puts the book's subtitle into the line ([if:subtitle]%subtitle[/if]; in the metadata line instead of the series). It needs the patch 2-bookbench-subtitle in the profile and on the e-reader ([[bookbench_patches]]).
 
 **Modules in the top panel**
 - The modules shown when the top panel is set to modules, with their position: page, column and row of the top-left cell, width and height in grid cells - or **Place automatically**. The panel has 1 or 2 rows and 2 to 8 columns depending on the screen; Bookshelf moves a module that does not fit or overlaps another.
@@ -1078,7 +1084,7 @@ The preview runs in its own profile in the settings folder (subfolder vorschau, 
 - When taking a profile and before every start, these are removed from the settings: **screen_dpi** (it would override the screen size of the preview), plugin paths and the last files/folders on the e-reader. In the profile, book data is always next to the book.
 """)),
     ("vorschau", "vorschau_rueckweg", N_("To the e-reader"), N_("""
-**To the e-reader …** (toolbar) writes what you changed in the preview profile to the connected e-reader - the way back after Bookends, Bookshelf, font and margins, patches.
+**To the e-reader …** (toolbar) writes what you changed in the KOReader profile to the connected e-reader - the way back after Bookends, Bookshelf, font and margins, patches.
 
 **What is offered**
 - When the profile is taken from the e-reader (or from a backup), Bookbench notes the state of the files it compares (folder vorschau/basis). Offered is what changed in the profile since then: Bookends presets and bookends.lua, Bookshelf's settings, wallpapers and ornaments, patches (also switched off = renamed, added, deleted), style tweaks, and KOReader's settings (settings.reader.lua) key by key.
@@ -1098,7 +1104,7 @@ The preview runs in its own profile in the settings folder (subfolder vorschau, 
 - Starts the full desktop KOReader in a window, with menus and all plugins of the profile - for trying things out. The workbench keeps running beside it ([[vorschau_werkbank]]).
 - It shows what the workbench shows: the reading page with the selected book, or the start screen (with sample books or the opened library, the selected book as the one read last).
 - Since 1.4-beta6 it works on its own throw-away copy of the profile (vorschau/fenster), with the drafts of the workbench pages.
-- **Changes from KOReader** (since 2.2-beta5): when the window is closed, Bookbench shows what you changed in KOReader's menus - KOReader settings key by key, Bookends presets and switches, Bookshelf, patches, style tweaks, sleep screen images - and you choose what goes into the profile (like **To the e-reader …**, with **Never offer** for keys you never want). Values KOReader and the plugins write by themselves (positions, caches, window size, Bookshelf's own state) are left out. ⚠ = changed in the profile too since the window was opened - not preselected. Later: Preview > **Changes from the KOReader window …**, until KOReader is opened again. From the profile, **To the e-reader …** brings the changes to the e-reader.
+- **Changes from KOReader** (since 2.2-beta5): when the window is closed, Bookbench shows what you changed in KOReader's menus - KOReader settings key by key, Bookends presets and switches, Bookshelf, patches, style tweaks, sleep screen images - and you choose what goes into the profile (like **To the e-reader …**, with **Never offer** for keys you never want). Values KOReader and the plugins write by themselves (positions, caches, window size, Bookshelf's own state) are left out. ⚠ = changed in the profile too since the window was opened - not preselected. Later: KOReader > **Changes from the KOReader window …**, until KOReader is opened again. From the profile, **To the e-reader …** brings the changes to the e-reader.
 - The selected book (the sample text too) is copied with its book data (.sdr) into that copy and opened there. KOReader writes to the book data while reading; that way the original stays untouched, on the e-reader too.
 - Book data is searched: next to the book, on the connected e-reader (same file name), in the backup. Without book data the general settings apply, so font size and margins may differ.
 - **Other file …** (below the book selection) shows a book that is not in the opened library.
@@ -1110,7 +1116,7 @@ Under **Profile, device and output** (click to unfold) is what KOReader reports 
 The workbench and the window copy the screen of a device: size in pixels, pixel density, colour or black and white (black and white switches off the colours in KOReader, as on the device). The workbench always uses the full size. Which device it is stands under **Profile, device and output**:
 - **Automatic** (default): the device the profile was taken from (From the e-reader, or the device noted in the backup), otherwise the connected e-reader, otherwise the Libra Colour - then with a ⚠.
 - Kindle and PocketBook note no model on the drive; Bookbench reads it, and the screen size, from KOReader's log (crash.log) there - once KOReader has run on the device. Before that automatic falls back to the Libra Colour; choose the model or **Own size** then.
-- **Settings > Device > Preview**: a fixed Kobo, tolino, Kindle or PocketBook model (PocketBook models whose screen size is not known only through automatic), or **Own size** for other e-readers with KOReader (pixels in portrait format and ppi from the data sheet) - [[einst_vorschau]].
+- **Settings > Device > KOReader**: a fixed Kobo, tolino, Kindle or PocketBook model (PocketBook models whose screen size is not known only through automatic), or **Own size** for other e-readers with KOReader (pixels in portrait format and ppi from the data sheet) - [[einst_vorschau]].
 
 For **Open in KOReader** (window) the size is chosen there: a Libra Colour has 1264 × 1680 pixels at 300 dpi; hardly any screen is that tall.
 - **Fitted to the screen** takes the height of the screen and lowers the DPI to match; KOReader sizes fonts and spacing by the DPI, so the page looks the same, only coarser.
@@ -1163,7 +1169,7 @@ Options that only matter with another setting (e.g. the tooltip delay, the Claud
 - **Status strip next to the lists** (default: on): coloured dots and pictograms ([[status]]). Also under View.
 - **Show tooltips** (default: on) and **Delay** (default: 600 ms): explanations when the mouse stays over a button.
 - **Show cover in Table of contents** (default: on) and **Height** (default: 96 px): the small cover next to the book title; a click shows it large. Also under View > Cover.
-- **Double-click on a book opens it in** (default: Table of contents): Table of contents, Metadata, the Preview (the book is selected there) or KOReader (selects it in the Preview and starts the desktop KOReader). Preview and KOReader only where the Preview exists (not on Windows). A right-click on a book in the library offers all of them.
+- **Double-click on a book opens it in** (default: Table of contents): Table of contents, Metadata, the KOReader area (the book is selected there) or the KOReader window (selects it in the KOReader area and starts the desktop KOReader). Both only where the KOReader area exists (not on Windows). A right-click on a book in the library offers all of them.
 - **Sidebar expanded** (default: on): with names and counters, or only symbols. Ctrl+B switches at any time; the last state is remembered.
 
 Which pictograms are shown where: [[einst_marken]].
@@ -1301,7 +1307,7 @@ How many KOReader backups are kept: [[einst_speichern]].
 **Ejecting**
 - **Remind me to eject when quitting** (default: on): only if something was written to the e-reader in this session ([[kobo_auswerfen]]).
 """)),
-    ("einstellungen", "einst_vorschau", N_("Preview"), N_("""
+    ("einstellungen", "einst_vorschau", N_("KOReader"), N_("""
 Only on Linux and macOS.
 
 - **Desktop KOReader** (default: empty = search): only fill in if it is not found by itself ([[vorschau]]). **flatpak** always takes the Flatpak rocks.koreader.KOReader, also when KOReader is installed normally too ([[fehler]]).
@@ -1367,16 +1373,16 @@ The **desktop KOReader** for the preview (Linux only) is not part of the install
 **A chapter level cannot be changed**
 - nav.xhtml and toc.ncx of this book have a different number of entries; the status bar names the reason ([[kapitel_ebenen]]).
 
-**Preview: window too large or patches fail**
+**KOReader: window too large or patches fail**
 - Choose "Fitted to the screen" ([[vorschau_bildschirm]]). Patches that need Kobo hardware fail on the computer; the output under **Profile, device and output** says which (workbench: vorschau/werkbank/koreader.log).
 
-**Preview: the workbench shows no picture**
+**KOReader: the workbench shows no picture**
 - The line under ◀ ▶ says what KOReader reports. **Restart** tries again; a profile from the e-reader is needed ([[vorschau_profil]]). If KOReader itself does not start, the same causes as for the window apply (below).
 
-**Preview: KOReader closes at once ("device/kobo/device.lua" in the output)**
+**KOReader: KOReader closes at once ("device/kobo/device.lua" in the output)**
 - The desktop KOReader takes the computer for an e-reader: up to at least version 2026.07 it recognizes the device by files such as /usr/bin/hwdetect (Arch/EndeavourOS: package hwdetect), /bin/kobo_config.sh or /proc/usid. KOReader alone does the same.
 - Normally this does not happen in the preview: Bookbench puts a start patch (1-bookbench-desktop.lua) into the profile that hides these files from KOReader. It does not count as one of your patches and never goes to the e-reader. It does not work if patches are switched off in KOReader; then Bookbench says so and which file it is.
-- Way out: KOReader as Flatpak (flatpak install flathub rocks.koreader.KOReader), it does not see these files. Enter **flatpak** under Settings > Device > Preview > Desktop KOReader ([[einst_vorschau]]), so that it is taken even if KOReader is also installed normally. Or remove the file if nothing else needs it.
+- Way out: KOReader as Flatpak (flatpak install flathub rocks.koreader.KOReader), it does not see these files. Enter **flatpak** under Settings > Device > KOReader > Desktop KOReader ([[einst_vorschau]]), so that it is taken even if KOReader is also installed normally. Or remove the file if nothing else needs it.
 
 **Something else**
 - The status bar always has the last message. Backups of all saved books are in the backup folder ([[speichern]]).

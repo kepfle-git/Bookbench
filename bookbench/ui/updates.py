@@ -97,12 +97,28 @@ class Updates:
         self.zeigen()
 
     def zeigen(self):
-        if self.dialog is not None and self.dialog.isVisible():
+        if self._offen():
             self.dialog.raise_()
             return
         if self.release:
             self.dialog = UpdateDialog(self.app, self.release)
+            self.dialog.destroyed.connect(self._weg)            # löscht sich beim Schließen selbst
             self.dialog.show()
+
+    def _offen(self):
+        """Ist das Update-Fenster noch offen? Bis 2.7-beta1 wurde hier ein schon gelöschtes Fenster gefragt
+        (WA_DeleteOnClose; nach Schließen mit X oder „Später“) - der Fehler blieb still, und beim nächsten Prüfen
+        kam nur die Meldung in der Statuszeile, aber kein Fenster mehr."""
+        if self.dialog is None:
+            return False
+        try:
+            return self.dialog.isVisible()
+        except RuntimeError:                                   # C++-Objekt schon gelöscht
+            self.dialog = None
+            return False
+
+    def _weg(self, *a):
+        self.dialog = None
 
 
 class UpdateDialog(QDialog):

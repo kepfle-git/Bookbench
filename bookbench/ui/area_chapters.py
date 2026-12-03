@@ -88,7 +88,7 @@ class KapitelBereich(Bereich):
     # ================================================================ Aufbau
     def bauen(self):
         teiler = Teiler(self.app, "kapitel", 300)
-        self.liste = BuchListe(self.app, listing.kapitel_filter(), km.kapitel)
+        self.liste = BuchListe(self.app, listing.kapitel_filter(), km.kapitel, befunde_fn=km.kapitel_alle)
         self.liste.gewaehlt.connect(self._buch_gewaehlt)
         teiler.addWidget(self.liste)
 

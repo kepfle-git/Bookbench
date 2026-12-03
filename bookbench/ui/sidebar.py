@@ -14,6 +14,8 @@ der Bereich gewählt oder aufgeklappt ist (Pfeil ▸/▾).
   waehlen(id, kind)   zeigt die Auswahl (ohne Signal)
   gewaehlt            Signal(id, kind) bei Klick oder Strg+1 … 9
   marke_doppelklick   Signal(id, marke) bei Doppelklick auf ein Piktogramm (seit 2.5-beta4: Filter dazu setzen)
+  kontextmenue        Signal(id, kind, QPoint global) bei Rechtsklick (id/kind leer: freie Fläche); das Menü
+                      (Ausblenden/Einblenden) baut die App
   umschalten()        ein-/ausklappen; zustand_geaendert(schlüssel, wert) zum Merken in den Einstellungen
   siegel_an           Grimdark (seit 2.5-beta4): Wachssiegel mit Pergament (ui/seal.png, tools/make_seal.py) unten in
                       der Leiste (oben an den Bereichen verankert), wenn ausgeklappt und Platz ist; Tooltip mit Übersetzung
@@ -48,6 +50,7 @@ def SCHWUR_TIPP():
 class Seitenleiste(QWidget):
     gewaehlt = Signal(str, str)
     marke_doppelklick = Signal(str, str)
+    kontextmenue = Signal(str, str, QPoint)
     zustand_geaendert = Signal(str, object)
 
     def __init__(self, ausgeklappt=True, offen=()):
@@ -331,6 +334,15 @@ class Seitenleiste(QWidget):
                 self._klick_bereich(d["id"])
         else:
             self._klick_bereich(d[0]["id"], d[1]["id"])
+
+    def contextMenuEvent(self, ev):
+        t = self._treffer(ev.pos())
+        kennung = kind = ""
+        if t and t[1] == "bereich":
+            kennung = t[2]["id"]
+        elif t and t[1] != "knopf":
+            kennung, kind = t[2][0]["id"], t[2][1]["id"]
+        self.kontextmenue.emit(kennung, kind, ev.globalPos())
 
     def marke_an(self, pos):
         """(Bereich, Marke) des Piktogramms an einer Stelle oder None (nur ausgeklappt sichtbar)."""

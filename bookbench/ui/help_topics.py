@@ -67,7 +67,16 @@ In the **library** dot and pictograms are in a column of their own, **Status**, 
 **Backgrounds**
 - In the chapter table questionable rows are **red**; a click shows the reason in the status bar. **Yellowish**: only a number, no name found.
 
-The strip can be switched off: Settings > General > Interface ([[einst_oberflaeche]]). Single pictograms can be hidden per place (sidebar, book lists, status column of the library): [[einst_marken]].
+The strip can be switched off: Settings > General > Interface ([[einst_oberflaeche]]). Single pictograms can be hidden per place (sidebar, book lists, status column of the library): [[einst_marken]]. A pictogram of a single book that is not a problem can be ignored: [[status_ignorieren]].
+""")),
+    ("status", "status_ignorieren", N_("Ignoring problems"), N_("""
+Not every pictogram is a real problem: a cover that is small on purpose, a book whose chapters simply have no names, an EPUB quirk without a fix, a series whose gap you will never fill. Those can be ignored.
+
+- **Right-click** on books in the library, in the book lists of Table of contents and Metadata > **Ignore ▸** and the kind of problem (with several books selected: how many have it; **All of these** for everything shown). The pictogram disappears for these books - in the lists, the sidebar counts and the matching filters.
+- In **Book series**: right-click a series > **Ignore gaps (…)**.
+- Exactly this finding is ignored: if it changes (another cover that is small too, more questionable chapter names, other EPUB problems, a new gap), the pictogram comes back.
+- **Stop ignoring ▸** in the same menu shows it again. The library filter **With ignored problems** lists all books with something ignored.
+- What is ignored is kept in the settings folder (ignoriert.json), per book (by its Calibre ID, ISBN or title and author), so it also holds for the same book on the e-reader or in a copy.
 """)),
     ("ueberblick", "tasten", N_("Keyboard shortcuts"), N_("""
 **Everywhere**
@@ -79,6 +88,9 @@ The strip can be switched off: Settings > General > Interface ([[einst_oberflaec
 - **Ctrl+B** collapse and expand the sidebar
 - **Ctrl+1 … 9** choose an area in the order of the sidebar (9: KOReader, Linux/macOS only)
 - **F1** help for the current area; in the settings: help for the page shown
+
+**Library**
+- **Enter** or **double-click** opens the book (where: right-click menu, the bold entry), **Del** deletes the selected books after asking ([[bibliothek_loeschen]])
 
 **Chapter table**
 - **Double-click** or **F2** edits the new name, **Enter** confirms, **Esc** cancels, **Del** restores the original
@@ -136,7 +148,9 @@ The sidebar on the left switches between the areas (Ctrl+1 … 9):
 - [[vorschau]] - a book in the desktop KOReader (Linux/macOS)
 - [[erweiterungen]] - patches and plugins from GitHub: source, updates (below KOReader; on Windows an area of its own)
 
-The toolbar has the buttons of the current area on the left; on the right, separated, Open, Reload and Save (only in Library, Table of contents, Metadata and Book series - the areas with the books of the folder) and Help. [[speichern]] applies to all book areas together. The **Edit** menu only holds the commands of the area shown; Dictionary, E-reader and KOReader have menus of their own.
+The toolbar has two rows: at the top always the same buttons - Open, Reload and Save on the left (greyed out in Dictionary, E-reader and KOReader, which save by themselves), Help on the right -, below them the buttons of the current area. [[speichern]] applies to all book areas together. The **Edit** menu only holds the commands of the area shown; Dictionary, E-reader and KOReader have menus of their own, shown in their area. **View** holds the theme, the sidebar switch and, in the library, the columns.
+
+**Hiding entries**: right-click an area or a subpage in the sidebar > **Hide**. Right-click anywhere in the sidebar > **Show again** (or **Show all**) brings it back. The library cannot be hidden. A hidden area keeps working - it can still be opened from menus or a double-click - only its line and its pictograms are gone from the sidebar.
 
 The **book lists** on the left of Table of contents and Metadata (and the list of the dictionary; in the KOReader area the left column) can be made wider or narrower by dragging the divider to their right; the width is remembered, a double-click on the divider restores the default. A name that does not fit is shown completely in a tooltip when the mouse is over it, together with what its pictograms mean.
 """)),
@@ -179,7 +193,9 @@ All books of the opened folder (with all subfolders) with series, number, author
 - **Read status**, **Last read**, **Reading time**: what KOReader knows about your reading - unread, 53 %, finished, on hold ([[bibliothek_lesestand]]). Last read and Reading time are hidden at first.
 - **Status** (left): the coloured dot and the pictograms of each book ([[status]]).
 
-**Filters** All books, Changed (anything not yet saved, or saved since opening), Unreadable files, EPUB problems ([[bibliothek_epub]]), No series in the EPUB; Unread, Currently reading, Finished, On hold from KOReader's reading state ([[bibliothek_lesestand]]).
+**Filters** All books, Changed (anything not yet saved, or saved since opening), Unreadable files, EPUB problems ([[bibliothek_epub]]), No series in the EPUB, With ignored problems ([[status_ignorieren]]); Unread, Currently reading, Finished, On hold from KOReader's reading state ([[bibliothek_lesestand]]).
+
+**Deleting** books: [[bibliothek_loeschen]].
 """)),
     ("bibliothek", "bibliothek_hinzufuegen", N_("Adding books"), N_("""
 File > **Add books …** (Ctrl+I) opens a window for new books. Put EPUB or KEPUB files in with **Add files …**, **Add folder …** (with all subfolders) or simply drag them onto the window or the main window.
@@ -255,6 +271,14 @@ Moves the books of a **library on this computer** ([[bibliothek_rechner]]) or of
 Each KOReader file is backed up before it changes. The reading statistics and the hash-based book data do not depend on the path. Eject the e-reader properly afterwards; KOReader reads the changes when it starts.
 
 **Library and e-reader together**: renamed on the computer, the sync in the E-reader area shows such books as **renamed on the computer** ([[kobo_abgleich]]) and offers **Rename on the e-reader** (checked) - instead of deleting the old file and copying a "new" one, which would leave KOReader's reading data behind. Renamed on the e-reader, the sync offers **Rename on the computer**.
+""")),
+    ("bibliothek", "bibliothek_loeschen", N_("Deleting books"), N_("""
+**Delete …** (right-click on books in the library, **Del**, or Edit > Delete selected books …) asks once more and then moves the books out of the opened folder - on the computer as well as on the e-reader.
+
+- Nothing is deleted for good: the files and KOReader's book data next to them (the .sdr folder: reading position, highlights, notes) go to the backup folder, subfolder **Gelöschte Bücher** with date and time, keeping their folders. Empty folders left behind disappear. On the e-reader this frees the space.
+- **Edit > Undo last deletion …** puts the books of the last deletion back where they were, as long as nothing else lies there. Older deletions stay in the backup folder; copy them back by hand or with Add books ([[bibliothek_hinzufuegen]]).
+- Unsaved changes have to be saved or discarded first, because the library is read in again afterwards.
+- KOReader's history and collections keep their entries; KOReader shows a missing book there as deleted or leaves it out, and after undoing it is all back. In a library on this computer the sync afterwards offers to delete the book on the e-reader as well (not preselected, [[kobo_abgleich]]).
 """)),
     ("bibliothek", "bibliothek_cleaner", N_("Removing advert text"), N_("""
 Some books carry lines like "OceanofPDF.com" at the end of each chapter. **Edit > Remove advert text …** (in the Library area) searches all books for them, **right-click a book in the library > Remove advert text …** only that book.
@@ -745,7 +769,7 @@ Costs and what is sent: [[kosten]].
     ("woerterbuch", "woerterbuch_aufbau", N_("Steps and building"), N_("""
 **Steps** (the steps of wikidict.py, with status, options and output; **Cancel** stops at the next intermediate step, what was done so far stays saved)
 - **1. Load titles**: all article titles of the wiki.
-- **2. Search books**: choose the books folder; finds the titles in the books, names without an article become gaps. The book text never leaves the computer.
+- **2. Search books**: a books folder (searched with all subfolders), or **From the library**: chosen books of the opened library (**Choose books …**, **All**); finds the titles in the books, names without an article become gaps. The book text never leaves the computer.
 - **3. Load articles**: only the ones that occur.
 - **4. Summarize**: Claude writes the entries; batch costs half as much but takes time (minutes to hours). The estimated cost is asked for confirmation first.
 - **5. Cross-check**: compare with the second site and fill gaps from there.
@@ -785,7 +809,7 @@ Shows the connected e-reader with KOReader - Kobo, Kindle or PocketBook: model, 
     ("kobo", "erweiterungen", N_("Extensions: patches and plugins"), N_("""
 Third-party **patches** (koreader/patches) and **plugins** (koreader/plugins) on the e-reader and in the KOReader profile: switch them on and off, add and delete them, see where they come from and update them, and find new ones in the catalog ([[erweiterungen_katalog]]). On Linux and macOS the page is below **KOReader** in the sidebar, on Windows (no desktop KOReader) it is an area of its own. KOReader's own plugins are not listed; Bookbench's patches are, also where they are missing ([[bookbench_patches]]).
 
-**The tab Installed**: name, kind, stage (patches), place (e-reader or KOReader profile), on/off, source, state. **Place**, **Show** (all, updates available, without source, switched off) and the search field narrow it down. Below: description, version, source with a link, when it was last checked, the path.
+**The tab Installed**: name, kind, stage (patches), place (e-reader or KOReader profile), on/off, source, state. Columns can be dragged wider and moved; a right-click on the header shows or hides them (**Reset columns** goes back). Both tabs remember this, and the tab shown last opens again. **Place**, **Show** (all, updates available, without source, switched off) and the search field narrow it down. Below: description, version, source with a link, when it was last checked, the path.
 - **Stage** is the first digit of a patch's file name, when KOReader runs it: early once after an update (0), early (1), late after the start (2), before quitting (8), when quitting (9). Files without such a number or without .lua never run and are not listed.
 - **On/off** like KOReader, at once: a patch is renamed to ….lua.disabled, a plugin is entered in plugins_disabled (settings.reader.lua). **Switch off all patches** is KOReader's main switch (file .patches_disabled), for each place. In the KOReader profile the workbench restarts after every change; on the e-reader KOReader takes it over at its next start.
 - ⚠ marks a patch of the profile that failed in the workbench; select it to see KOReader's message. Many patches need the e-reader (a Kobo-only function, the frontlight …) and can never run on the computer - that says nothing about the e-reader.
@@ -810,7 +834,7 @@ Patches and plugins are other people's code that runs on your e-reader: Bookbenc
     ("kobo", "erweiterungen_katalog", N_("Extensions: catalog"), N_("""
 The tab **Catalog** of [[erweiterungen]] lists KOReader plugins and patch collections on GitHub: the plugins of KOReader's list of third-party plugins (github.com/koreader/contrib) and what a GitHub search finds (topics koreader-plugin, koreader-user-patch, koreader-patches; names like ….koplugin or KOReader.patches). Forks are left out. The catalog is kept for a day; **Reload catalog** asks GitHub again.
 
-- **Install to**: the e-reader or the KOReader profile (only the places that are there; on Windows: connect the e-reader). **Show**: all, plugins, patch collections, not installed. **Only Latin script** (on by default) hides entries whose name and description are mostly in other scripts (Chinese, Cyrillic …); it does not recognise languages. The search field looks in name and description. The column **Installed** names the places where it already is.
+- **Install to**: the e-reader or the KOReader profile (only the places that are there; on Windows: connect the e-reader). **Show**: all, plugins, patch collections, not installed. **Only Latin script** (on by default) hides entries whose name and description are mostly in other scripts (Chinese, Cyrillic …); it does not recognise languages. The search field looks in name and description. The column **Installed** names the places where it already is. Entries only from KOReader's list have no description and stars at first; they are fetched from GitHub when you click the entry (one request).
 - On the right the README of the repository (without pictures); if the plugin is in a subfolder of the repository, the folder is named and only it is installed. For a patch collection also the list of its patches (✓ = already installed from there). Select one or more patches, **Install** copies them; **Source code …** (or double-click) shows one first.
 - **Install** for a plugin fetches the repository (latest release, otherwise the main branch) and writes the plugin folder (the one with _meta.lua) to koreader/plugins; a plugin of the same name goes to the backup folder first.
 - Everything installed gets its source at once, so "Check for updates" knows it. If a patch mentions a plugin that is not installed at that place, the status line says so; if a collection has an icons folder, the patches may need those icons (copy them by hand into koreader/icons).
@@ -1165,9 +1189,9 @@ Options that only matter with another setting (e.g. the tooltip delay, the Claud
 - Like the system: style and colours of the desktop, checked at start. On KDE with the system's PySide6 (Arch: pyside6) that is Breeze, as in the other KDE programs; with PySide6 from pip it is Fusion with the colours of the system.
 """)),
     ("einstellungen", "einst_oberflaeche", N_("Interface"), N_("""
-- **Status strip next to the lists** (default: on): coloured dots and pictograms ([[status]]). Also under View.
+- **Status strip next to the lists** (default: on): coloured dots and pictograms ([[status]]).
 - **Show tooltips** (default: on) and **Delay** (default: 600 ms): explanations when the mouse stays over a button.
-- **Show cover in Table of contents** (default: on) and **Height** (default: 96 px): the small cover next to the book title; a click shows it large. Also under View > Cover.
+- **Show cover in Table of contents** (default: on) and **Height** (default: 96 px): the small cover next to the book title; a click shows it large.
 - **Double-click on a book opens it in** (default: Table of contents): Table of contents, Metadata, the KOReader area (the book is selected there) or the KOReader window (selects it in the KOReader area and starts the desktop KOReader). Both only where the KOReader area exists (not on Windows). A right-click on a book in the library offers all of them.
 - **Sidebar expanded** (default: on): with names and counters, or only symbols. Ctrl+B switches at any time; the last state is remembered.
 

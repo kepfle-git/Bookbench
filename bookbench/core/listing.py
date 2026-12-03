@@ -67,7 +67,8 @@ SPALTEN = (("titel", N_("Title"), 300), ("reihe", N_("Series"), 200), ("nummer",
 SPALTEN_AUS = ("verlag", "sprache", "isbn", "datum", "zuletzt", "lesezeit")
 FILTER = (("alle", N_("All books"), None),
           ("geaendert", N_("Changed"), lambda b: b.stand() is not None),
-          ("unlesbar", N_("Unreadable files"), lambda b: bool(b.fehler)),
+          ("unlesbar", N_("Unreadable files"), lambda b: km.hat(km.bibliothek(b, {}), "unlesbar")),
+          ("ignoriert", N_("With ignored problems"), lambda b: bool(getattr(b, "ignoriert", None))),   # 2.8-beta2
           ("epub", N_("EPUB problems"), lambda b: bool(km.epub(b))),                 # seit 2.5-beta4
           ("ohne_reihe", N_("No series in the EPUB"), lambda b: not b.reihe_datei[0] and b.reihe_neu is None),
           # Lesestand aus KOReader (seit 2.3-beta3); ohne bekannten Stand (lesen None) passt keiner
@@ -133,8 +134,9 @@ def sortiert(buecher, spalte, umgekehrt, e):
 # ---------------------------------------------------------------- Kapitel
 def kapitel_filter():
     return [("alle", N_("All books"), None),
-            ("vorschlaege", N_("With suggestions"), lambda b: bool(b.vorschlag)),
-            ("fragwuerdig", N_("Questionable names"), lambda b: bool(b.warnung())),
+            ("vorschlaege", N_("With suggestions"), lambda b: bool(b.vorschlag) and not (
+                getattr(b, "ignoriert", None) or {}).get("vorschlag")),
+            ("fragwuerdig", N_("Questionable names"), lambda b: any(m[0] in ("kapitel", "unlesbar") for m in km.kapitel(b))),
             ("ohne_namen", N_("Some without names"), lambda b: b.einzelne_ohne_namen()),
             ("geaendert", N_("Changed chapters"), lambda b: bool(
                 b.neu or b.entwurf is not None or b.tiefen_neu is not None or b.tiefen_entwurf is not None))]

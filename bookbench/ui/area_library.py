@@ -183,6 +183,11 @@ class BibliothekBereich(Bereich):
         oeffnen.setShortcutContext(Qt.WidgetShortcut)
         oeffnen.triggered.connect(lambda: self.buch and self.app.buch_oeffnen(self.buch))
         t.addAction(oeffnen)
+        weg = QAction(t)                                  # Entf = Löschen (mit Rückfrage, seit 2.8-beta2)
+        weg.setShortcut(QKeySequence(Qt.Key_Delete))
+        weg.setShortcutContext(Qt.WidgetShortcut)
+        weg.triggered.connect(lambda: self.app.buecher_loeschen(self.ausgewaehlt()))
+        t.addAction(weg)
         lay.addWidget(t, 1)
         self.seite = w
         self._intern = True
@@ -349,6 +354,9 @@ class BibliothekBereich(Bereich):
         self.app.menue_reihe(m, auswahl)
         self.app.sammlungen.menue_hinzufuegen(m, auswahl)
         m.addSeparator()
+        e = self.app.e
+        self.app.menue_ignorieren(m, auswahl, lambda x: [y for y in km.unignoriert(x, e) if y[0] != "vorschlag"])
+        m.addSeparator()
         m.addAction(ngettext("Look up metadata …", "Look up metadata of {n} books …", len(auswahl))
                     .format(n=len(auswahl)), lambda: self.app.metadaten_nachschlagen(auswahl))
         if len(auswahl) > 1:
@@ -367,6 +375,9 @@ class BibliothekBereich(Bereich):
                                 or reading._wurzel(self.app.ordner) is not None):
             m.addAction(ngettext("Rename by folder scheme …", "Rename {n} books by folder scheme …", len(auswahl))
                         .format(n=len(auswahl)), lambda: self.app.umbenennen(auswahl))
+        m.addSeparator()
+        m.addAction(ngettext("Delete …", "Delete {n} books …", len(auswahl)).format(n=len(auswahl)),
+                    lambda: self.app.buecher_loeschen(auswahl))
         self._menue_offen = m                                     # für Tests
         m.popup(self.tabelle.viewport().mapToGlobal(pos))
 

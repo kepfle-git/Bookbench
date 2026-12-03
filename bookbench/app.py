@@ -209,6 +209,7 @@ class App(BuchBefehle, QMainWindow):
                                        offen=self.e.get("navi_offen") or [])
         self.leiste.gewaehlt.connect(lambda k, kind: self.bereich_zeigen(k, kind or None))
         self.leiste.marke_doppelklick.connect(self.marke_filtern)
+        self.leiste.kontextmenue.connect(self._leiste_menue)
         self.leiste.zustand_geaendert.connect(lambda k, w: self.e.__setitem__("navi_" + k, w))
         innen.addWidget(self.leiste)
         self.stapel = QStackedWidget()
@@ -286,30 +287,37 @@ class App(BuchBefehle, QMainWindow):
         eintrag(_("Rename by folder scheme …"), lambda: self.umbenennen(), (B,))
         eintrag(_("Undo last renaming …"), self.umbenennen_rueckgaengig, (B,))
         b.addSeparator()
+        eintrag(_("Delete selected books …"), lambda: self.buecher_loeschen(self.bibliothek.ausgewaehlt()), (B,))
+        eintrag(_("Undo last deletion …"), self.loeschen_rueckgaengig, (B,))
+        b.addSeparator()
         eintrag(_("Series and blurbs from Calibre"), self.calibre_uebernehmen, (B,), calibre=True)
         eintrag(_("Metadata from Calibre (this book)"), lambda: self.metadaten_aktion("alle_von_calibre"), (M,),
                 calibre=True)
         eintrag(_("Fill metadata gaps from Calibre"), lambda: self.metadaten.luecken_fuellen(), (M, B), calibre=True)
+        # Menüs der Bereiche (Wörterbuch, E-Reader, KOReader) nur im eigenen Bereich bzw. dessen Unterpunkten
+        # (seit 2.8-beta2, wie Bearbeiten); _bearbeiten_anpassen blendet sie um
+        self._bereichs_menues = []
         for b in self.bereiche:
+            vorher = len(leiste.actions())
             b.menue(leiste)
+            self._bereichs_menues.append((b.kennung, leiste.actions()[vorher:]))
+        # Ansicht: nur, was man beim Arbeiten umschaltet; Status, Cover, Tooltips stehen in den Einstellungen
         a = leiste.addMenu(_("View"))
-        gruppe = QActionGroup(a)
+        d = a.addMenu(_("Theme"))
+        gruppe = QActionGroup(d)
         self._darstellungs_aktionen = {}
         for wert, text in DARSTELLUNGEN:
-            act = a.addAction(_(text), lambda w=wert: self.darstellung_setzen(w))
+            act = d.addAction(_(text), lambda w=wert: self.darstellung_setzen(w))
             act.setCheckable(True)
             act.setChecked(self.darstellung == wert)
             gruppe.addAction(act)
             self._darstellungs_aktionen[wert] = act
-        a.addSeparator()
         act = a.addAction(_("Sidebar on/off"), lambda: self.leiste.umschalten())
         act.setShortcut(QKeySequence("Ctrl+B"))
         act.setShortcutContext(Qt.WidgetShortcut)           # die Taste fängt der QShortcut im Fenster
-        self._schalter_aktion(a, _("Status in the lists"), "status_liste")
         sp = a.addMenu(_("Library columns"))
         sp.aboutToShow.connect(lambda: self.bibliothek.menue_fuellen(sp))
-        self._schalter_aktion(a, "Cover", "cover")
-        self._schalter_aktion(a, "Tooltips", "tooltips", self._tooltips_anwenden)
+        self._spalten_menue = sp.menuAction()
         h = leiste.addMenu(_("Help"))
         h.addAction(_("Help"), QKeySequence("F1"), self.hilfe)
         h.addAction(_("Check for updates …"), lambda: self.updates.pruefen(von_hand=True))
@@ -319,9 +327,17 @@ class App(BuchBefehle, QMainWindow):
         self._bearbeiten_anpassen()
 
     def _bearbeiten_anpassen(self):
-        """Menü Bearbeiten auf den gezeigten Bereich zuschneiden; Calibre-Befehle nur mit Calibre-Vergleich."""
+        """Menü Bearbeiten auf den gezeigten Bereich zuschneiden; Calibre-Befehle nur mit Calibre-Vergleich.
+        Dazu die Menüs der Bereiche und Ansicht > Bibliotheksspalten nur dort, wo sie hingehören."""
         if getattr(self, "_bearbeiten", None) is None:
             return
+        b = self.bereich_obj(self._aktuell)
+        hier = {self._aktuell, b.eltern() if b is not None and hasattr(b, "eltern") else None}
+        for kennung, aktionen in getattr(self, "_bereichs_menues", ()):
+            for act in aktionen:
+                act.setVisible(kennung in hier)
+        if getattr(self, "_spalten_menue", None) is not None:
+            self._spalten_menue.setVisible(self._aktuell == "bibliothek")
         calibre = bool(self.e.get("calibre_an", True))
         sichtbar = 0
         for act, bereiche, nur_calibre in self._bearbeiten_aktionen:
@@ -329,19 +345,6 @@ class App(BuchBefehle, QMainWindow):
             act.setVisible(an)
             sichtbar += an
         self._bearbeiten.menuAction().setVisible(bool(sichtbar))
-
-    def _schalter_aktion(self, menue, text, schl, nachher=None):
-        act = menue.addAction(text)
-        act.setCheckable(True)
-        act.setChecked(bool(self.e.get(schl, kei.STANDARD[schl])))
-
-        def umschalten(an):
-            self.e[schl] = an
-            if nachher:
-                nachher()
-            self._alles_neu_zeichnen()
-        act.toggled.connect(umschalten)
-        return act
 
     def _zuletzt_fuellen(self):
         self._zuletzt.clear()
@@ -362,26 +365,34 @@ class App(BuchBefehle, QMainWindow):
 
     # -- Werkzeugleiste --------------------------------------------------------------------
     def _werkzeugleiste(self):
-        """Designleitfaden 2.: links die Aktionen des Bereichs, rechts die globalen Knöpfe - Öffnen,
-        Neu einlesen und Speichern stehen rechts vor Hilfe, aber nur in den Bereichen mit den Büchern des
-        Ordners (BUCH_BEREICHE); Wörterbuch, E-Reader und KOReader speichern selbst."""
-        alt = getattr(self, "wz", None)
-        if alt is not None:
-            self.removeToolBar(alt)
-            alt.deleteLater()
-        wz = self.wz = QToolBar(_("Toolbar"))
-        wz.setObjectName("werkzeugleiste")
-        wz.setMovable(False)
-        wz.setFloatable(False)
-        wz.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
-        wz.setIconSize(QSize(20, 20))
-        wz.setContextMenuPolicy(Qt.PreventContextMenu)
+        """Zwei Zeilen (seit 2.8-beta2, Wunsch des Nutzers): oben die festen Knöpfe - links Öffnen, Neu einlesen,
+        Speichern, rechts Hilfe -, darunter die Aktionen des Bereichs. So verschiebt sich beim Bereichswechsel
+        nichts. Öffnen/Neu einlesen/Speichern gelten den Büchern des Ordners (BUCH_BEREICHE) und sind in
+        Wörterbuch, E-Reader und KOReader ausgegraut (die speichern selbst)."""
+        for alt in (getattr(self, "wz_oben", None), getattr(self, "wz", None)):
+            if alt is not None:
+                self.removeToolBarBreak(alt)
+                self.removeToolBar(alt)
+                alt.deleteLater()
+
+        def leiste(name, kennung):
+            wz = QToolBar(name)
+            wz.setObjectName(kennung)
+            wz.setMovable(False)
+            wz.setFloatable(False)
+            wz.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+            wz.setIconSize(QSize(20, 20))
+            wz.setContextMenuPolicy(Qt.PreventContextMenu)
+            return wz
+        oben = self.wz_oben = leiste(_("Toolbar"), "werkzeugleiste_oben")
+        self.addToolBar(oben)
+        self.addToolBarBreak()
+        wz = self.wz = leiste(_("Area toolbar"), "werkzeugleiste")
         self.addToolBar(wz)
         self._wz_bereich = []
         abstand = QWidget()
         abstand.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self._wz_abstand = wz.addWidget(abstand)
-        wz.addSeparator()
         self._wz_global = []
         for eintrag in (
                 ("oeffnen", _("Open"), self.ordner_oeffnen, _("Open books folder (Ctrl+O)")),
@@ -390,10 +401,12 @@ class App(BuchBefehle, QMainWindow):
                 None,
                 ("hilfe", _("Help"), self.hilfe, _("Help for the current area (F1)"))):
             if eintrag is None:
-                self._wz_trenner = wz.addSeparator()
+                mitte = QWidget()
+                mitte.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+                oben.addWidget(mitte)
                 continue
             symbol, text, fn, tipp = eintrag
-            act = wz.addAction(theme.symbol(symbol), text, fn)
+            act = oben.addAction(theme.symbol(symbol), text, fn)
             act.setToolTip(tipp)
             act.symbol = symbol
             self._wz_global.append(act)
@@ -433,8 +446,7 @@ class App(BuchBefehle, QMainWindow):
         buecher = self._aktuell in BUCH_BEREICHE
         for a in self._wz_global:
             if a.symbol != "hilfe":
-                a.setVisible(buecher)
-        self._wz_trenner.setVisible(buecher)
+                a.setEnabled(buecher)
 
     def _symbole_auffrischen(self):
         for a in self._wz_global + self._wz_bereich:
@@ -573,6 +585,8 @@ class App(BuchBefehle, QMainWindow):
     def _geladen(self, daten, lesestand=({}, None)):
         buecher, self.calibre_wurzel, self.calibre_eintraege = daten
         self.buecher = buecher
+        from bookbench.core import ignored
+        ignored.anwenden(buecher)                         # ignorierte Befunde (seit 2.8-beta2)
         eintraege, self.lesestand_herkunft = lesestand
         for b in buecher:
             b.lesen = eintraege.get(str(b.pfad))
@@ -835,16 +849,78 @@ class App(BuchBefehle, QMainWindow):
             el = b.eltern() if hasattr(b, "eltern") else None
             if el:
                 kinder_marken.setdefault(el, []).extend(self._seitenleiste_marken(b))
+        aus = set(self.e.get("leiste_aus") or [])           # ausgeblendet (seit 2.8-beta2, Rechtsklick)
         for b in self.bereiche:
             if hasattr(b, "eltern") and b.eltern():
                 continue
-            marken = [(k, n) for k, n in list(self._seitenleiste_marken(b)) + kinder_marken.get(b.kennung, [])
+            if b.kennung in aus:
+                continue
+            kinder = [k for k in b.kinder() if f"{b.kennung}/{k['id']}" not in aus]
+            ext_aus = f"{b.kennung}/erweiterungen" in aus
+            marken = [(k, n) for k, n in list(self._seitenleiste_marken(b))
+                      + ([] if ext_aus else kinder_marken.get(b.kennung, []))
                       if km.sichtbar(self.e, "seitenleiste", k)]
             eintraege.append({"id": b.kennung, "name": b.name(), "symbol": b.symbol, "marken": marken,
-                              "zaehler": b.zaehler(), "kinder": b.kinder()})
+                              "zaehler": b.zaehler(), "kinder": kinder})
         self.leiste.siegel_an = bool(self.e.get("grimdark_siegel", True))
         self.leiste.setzen(eintraege)
         self.setWindowTitle(f"{PROGRAMM} {VERSION}" + (" *" if self.offen() else ""))
+
+    # -- Seitenleiste: Einträge aus-/einblenden (seit 2.8-beta2) ----------------------------
+    def _leiste_eintraege(self):
+        """[(Schlüssel, Name)] aller Einträge, die sich ausblenden lassen: Bereiche (außer Bibliothek) und
+        Unterpunkte (außer dem ersten, der Startseite des Bereichs). Schlüssel "bereich" bzw. "bereich/kind"."""
+        erg = []
+        for b in self.bereiche:
+            if (hasattr(b, "eltern") and b.eltern()) or b.kennung == "bibliothek":
+                continue
+            erg.append((b.kennung, b.name()))
+            for k in b.kinder()[1:]:
+                erg.append((f"{b.kennung}/{k['id']}", f"{b.name()} › {k['name']}"))
+        return erg
+
+    def _leiste_menue(self, kennung, kind, pos):
+        m = QMenu(self)
+        schluessel = f"{kennung}/{kind}" if kind else kennung
+        b = self.bereich_obj(kennung)
+        erlaubt = dict(self._leiste_eintraege())
+        if schluessel in erlaubt:
+            name = next((k["name"] for k in b.kinder() if k["id"] == kind), kind) if kind else b.name()
+            m.addAction(_("Hide \"{name}\"").format(name=name), lambda: self.leiste_ausblenden(schluessel))
+        aus = [s for s in (self.e.get("leiste_aus") or []) if s in erlaubt]
+        unter = m.addMenu(_("Show again"))
+        for s in aus:
+            unter.addAction(erlaubt[s], lambda s=s: self.leiste_einblenden(s))
+        unter.setEnabled(bool(aus))
+        if aus:
+            m.addAction(_("Show all"), lambda: self.leiste_einblenden(*aus))
+        m.exec(pos)
+
+    def leiste_ausblenden(self, schluessel):
+        aus = self.e.setdefault("leiste_aus", [])
+        if schluessel not in aus:
+            aus.append(schluessel)
+        kennung, __, kind = schluessel.partition("/")
+        hier, unter = self._leiste_auswahl()
+        if not kind and hier == kennung:                     # gezeigter Bereich weg: zur Bibliothek
+            self.bereich_zeigen("bibliothek")
+        elif kind and hier == kennung and unter == kind:     # gezeigte Unterseite weg: Startseite des Bereichs
+            self.bereich_zeigen(kennung, "ansicht")
+        self._zaehler()
+        self.leiste.waehlen(*self._leiste_auswahl())
+        self.status.set(_("Hidden from the sidebar. Right-click on the sidebar > Show again brings it back."))
+
+    def leiste_einblenden(self, *schluessel):
+        self.e["leiste_aus"] = [s for s in (self.e.get("leiste_aus") or []) if s not in schluessel]
+        self._zaehler()
+        self.leiste.waehlen(*self._leiste_auswahl())
+
+    def _leiste_auswahl(self):
+        b = self.bereich_obj(self._aktuell)
+        el = b.eltern() if b is not None and hasattr(b, "eltern") else None
+        if el:
+            return el, b.kennung
+        return self._aktuell, (b.aktuelles_kind() if b is not None and hasattr(b, "aktuelles_kind") else None)
 
     def marke_filtern(self, bereich, marke):
         """Doppelklick auf ein Piktogramm der Seitenleiste (seit 2.5-beta4): Bereich zeigen, passenden Filter setzen."""

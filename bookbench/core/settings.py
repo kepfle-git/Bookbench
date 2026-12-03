@@ -23,7 +23,7 @@ from bookbench.i18n import _
 
 STANDARD = {
     "darstellung": "system", "grimdark_siegel": True, "tooltips": True, "status_liste": True, "cover": True, "fenster": "1200x760",
-    "navi_ausgeklappt": True, "navi_offen": [],
+    "navi_ausgeklappt": True, "navi_offen": [], "leiste_aus": [],
     "ordner": "", "letzte_ordner": [],
     "sicherungsordner": str(Path.home() / "Bookbench Backups"), "sicherungen_anzahl": 5,
     "max_sub": 1, "caps": False,

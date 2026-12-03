@@ -37,6 +37,7 @@ from bookbench.i18n import N_, _, ngettext
 from bookbench.preview import koreader_settings as kks
 from bookbench.ui import dialogs, markers as um, theme, threads
 from bookbench.ui.area import Bereich
+from bookbench.ui.columns import spalten_merken
 
 ORT_TEXT = {"reader": N_("E-reader"), "profil": N_("KOReader profile")}
 ART_TEXT = {"patch": N_("Patch"), "plugin": N_("Plugin")}
@@ -115,6 +116,8 @@ class ErweiterungenBereich(Bereich):
         w = QWidget()
         self.reiter.addTab(w, _("Installed"))
         self.reiter.addTab(self._katalog_bauen(), _("Catalog"))
+        if self.app.e.get("erweiterungen_reiter") == 1:          # gemerkter Reiter (seit 2.8-beta2); geladen
+            self.reiter.setCurrentIndex(1)                       # wird der Katalog erst beim Zeigen
         self.reiter.currentChanged.connect(self._reiter_gewechselt)
         lay = QVBoxLayout(w)
         lay.setContentsMargins(0, 6, 0, 0)
@@ -161,6 +164,7 @@ class ErweiterungenBereich(Bereich):
         self.baum.setSortingEnabled(True)
         for i, b in enumerate((240, 60, 150, 120, 40, 220)):
             self.baum.setColumnWidth(i, b)
+        spalten_merken(self.app, self.baum, "erweiterungen_spalten")     # seit 2.8-beta2
         self.baum.itemSelectionChanged.connect(self._details)
         self.baum.itemDoubleClicked.connect(lambda *a: self.herkunft())
         teiler.addWidget(self.baum)
@@ -234,7 +238,10 @@ class ErweiterungenBereich(Bereich):
         self.einlesen()
         if getattr(self, "reiter", None) is not None and self.reiter.currentIndex() == 1:
             self._k_ziele()
-            self._k_fuellen()
+            if self.katalog is None:
+                self.katalog_laden()
+            else:
+                self._k_fuellen()
 
     # ================================================================ Liste
     def _filter_geaendert(self):
@@ -704,6 +711,7 @@ class ErweiterungenBereich(Bereich):
         self.k_baum.sortByColumn(2, Qt.DescendingOrder)          # meiste Sterne zuerst
         for i, b in enumerate((200, 70, 60, 100, 110)):
             self.k_baum.setColumnWidth(i, b)
+        spalten_merken(self.app, self.k_baum, "katalog_spalten")
         self.k_baum.itemSelectionChanged.connect(self._k_details)
         teiler.addWidget(self.k_baum)
         rechts = QWidget()
@@ -720,7 +728,8 @@ class ErweiterungenBereich(Bereich):
         self.k_patches.itemDoubleClicked.connect(lambda *a: self.k_quelltext())
         rl.addWidget(self.k_patches, 1)
         self.k_liesmich = QTextBrowser()
-        self.k_liesmich.setOpenExternalLinks(True)
+        self.k_liesmich.setOpenLinks(False)          # selbst: Anker im README, relative Pfade auf GitHub (2.8-beta2)
+        self.k_liesmich.anchorClicked.connect(self._k_link)
         rl.addWidget(self.k_liesmich, 2)
         kn = QHBoxLayout()
         self.k_install = QPushButton(_("Install"))
@@ -752,6 +761,7 @@ class ErweiterungenBereich(Bereich):
         self._k_fuellen()
 
     def _reiter_gewechselt(self, i):
+        self.app.e["erweiterungen_reiter"] = i
         if i != 1:
             return
         self._k_ziele()
@@ -867,9 +877,14 @@ class ErweiterungenBereich(Bereich):
     def _k_inhalt_holen(self, e):
         p = self._k_pruefer or kx.Pruefer(self._token())
         self._k_pruefer = p
+        token = self._token()
 
         def lauf():
             inhalt = {"liesmich": "", "patches": [], "icons": False, "fehler": "", "brauchbar": True}
+            try:                                         # contrib-Eintrag: Beschreibung und Sterne nachtragen
+                inhalt["nachgetragen"] = kc.nachtragen(e, token)
+            except (gh.GitHubFehler, OSError):
+                inhalt["nachgetragen"] = False
             try:
                 inhalt["liesmich"] = kc.liesmich(e, p)
                 if e.art == "plugin":                    # die Suche findet auch Repos ohne Plugin (eigene Reader …)
@@ -886,10 +901,50 @@ class ErweiterungenBereich(Bereich):
             def fertig():
                 if not inhalt["fehler"]:
                     self._k_inhalt[e.repo] = inhalt
+                if inhalt.get("nachgetragen"):
+                    self._k_zeile_auffrischen(e)
                 if self._k_eintrag() is e:
-                    self._k_inhalt_zeigen(e, inhalt)
+                    if inhalt.get("nachgetragen"):
+                        self._k_details()                # Kopf mit Beschreibung; Inhalt kommt aus _k_inhalt
+                    else:
+                        self._k_inhalt_zeigen(e, inhalt)
             threads.im_hauptthread(fertig)
         threads.starten(lauf)
+
+    def _k_link(self, url):
+        """Link im README: #Anker springt zur Überschrift, alles andere öffnet der Browser (relative Pfade als
+        Datei im Repo auf GitHub). Vorher hat der QTextBrowser relative Links selbst „geöffnet“ - ein leeres Feld."""
+        e = self._k_eintrag()
+        art, ziel = kc.link_ziel(e.repo if e else "", url.toString())
+        if art == "url":
+            if ziel.startswith(("http://", "https://", "mailto:")):
+                QDesktopServices.openUrl(QUrl(ziel))
+            return
+        doc = self.k_liesmich.document()
+        block = doc.begin()
+        while block.isValid():
+            if block.blockFormat().headingLevel() > 0 and kc.anker(block.text()) == ziel:
+                cur = self.k_liesmich.textCursor()
+                cur.setPosition(block.position())
+                self.k_liesmich.setTextCursor(cur)
+                y = int(doc.documentLayout().blockBoundingRect(block).top())
+                self.k_liesmich.verticalScrollBar().setValue(y)
+                return
+            block = block.next()
+        self.app.status.set(_("This link points to a place that is not in the README."))
+
+    def _k_zeile_auffrischen(self, e):
+        """Zeile eines nachgetragenen Eintrags: Sterne, Stand, Beschreibung."""
+        i = next((n for n, x in enumerate(self.katalog or []) if x is e), None)
+        for k in range(self.k_baum.topLevelItemCount()):
+            it = self.k_baum.topLevelItem(k)
+            if it.data(0, Qt.UserRole) == i:
+                it.setText(2, str(e.sterne or ""))
+                it.setData(2, Qt.UserRole, e.sterne)
+                it.setText(3, e.stand)
+                it.setText(5, e.beschreibung)
+                it.setToolTip(5, e.beschreibung)
+                break
 
     def _k_inhalt_zeigen(self, e, inhalt):
         if inhalt.get("fehler"):

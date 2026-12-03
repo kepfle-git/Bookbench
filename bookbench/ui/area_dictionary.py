@@ -16,6 +16,7 @@ Stand: rot = im Formular geändert, nicht übernommen; gelb = übernommen, noch 
 erzeugt seit dem Öffnen. Der ganze Zustand (offenes Wörterbuch, Entwürfe, Ansicht, Suche, Optionen, Ausgabe)
 hängt am Bereich, nicht an den Widgets: er übersteht den Neuaufbau beim Sprachwechsel.
 """
+import json
 import os
 import sqlite3
 import threading
@@ -181,7 +182,7 @@ class WoerterbuchBereich(Bereich):
         self.aktuell = None                      # Listenschlüssel im Formular
         self.ansicht = EINTRAEGE
         self.such = ""
-        self.ao = {"scan_ordner": "", "sofort": False, "worte": 150, "luecken": True, "websuche": False,
+        self.ao = {"scan_ordner": "", "scan_quelle": "ordner", "scan_dateien": [], "sofort": False, "worte": 150, "luecken": True, "websuche": False,
                    "nur_luecken": False}
         self.log_zeilen = []
         self.schritt_laeuft = False
@@ -425,14 +426,84 @@ class WoerterbuchBereich(Bereich):
         return c
 
     def _opt_scan(self, lay):
-        z = QHBoxLayout()
+        """Quelle der Bücher: ein Ordner (rekursiv) oder Bücher aus der geöffneten Bibliothek."""
+        g = QGridLayout()
+        g.setColumnStretch(1, 1)
+        self.scan_rb_ordner = QRadioButton(_("Folder:"))
+        self.scan_rb_bib = QRadioButton(_("From the library:"))
+        self._scan_gruppe = gruppe = QButtonGroup()
+        gruppe.addButton(self.scan_rb_ordner)
+        gruppe.addButton(self.scan_rb_bib)
         self.scan_feld = QLineEdit(self.ao["scan_ordner"])
         self.scan_feld.textChanged.connect(lambda t: self.ao.__setitem__("scan_ordner", t))
-        z.addWidget(self.scan_feld, 1)
         k = QPushButton(_("Choose …"))
         k.clicked.connect(self._scan_ordner_waehlen)
-        z.addWidget(k)
-        lay.addLayout(z)
+        g.addWidget(self.scan_rb_ordner, 0, 0)
+        g.addWidget(self.scan_feld, 0, 1)
+        zo = QHBoxLayout()
+        zo.addWidget(k)
+        zo.addStretch(1)
+        g.addLayout(zo, 0, 2)
+        self.scan_bib_text = QLabel()
+        kb = QPushButton(_("Choose books …"))
+        kb.clicked.connect(self._scan_buecher_waehlen)
+        ka = QPushButton(_("All"))
+        ka.setToolTip(_("All books of the opened library"))
+        ka.clicked.connect(self._scan_alle_buecher)
+        zb = QHBoxLayout()
+        zb.addWidget(kb)
+        zb.addWidget(ka)
+        g.addWidget(self.scan_rb_bib, 1, 0)
+        g.addWidget(self.scan_bib_text, 1, 1)
+        g.addLayout(zb, 1, 2)
+        self._scan_bib_knoepfe = (kb, ka)
+        self._scan_ordner_widgets = (self.scan_feld, k)
+        self.scan_rb_ordner.toggled.connect(lambda an: an and self._scan_quelle_setzen("ordner"))
+        self.scan_rb_bib.toggled.connect(lambda an: an and self._scan_quelle_setzen("bibliothek"))
+        lay.addLayout(g)
+        self._scan_quelle_zeigen()
+
+    def _scan_bib_dateien(self):
+        """Gewählte Bücher, die es noch gibt (Pfade)."""
+        return [d for d in self.ao["scan_dateien"] if Path(d).is_file()]
+
+    def _scan_quelle_setzen(self, quelle):
+        self.ao["scan_quelle"] = quelle
+        self._scan_quelle_zeigen()
+
+    def _scan_quelle_zeigen(self):
+        if not hasattr(self, "scan_rb_bib"):
+            return
+        bib = self.ao["scan_quelle"] == "bibliothek"
+        for rb, an in ((self.scan_rb_bib, bib), (self.scan_rb_ordner, not bib)):
+            rb.blockSignals(True)
+            rb.setChecked(an)
+            rb.blockSignals(False)
+        for w in self._scan_ordner_widgets:
+            w.setEnabled(not bib)
+        offen = bool(self.app.buecher)
+        for w in self._scan_bib_knoepfe:
+            w.setEnabled(bib and offen)
+        n = len(self._scan_bib_dateien())
+        text = ngettext("{n} book chosen", "{n} books chosen", n).format(n=n) if n else _("no books chosen")
+        if bib and not offen:
+            text += " - " + _("open a library first")
+        self.scan_bib_text.setText(text)
+
+    def _scan_buecher_waehlen(self):
+        from bookbench.ui.collection_windows import BuchWahlFenster
+        f = BuchWahlFenster(self.app, self.app.buecher, _("Books to search"))
+        gewaehlt = set(self.ao["scan_dateien"])
+        for i in range(f.liste.count()):                 # bisherige Auswahl vorbelegen
+            it = f.liste.item(i)
+            it.setSelected(str(it.data(Qt.UserRole).pfad) in gewaehlt)
+        if f.exec() == QDialog.Accepted:
+            self.ao["scan_dateien"] = [str(b.pfad) for b in f.gewaehlt()]
+            self._scan_quelle_zeigen()
+
+    def _scan_alle_buecher(self):
+        self.ao["scan_dateien"] = [str(b.pfad) for b in self.app.buecher if not b.fehler]
+        self._scan_quelle_zeigen()
 
     def _opt_sum(self, lay):
         z = QHBoxLayout()
@@ -632,6 +703,11 @@ class WoerterbuchBereich(Bereich):
             e["woerterbuch_aktiv"] = p
             if self.wb.art in ("wiki", "leer"):
                 self.ao["scan_ordner"] = W.meta_get(self.wb.db, "scan_dir", "") or self.app.ordner or ""
+                try:                                     # Bücher aus der Bibliothek (seit 2.8-beta2)
+                    self.ao["scan_dateien"] = json.loads(W.meta_get(self.wb.db, "scan_files", "") or "[]")
+                except ValueError:
+                    self.ao["scan_dateien"] = []
+                self.ao["scan_quelle"] = W.meta_get(self.wb.db, "scan_source", "") or "ordner"
             elif self.ansicht == SCHRITTE:
                 self.ansicht = EINTRAEGE
             self.verlauf_laden()
@@ -661,6 +737,7 @@ class WoerterbuchBereich(Bereich):
         self.ansicht_cb.blockSignals(False)
         if hasattr(self, "scan_feld"):
             self.scan_feld.setText(self.ao["scan_ordner"])
+            self._scan_quelle_zeigen()
         self.liste_fuellen(waehlen=self.aktuell)
 
     def aus_liste(self):
@@ -1109,6 +1186,7 @@ class WoerterbuchBereich(Bereich):
         p = wb.profil()
         st = wb.stand_aufbau()
         wiki = wb.art == "wiki"
+        self._scan_quelle_zeigen()                  # Bibliothek kann inzwischen offen/zu sein
         self.aufbau_titel.setText(f"{wb.titel()} - {_(ART_TEXT[wb.art])}")
         self.aufbau_info.setText("  ·  ".join(x for x in (
             _("Topic: {thema}").format(thema=p.get("topic")) if p.get("topic") else "",
@@ -1164,12 +1242,20 @@ class WoerterbuchBereich(Bereich):
         p = wb.profil()
         argumente = []
         if befehl == "scan":
-            ordner = self.ao["scan_ordner"].strip()
-            if not ordner or not Path(ordner).is_dir():
-                self.app.status.set(_("Choose the books folder first."))
-                return
-            W.meta_set(wb.db, "scan_dir", ordner)
-            argumente = [ordner]
+            if self.ao["scan_quelle"] == "bibliothek":
+                argumente = self._scan_bib_dateien()
+                if not argumente:
+                    self.app.status.set(_("Choose the books from the library first."))
+                    return
+                W.meta_set(wb.db, "scan_files", json.dumps(argumente))
+            else:
+                ordner = self.ao["scan_ordner"].strip()
+                if not ordner or not Path(ordner).is_dir():
+                    self.app.status.set(_("Choose the books folder first."))
+                    return
+                W.meta_set(wb.db, "scan_dir", ordner)
+                argumente = [ordner]
+            W.meta_set(wb.db, "scan_source", self.ao["scan_quelle"])
         elif befehl in ("summarize", "crosscheck"):
             if self._client() is None:
                 return

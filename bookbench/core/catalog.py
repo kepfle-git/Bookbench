@@ -16,7 +16,12 @@ Zwischenspeicher: <Bookbench-Daten>/extensions_catalog.json, gilt einen Tag (Neu
   installieren(eintrag, ko, ort, pruefer, pfad=None, sicherungsordner=None, anzahl=5)
                                    Plugin (Ordner mit _meta.lua) bzw. Patch (pfad) installieren, Herkunft merken;
                                    Rückgabe Erweiterung
+  nachtragen(eintrag, token="")    Beschreibung, Sterne, Stand eines Eintrags nur aus der contrib-Liste von GitHub
+                                   holen (beim Anklicken, seit 2.8-beta2); True, wenn nachgetragen
   latein(eintrag)                  True, wenn Name und Beschreibung (fast) nur lateinische Schrift haben
+  link_ziel(repo, href)            Link im README: ("anker", slug) für #…, sonst ("url", absolute Adresse); relative
+                                   Pfade zeigen auf die Datei im Repo auf GitHub (seit 2.8-beta2)
+  anker(text)                      Sprungziel einer Überschrift wie bei GitHub („Getting started“ → getting-started)
   ohne_bilder(markdown)            README ohne Bilder (QTextBrowser lädt keine aus dem Netz, zeigt sonst Platzhalter)
   hinweise(eintrag, pfad, text, ko)   [("plugin", Name)]: Plugins, die der Patch nennt und die am Ort fehlen
 """
@@ -124,6 +129,51 @@ def laden(token="", neu=False, fortschritt=None):
     elif not liste:
         raise fehler
     return liste
+
+
+def nachtragen(e, token=""):
+    """Einträge nur aus koreader/contrib kennen weder Beschreibung noch Sterne (die .gitmodules hat nur die Adresse).
+    Beim Anklicken: repos/<repo> fragen (eine Anfrage), Eintrag ergänzen und im Zwischenspeicher nachziehen."""
+    if "suche" in e.quellen or "repo" in e.quellen:
+        return False
+    x = gh.json_holen(f"repos/{e.repo}", token)
+    e.beschreibung = e.beschreibung or (x.get("description") or "")
+    e.sterne = int(x.get("stargazers_count") or 0)
+    e.stand = (x.get("pushed_at") or "")[:10]
+    e.archiviert = bool(x.get("archived"))
+    e.quellen.append("repo")
+    try:                                              # Zwischenspeicher: nur diesen Eintrag ersetzen, Alter bleibt
+        pfad = Path(_cache())
+        d = json.loads(pfad.read_text(encoding="utf-8"))
+        d["eintraege"] = [asdict(e) if (x.get("repo") or "").casefold() == e.repo.casefold() else x
+                          for x in d.get("eintraege") or []]
+        tmp = Path(str(pfad) + ".tmp")
+        tmp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, pfad)
+    except (OSError, ValueError, TypeError):
+        pass
+    return True
+
+
+def anker(text):
+    """GitHubs Sprungziel einer Überschrift: klein, Satzzeichen weg (außer - und _), Leerzeichen → -."""
+    t = re.sub(r"[^\w\- ]", "", (text or "").strip().lower())
+    return t.replace(" ", "-")
+
+
+def link_ziel(repo, href):
+    """Wohin ein Link im README führt. Anker bleiben im Fenster; relative Pfade (docs/x.md, ./a.png) zeigen auf
+    die Datei auf GitHub (HEAD = Standardzweig), absolute Adressen bleiben."""
+    from urllib.parse import unquote, urljoin
+    href = (href or "").strip()
+    if href.startswith("#"):
+        return "anker", unquote(href[1:]).lower()
+    if re.match(r"(?i)^[a-z][a-z0-9+.-]*:", href):            # http:, https:, mailto: …
+        return "url", href
+    basis = f"https://github.com/{repo}/blob/HEAD/"
+    if href.startswith("/"):
+        href = href.lstrip("/")
+    return "url", urljoin(basis, href)
 
 
 def latein(e):

@@ -12,6 +12,7 @@ Texte und welche Marken ein Buch hat - ohne Oberfläche. Zeichnen: ui/markers.py
   zaehlen(buecher, marken_fn)   [(kennung, anzahl)] für die Seitenleiste
   metadaten(b, e), bibliothek(b, e)   Marken des Bereichs Metadaten bzw. der Bibliothek (seit 2.0-beta2),
   epub(b)          Marke der EPUB-Prüfung (seit 2.5-beta2, nur Bibliothek)
+                   Alle lassen ignorierte Befunde weg (core/ignored, seit 2.8-beta2); hat(marken, kennung)
                    dazu klappentext_*, cover_*, meta_* (Stand eines Buchs ohne Oberfläche)
 """
 from bookbench.i18n import N_, _, ngettext
@@ -79,8 +80,21 @@ def sortiert(marken):
     return sorted(marken, key=lambda m: ORDNUNG.index(m[0]) if m[0] in ORDNUNG else 99)
 
 
+def _ohne_ignorierte(b, marken):
+    from bookbench.core import ignored
+    return ignored.filtern(b, marken)
+
+
+def hat(marken, kennung):
+    return any(m[0] == kennung for m in marken)
+
+
 def kapitel(b):
     """Marken für Kapitel-Liste und Seitenleiste: unlesbar, fragwürdige Namen, Vorschläge offen."""
+    return _ohne_ignorierte(b, kapitel_alle(b))
+
+
+def kapitel_alle(b):
     if b.fehler:
         return [("unlesbar", b.fehler)]
     erg = []
@@ -200,6 +214,10 @@ def meta_abweichend(b, e, felder=None):
 
 def metadaten(b, e):
     """Marken des Bereichs Metadaten: Klappentext, Cover, Abweichung von Calibre, Angaben."""
+    return _ohne_ignorierte(b, metadaten_alle(b, e))
+
+
+def metadaten_alle(b, e):
     from bookbench.core import metadata as kme
     if b.fehler:
         return [("unlesbar", b.fehler)]
@@ -228,12 +246,23 @@ def metadaten(b, e):
 def bibliothek(b, e):
     """Marken in der Bibliothek: alles, was die Bereiche melden (Kapitel ohne Vorschläge, Metadaten)."""
     if b.fehler:
-        return [("unlesbar", b.fehler)]
+        return _ohne_ignorierte(b, [("unlesbar", b.fehler)])
     return [m for m in kapitel(b) if m[0] != "vorschlag"] + metadaten(b, e) + epub(b)
+
+
+def unignoriert(b, e):
+    """Alle Befunde eines Buchs samt den ignorierten (für das Menü „Ignorieren“): [(kennung, text)]."""
+    if b.fehler:
+        return [("unlesbar", b.fehler)]
+    return kapitel_alle(b) + metadaten_alle(b, e) + epub_alle(b)
 
 
 def epub(b):
     """Marke "epub" (seit 2.5-beta2): Befunde der EPUB-Prüfung beim Einlesen, Text = Arten mit Anzahl."""
+    return _ohne_ignorierte(b, epub_alle(b))
+
+
+def epub_alle(b):
     from bookbench.core import epub_check
     probleme = getattr(b, "epub_probleme", None) or []
     if not probleme or b.fehler:

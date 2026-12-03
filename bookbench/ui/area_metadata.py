@@ -259,7 +259,8 @@ class MetadatenBereich(Bereich):
     # ================================================================ Aufbau
     def bauen(self):
         teiler = Teiler(self.app, "metadaten", 270)
-        self.liste = BuchListe(self.app, self.filter(), self._marken_buch, mehrfach=True)
+        self.liste = BuchListe(self.app, self.filter(), self._marken_buch, mehrfach=True,
+                               befunde_fn=lambda b: km.metadaten_alle(b, self.app.e))
         self.liste.gewaehlt.connect(self._buch_gewaehlt)
         self.liste.mehrere.connect(lambda *a: self._auswahl_neu())
         teiler.addWidget(self.liste)
@@ -488,7 +489,7 @@ class MetadatenBereich(Bereich):
                 ("geaendert", N_("Changed"),
                  lambda b: b.meta_entwurf is not None or b.meta_neu is not None or b.reihe_neu is not None
                  or b.cover_neu is not None or b.klappentext_neu is not None or b.klappentext_entwurf is not None),
-                ("ohne", N_("No blurb"), lambda b: bool(km.klappentext_fehlt(b, e))),
+                ("ohne", N_("No blurb"), lambda b: km.hat(km.metadaten(b, e), "klappentext")),
                 ("kt_calibre", N_("Blurb only in Calibre"), lambda b: not b.fehler
                  and not km.klappentext_aktuell(b).strip()
                  and bool(b.calibre and (b.calibre.get("comments") or "").strip())),
@@ -499,8 +500,8 @@ class MetadatenBereich(Bereich):
                 ("angaben", N_("Language or ISBN missing/invalid"),
                  lambda b: any(m[0] == "angaben" for m in km.metadaten(b, e))),
                 ("koreader", N_("Edited in KOReader"), lambda b: bool(getattr(b, "meta_koreader", None))),
-                ("fehlt", N_("No cover"), km.cover_fehlt),
-                ("klein", N_("Small cover"), lambda b: km.cover_klein(b, e))]
+                ("fehlt", N_("No cover"), lambda b: km.hat(km.metadaten(b, e), "cover")),
+                ("klein", N_("Small cover"), lambda b: km.hat(km.metadaten(b, e), "cover_klein"))]
 
     # ================================================================ Anzeige
     def _buch_gewaehlt(self, b):

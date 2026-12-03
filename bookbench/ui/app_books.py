@@ -21,6 +21,55 @@ from bookbench.ui import threads
 
 
 class BuchBefehle:
+    # ================================================================ Befunde ignorieren (seit 2.8-beta2)
+    def menue_ignorieren(self, m, buecher, befunde_fn):
+        """Untermenü „Ignorieren ▸“ (Befunde der gewählten Bücher, die noch angezeigt werden) und
+        „Nicht mehr ignorieren ▸“. befunde_fn(b) -> alle Befunde [(kennung, text)] samt ignorierten."""
+        from bookbench.core import ignored
+        offen, ign = {}, {}
+        for b in buecher:
+            ignoriert = getattr(b, "ignoriert", None) or {}
+            for k, text in befunde_fn(b):
+                if k not in ignored.IGNORIERBAR:
+                    continue
+                if ignoriert.get(k) == text:
+                    ign.setdefault(k, []).append(b)
+                else:
+                    offen.setdefault(k, []).append((b, k, text))
+        if not offen and not ign:
+            return
+        reihe = [k for k in km.ORDNUNG]
+        if offen:
+            u = m.addMenu(_("Ignore"))
+            u.setToolTip(_("The pictogram disappears for these books; if the problem changes, it comes back."))
+            for k in sorted(offen, key=reihe.index):
+                n = len(offen[k])
+                u.addAction(_(km.NAMEN[k]) + (f" ({n})" if len(buecher) > 1 else ""),
+                            lambda k=k: self.ignorieren(offen[k]))
+            if len(offen) > 1:
+                u.addSeparator()
+                u.addAction(_("All of these"), lambda: self.ignorieren([x for v in offen.values() for x in v]))
+        if ign:
+            u = m.addMenu(_("Stop ignoring"))
+            for k in sorted(ign, key=reihe.index):
+                n = len(ign[k])
+                u.addAction(_(km.NAMEN[k]) + (f" ({n})" if len(buecher) > 1 else ""),
+                            lambda k=k: self.nicht_ignorieren(ign[k], k))
+
+    def ignorieren(self, eintraege):
+        from bookbench.core import ignored
+        ignored.setzen(eintraege)
+        self._alles_neu_zeichnen()
+        self.status.set(ngettext("{n} problem ignored. Right-click > Stop ignoring brings it back.",
+                                 "{n} problems ignored. Right-click > Stop ignoring brings them back.",
+                                 len(eintraege)).format(n=len(eintraege)))
+
+    def nicht_ignorieren(self, buecher, kennung=None):
+        from bookbench.core import ignored
+        ignored.aufheben(buecher, kennung)
+        self._alles_neu_zeichnen()
+        self.status.set(_("Shown again."))
+
     def metadaten_nachschlagen(self, buecher=None):
         """Fenster „Metadaten nachschlagen“; ohne buecher die im Bereich Metadaten gewählten."""
         if buecher:
@@ -287,6 +336,63 @@ class BuchBefehle:
         f.show()
         self._duplikate_fenster = f                     # für Tests
         return f
+
+    # ================================================================ Bücher löschen (seit 2.8-beta2)
+    def buecher_loeschen(self, buecher=None):
+        """Gewählte Bücher samt .sdr in den Sicherungsordner (Gelöschte Bücher) schieben, dann neu einlesen."""
+        from bookbench.core import delete as kdel
+        buecher = [b for b in (buecher or []) if b.pfad.exists()]
+        if not buecher:
+            self.status.set(_("Choose the books to delete in the library first."))
+            return False
+        if self._arbeit:
+            self.status.set(_("Still running: {arbeit}.").format(arbeit=self._arbeit))
+            return False
+        if self.offen():
+            self.status.set(_("Save or discard the unsaved changes first (the library is read in again)."))
+            return False
+        ablage = Path(self.e.get("sicherungsordner") or "") / kdel.ABLAGE
+        n = len(buecher)
+        namen = "\n".join("  " + b.name for b in buecher[:8]) + ("\n  …" if n > 8 else "")
+        if not dialogs.frage(self, _("Delete books"), ngettext(
+                "Delete {n} book?", "Delete {n} books?", n).format(n=n) + "\n\n" + namen + "\n\n" + _(
+                "The files and KOReader's book data next to them (reading position, highlights) go to {ordner}. "
+                "Edit > Undo last deletion brings them back.").format(ordner=ablage), standard=False):
+            return False
+        erledigt, fehler = kdel.loeschen(self.ordner, [b.pfad for b in buecher], self.e.get("sicherungsordner"))
+        text = ngettext("{n} book deleted (in the backup folder).", "{n} books deleted (in the backup folder).",
+                        len(erledigt)).format(n=len(erledigt))
+        if fehler:
+            text += " " + _("Not possible: {liste}").format(liste="; ".join(f"{r} ({f})" for r, f in fehler[:3]))
+        self.nach_vom_reader = text
+        self.laden(self.ordner)
+        return True
+
+    def loeschen_rueckgaengig(self):
+        from bookbench.core import delete as kdel
+        z = kdel.zuletzt(self.e.get("sicherungsordner") or "")
+        if not z:
+            self.status.set(_("Nothing to undo: no deletion remembered."))
+            return False
+        if self.offen():
+            self.status.set(_("Save or discard the unsaved changes first (the library is read in again)."))
+            return False
+        n = len(z["eintraege"])
+        if not dialogs.frage(self, _("Undo last deletion"), ngettext(
+                "Put {n} book deleted on {stand} back into {ordner}?",
+                "Put {n} books deleted on {stand} back into {ordner}?", n).format(
+                n=n, stand=z.get("stand", ""), ordner=z.get("wurzel", ""))):
+            return False
+        erledigt, fehler = kdel.zurueckholen(self.e.get("sicherungsordner"))
+        text = ngettext("{n} book is back.", "{n} books are back.", len(erledigt)).format(n=len(erledigt))
+        if fehler:
+            text += " " + _("Not possible: {liste}").format(liste="; ".join(f"{r} ({f})" for r, f in fehler[:3]))
+        self.nach_vom_reader = text
+        if self.ordner and Path(z.get("wurzel", "")) == Path(self.ordner):
+            self.laden(self.ordner)
+        else:
+            self.status.set(text)
+        return True
 
     # ================================================================ Nach Ordnerschema umbenennen (seit 2.6-beta2)
     def _bibliothek_auf_rechner(self):

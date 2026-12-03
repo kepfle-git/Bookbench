@@ -177,8 +177,14 @@ def ohne_reihe(buecher):
                   key=lambda b: b.titel.casefold())
 
 
+def luecke_offen(r):
+    """Lücken, die nicht ignoriert sind (core/ignored, seit 2.8-beta2; neue Lücken zeigen sich wieder)."""
+    from bookbench.core import ignored
+    return bool(r.luecken) and not ignored.reihe_ignoriert(r.name, luecken_text(r.luecken))
+
+
 FILTER = (("alle", N_("All series"), None),
-          ("luecken", N_("With gaps"), lambda r: bool(r.luecken)),
+          ("luecken", N_("With gaps"), luecke_offen),
           ("pruefen", N_("Numbers to check (duplicates, missing)"), lambda r: bool(r.doppelt or r.ohne_nummer)),
           ("angefangen", N_("Started, not finished"), lambda r: r.angefangen and r.fertig < len(r.buecher)),
           ("ungelesen", N_("Not started"), lambda r: r.gelesen_bekannt and not r.angefangen),

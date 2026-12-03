@@ -133,7 +133,7 @@ class ReihenBereich(Bereich):
             self.filterwahl.setCurrentIndex(i)
 
     def marken(self):
-        return [("luecke", sum(1 for r in self.alle_reihen() if r.luecken))]
+        return [("luecke", sum(1 for r in self.alle_reihen() if kse.luecke_offen(r)))]
 
     def zaehler(self):
         n = len(self.alle_reihen())
@@ -233,7 +233,7 @@ class ReihenBereich(Bereich):
             it.setToolTip(4, it.text(4))
         it.setText(5, self._fehlt_text(r))
         it.setToolTip(5, self._fehlt_text(r, lang=True))
-        if r.luecken and km.sichtbar(self.app.e, "listen", "luecke"):
+        if kse.luecke_offen(r) and km.sichtbar(self.app.e, "listen", "luecke"):
             it.setIcon(0, mk.bild("luecke"))
         for x in self._mit_luecken(r):
             it.addChild(x)
@@ -376,7 +376,7 @@ class ReihenBereich(Bereich):
             n = len(self.liste)
             text = ngettext("{n} book without series", "{n} books without series", n).format(n=n)
         else:
-            mit = sum(1 for r in alle if r.luecken)
+            mit = sum(1 for r in alle if kse.luecke_offen(r))
             text = ngettext("{n} of {gesamt} series", "{n} of {gesamt} series", len(alle)).format(
                 n=len(self.liste), gesamt=len(alle))
             if mit:
@@ -494,6 +494,8 @@ class ReihenBereich(Bereich):
             self._menue_offen = m
             m.popup(self.baum.viewport().mapToGlobal(pos))
             return
+        if r is not None and r.luecken:                 # Lücken ignorieren (seit 2.8-beta2)
+            self._menue_luecken(m, r)
         if r is not None:
             m.addAction(_("Number series …"), lambda: self.durchnummerieren(r))
             m.addAction(ngettext("Edit metadata of {n} book", "Edit metadata of {n} books", len(r.buecher))
@@ -505,6 +507,24 @@ class ReihenBereich(Bereich):
                 self.app.sammlungen.menue_hinzufuegen(m, r.buecher)
         self._menue_offen = m                     # für Tests
         m.popup(self.baum.viewport().mapToGlobal(pos))
+
+    def _menue_luecken(self, m, r):
+        text = kse.luecken_text(r.luecken)
+        if kse.luecke_offen(r):
+            m.addAction(_("Ignore gaps ({liste})").format(liste=text), lambda: self.luecken_ignorieren(r, True))
+        else:
+            m.addAction(_("Stop ignoring gaps ({liste})").format(liste=text), lambda: self.luecken_ignorieren(r, False))
+        m.addSeparator()
+
+    def luecken_ignorieren(self, r, an):
+        from bookbench.core import ignored
+        if an:
+            ignored.reihe_setzen(r.name, kse.luecken_text(r.luecken))
+            self.app.status.set(_("Gaps of {reihe} ignored; new gaps show again.").format(reihe=r.name))
+        else:
+            ignored.reihe_aufheben(r.name)
+            self.app.status.set(_("Shown again."))
+        self.app._alles_neu_zeichnen()
 
     # ================================================================ Befehle
     def durchnummerieren(self, r=None):

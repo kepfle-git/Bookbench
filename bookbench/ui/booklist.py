@@ -23,7 +23,7 @@ Tooltip: der ganze Name, wenn er abgeschnitten ist, dazu die Texte der Marken.
 from PySide6.QtCore import QRect, QSize, Qt, Signal
 from PySide6.QtGui import QAction, QColor, QFontMetrics, QKeySequence
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QLabel, QLineEdit, QListWidget,
-                               QListWidgetItem, QStyle, QStyledItemDelegate, QToolTip, QVBoxLayout, QWidget)
+                               QListWidgetItem, QMenu, QStyle, QStyledItemDelegate, QToolTip, QVBoxLayout, QWidget)
 
 from bookbench.core import listing
 from bookbench.core import markers as km
@@ -96,9 +96,10 @@ class BuchListe(QWidget):
     gewaehlt = Signal(object)
     mehrere = Signal(list)
 
-    def __init__(self, app, filter, marken_fn=None, ort="listen", mehrfach=False):
+    def __init__(self, app, filter, marken_fn=None, ort="listen", mehrfach=False, befunde_fn=None):
         super().__init__()
         self.app, self.filter, self.marken_fn, self.ort = app, list(filter), marken_fn, ort
+        self.befunde_fn = befunde_fn            # Rechtsklick > Ignorieren (seit 2.8-beta2): alle Befunde eines Buchs
         self.mehrfach = mehrfach
         self.alle = []                          # Reihenfolge wie zuletzt übergeben
         self._buch = None
@@ -138,7 +139,25 @@ class BuchListe(QWidget):
         self.liste.currentItemChanged.connect(self._auswahl)
         if mehrfach:
             self.liste.itemSelectionChanged.connect(self._auswahl_mehr)
+        if befunde_fn is not None:
+            self.liste.setContextMenuPolicy(Qt.CustomContextMenu)
+            self.liste.customContextMenuRequested.connect(self._menue)
         lay.addWidget(self.liste, 1)
+
+    def _menue(self, pos):
+        it = self.liste.itemAt(pos)
+        if it is None:
+            return
+        b = it.data(Qt.UserRole)
+        auswahl = self.ausgewaehlt() if self.mehrfach else [b]
+        if b not in auswahl:
+            auswahl = [b]
+        m = QMenu(self.liste)
+        self.app.menue_ignorieren(m, auswahl, self.befunde_fn)
+        if m.isEmpty():
+            m.addAction(_("Nothing to ignore")).setEnabled(False)
+        self._menue_offen = m                                       # für Tests
+        m.popup(self.liste.viewport().mapToGlobal(pos))
 
     # -- Einstellungen ----------------------------------------------------------------------
     def streifen_an(self):

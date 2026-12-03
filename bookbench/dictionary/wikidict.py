@@ -474,10 +474,17 @@ def cmd_scan(db, wiki, args):
         toks = k.split()
         first_len[toks[0]] = max(first_len.get(toks[0], 0), len(toks))
     # KEPUBs sind EPUBs mit zusaetzlichen Kobo-<span>s; heissen meist .kepub.epub, manchmal nur .kepub
-    root = Path(args.books).expanduser()
-    files = sorted({f for pat in ("*.epub", "*.kepub") for f in root.rglob(pat)})
+    # args.books: Ordner (rekursiv) und/oder einzelne Dateien - die Oberfläche gibt so Bücher der Bibliothek mit
+    files = set()
+    for eintrag in args.books:
+        p = Path(eintrag).expanduser()
+        if p.is_dir():
+            files |= {f for pat in ("*.epub", "*.kepub") for f in p.rglob(pat)}
+        elif p.is_file():
+            files.add(p)
+    files = sorted(files)
     if not files:
-        sys.exit(_("No .epub/.kepub files found under {ordner}.").format(ordner=args.books))
+        sys.exit(_("No .epub/.kepub files found under {ordner}.").format(ordner=", ".join(args.books)))
     books = {}
     for f in files:
         try:
@@ -1300,7 +1307,7 @@ def parser():
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def add_scan(p):
-        p.add_argument("books", help=_("folder with EPUBs (searched recursively)"))
+        p.add_argument("books", nargs="+", help=_("folders with EPUBs (searched recursively) or single EPUB files"))
         p.add_argument("--zipf", type=float, default=4.0,
                        help=_("from this word frequency on a single word counts as 'normal English' and must "
                               "appear capitalized in the book (lower = stricter)"))

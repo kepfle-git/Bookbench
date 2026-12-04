@@ -380,7 +380,7 @@ msgid_plural "Stories in {n} collections follow the new names."
 msgstr[0] "Geschichten in {n} Sammlung folgen den neuen Namen."
 msgstr[1] "Geschichten in {n} Sammlungen folgen den neuen Namen."
 
-#: app.py:722 calibre_import.py:107 updates.py:150
+#: app.py:722 calibre_import.py:107 updates.py:156
 msgid "Changes"
 msgstr "Änderungen"
 
@@ -2506,7 +2506,7 @@ msgstr "Patch"
 msgid "Plugin"
 msgstr "Plugin"
 
-#: area_extensions.py:44 updates.py:132
+#: area_extensions.py:44 updates.py:136
 msgid "Update available"
 msgstr "Update verfügbar"
 
@@ -6158,11 +6158,11 @@ msgstr "GitHub nimmt den Token nicht an (Einstellungen > Online-Dienste)."
 msgid "Not found on GitHub: {url}"
 msgstr "Bei GitHub nicht gefunden: {url}"
 
-#: github.py:68 updater.py:154
+#: github.py:68 updater.py:173
 msgid "GitHub answered with error {code}."
 msgstr "GitHub antwortet mit Fehler {code}."
 
-#: github.py:69 updater.py:156
+#: github.py:69 updater.py:175
 msgid "No connection to GitHub ({fehler})."
 msgstr "Keine Verbindung zu GitHub ({fehler})."
 
@@ -12021,7 +12021,7 @@ msgstr ""
 "\n"
 "Ein Ordner auf der Kommandozeile (start.py <Ordner>) wird immer geöffnet.\n"
 
-#: help_topics.py:1218 settings.py:49 settings.py:307 updates.py:83 updates.py:91 updates.py:288
+#: help_topics.py:1218 settings.py:49 settings.py:307 updates.py:83 updates.py:95 updates.py:294
 msgid "Updates"
 msgstr "Updates"
 
@@ -16590,11 +16590,11 @@ msgid "Eject the e-reader; KOReader reads the changes at its next start."
 msgstr ""
 "Den E-Reader auswerfen; KOReader liest die Änderungen beim nächsten Start."
 
-#: updater.py:143
+#: updater.py:162
 msgid "Too many redirects."
 msgstr "Zu viele Weiterleitungen."
 
-#: updater.py:149
+#: updater.py:168
 msgid ""
 "No release found for {repo} (the repository does not exist or has no "
 "release yet)."
@@ -16602,7 +16602,7 @@ msgstr ""
 "Keine Veröffentlichung für {repo} gefunden (das Repository gibt es nicht "
 "oder es hat noch keine Veröffentlichung)."
 
-#: updater.py:152
+#: updater.py:171
 msgid ""
 "GitHub refused the request ({code}), probably too many requests in the last "
 "hour; try again later."
@@ -16610,23 +16610,31 @@ msgstr ""
 "GitHub hat die Anfrage abgelehnt ({code}), wahrscheinlich zu viele Anfragen "
 "in der letzten Stunde; später nochmal versuchen."
 
-#: updater.py:181
+#: updater.py:231
+msgid ""
+"{kanal} channel: {repo} needs a GitHub token with access to it (Settings > "
+"Updates)."
+msgstr ""
+"Kanal {kanal}: {repo} braucht einen GitHub-Token mit Zugriff darauf "
+"(Einstellungen > Updates)."
+
+#: updater.py:250
 msgid "Repository must look like owner/name, not \"{repo}\"."
 msgstr "Das Repository muss wie Besitzer/Name aussehen, nicht „{repo}“."
 
-#: updater.py:251
+#: updater.py:325
 msgid "Download cancelled."
 msgstr "Herunterladen abgebrochen."
 
-#: updater.py:262 updates.py:246
+#: updater.py:336 updates.py:252
 msgid "Download failed ({fehler})."
 msgstr "Herunterladen fehlgeschlagen ({fehler})."
 
-#: updater.py:286
+#: updater.py:360
 msgid "Could not load the checksums ({fehler})."
 msgstr "Die Prüfsummen ließen sich nicht laden ({fehler})."
 
-#: updater.py:301
+#: updater.py:375
 msgid ""
 "Checksum of {name} does not match - the download is damaged or not the "
 "published file."
@@ -16634,30 +16642,30 @@ msgstr ""
 "Die Prüfsumme von {name} stimmt nicht - der Download ist beschädigt oder "
 "nicht die veröffentlichte Datei."
 
-#: updater.py:368
+#: updater.py:442
 msgid "This copy was not installed with install.sh; it is not replaced."
 msgstr ""
 "Diese Kopie wurde nicht mit install.sh installiert; sie wird nicht ersetzt."
 
-#: updater.py:380
+#: updater.py:454
 msgid "The archive contains unsafe paths."
 msgstr "Das Archiv enthält unsichere Pfade."
 
-#: updater.py:385
+#: updater.py:459
 msgid ""
 "The archive does not contain Bookbench (start.py and bookbench/ are "
 "missing)."
 msgstr "Das Archiv enthält kein Bookbench (start.py und bookbench/ fehlen)."
 
-#: updater.py:388
+#: updater.py:462
 msgid "The archive contains version {ist} instead of {soll}."
 msgstr "Das Archiv enthält Version {ist} statt {soll}."
 
-#: updater.py:402
+#: updater.py:478
 msgid "Unpacking failed ({fehler})."
 msgstr "Auspacken fehlgeschlagen ({fehler})."
 
-#: updater.py:411
+#: updater.py:487
 msgid "Replacing the program failed ({fehler})."
 msgstr "Ersetzen des Programms fehlgeschlagen ({fehler})."
 
@@ -16673,47 +16681,55 @@ msgstr "Suche nach Updates fehlgeschlagen ({fehler})."
 msgid "{programm} {version} is up to date."
 msgstr "{programm} {version} ist aktuell."
 
-#: updates.py:94
+#: updates.py:90
+msgid "({kanal} channel)"
+msgstr "(Kanal {kanal})"
+
+#: updates.py:98
 msgid "New version {version} available (installed: {alt})."
 msgstr "Neue Version {version} verfügbar (installiert: {alt})."
 
-#: updates.py:138
+#: updates.py:142
 msgid "{programm} {version} is available"
 msgstr "{programm} {version} ist verfügbar"
 
-#: updates.py:141
+#: updates.py:145
 msgid "Installed: {alt}"
 msgstr "Installiert: {alt}"
 
-#: updates.py:143
+#: updates.py:147
 msgid "published {datum}"
 msgstr "veröffentlicht {datum}"
 
-#: updates.py:145
+#: updates.py:149
 msgid "pre-release"
 msgstr "Vorabversion"
 
-#: updates.py:154
+#: updates.py:151
+msgid "{kanal} channel, from {repo}"
+msgstr "Kanal {kanal}, aus {repo}"
+
+#: updates.py:160
 msgid "(no description)"
 msgstr "(keine Beschreibung)"
 
-#: updates.py:165
+#: updates.py:171
 msgid "Install now"
 msgstr "Jetzt installieren"
 
-#: updates.py:169
+#: updates.py:175
 msgid "Release page"
 msgstr "Seite der Veröffentlichung"
 
-#: updates.py:174
+#: updates.py:180
 msgid "Skip this version"
 msgstr "Diese Version überspringen"
 
-#: updates.py:177 updates.py:266
+#: updates.py:183 updates.py:272
 msgid "Later"
 msgstr "Später"
 
-#: updates.py:184
+#: updates.py:190
 msgid ""
 "Install now downloads the setup ({name}), closes Bookbench, installs the "
 "new version over the old one and starts it again. Settings stay."
@@ -16722,13 +16738,13 @@ msgstr ""
 "die neue Version über die alte und startet sie wieder. Die Einstellungen "
 "bleiben."
 
-#: updates.py:187
+#: updates.py:193
 msgid "This release has no Windows setup; download it from the release page."
 msgstr ""
 "Diese Veröffentlichung hat kein Windows-Setup; von der Seite der "
 "Veröffentlichung herunterladen."
 
-#: updates.py:189
+#: updates.py:195
 msgid ""
 "Install now downloads the new version, replaces the program folder "
 "({ordner}) and restarts Bookbench. Settings and the Python environment stay."
@@ -16737,7 +16753,7 @@ msgstr ""
 "({ordner}) und startet Bookbench neu. Einstellungen und Python-Umgebung "
 "bleiben."
 
-#: updates.py:191
+#: updates.py:197
 msgid ""
 "This copy runs from the source code ({ordner}), not from an installation, "
 "so it is not replaced. Update it yourself, e.g. with git pull, or install "
@@ -16747,25 +16763,25 @@ msgstr ""
 "Installation, und wird deshalb nicht ersetzt. Selbst aktualisieren, z. B. "
 "mit git pull, oder die Veröffentlichung installieren (install.sh / Setup)."
 
-#: updates.py:200
+#: updates.py:206
 msgid "Version {version} is skipped; Help > Check for updates still shows it."
 msgstr ""
 "Version {version} wird übersprungen; Hilfe > Nach Updates suchen zeigt sie "
 "trotzdem."
 
-#: updates.py:216
+#: updates.py:222
 msgid "Downloading {name} …"
 msgstr "Lade {name} …"
 
-#: updates.py:256
+#: updates.py:262
 msgid "Downloading … {mb:.1f} MB"
 msgstr "Lade … {mb:.1f} MB"
 
-#: updates.py:271
+#: updates.py:277
 msgid "Downloaded. Waiting for Bookbench to close …"
 msgstr "Heruntergeladen. Warte, bis Bookbench zugeht …"
 
-#: updates.py:273
+#: updates.py:279
 msgid ""
 "Update downloaded; Help > Check for updates > Install now installs it "
 "without downloading again."

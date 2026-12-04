@@ -10,6 +10,9 @@ einspielen. Keine Oberfläche (die steckt in ui/updates.py).
   herunterladen(...)          Datei holen, mit Fortschritt; prüfen() gegen SHA256SUMS
   linux_einspielen(...)       Quelltext-ZIP der Veröffentlichung gegen den Programmordner tauschen
   windows_starten(setup)      Installer still starten (Bookbench beendet sich danach)
+  kanal() / neueste(vorab)    Update-Kanal (kanal.json, seit 2.8-beta3): Alpha-Kopien fragen zusätzlich das
+                              Arbeits-Repo nach Dev-Builds (v2.8-beta3-dev1 …); neueste() nimmt das Neueste
+                              aller Repos des Kanals
 
 Wie eine Veröffentlichung aussieht (siehe tools/make_release.py): Tag "v<Version>", als Datei
 Bookbench_Setup_<Version>.exe für Windows und SHA256SUMS mit den Prüfsummen. Linux nimmt das
@@ -24,6 +27,14 @@ will, ändert REPO. Ohne Anmeldung erlaubt GitHub 60 API-Abfragen pro Stunde und
 Suche pro Start reicht das. (Bis 1.0.3 gab es einen Token für das damals private Repo.) Seit 2.7-beta5 geht
 der optionale eigene Token aus den Einstellungen (github_token, setzt ui/updates.py in TOKEN) mit, aber nur an
 api.github.com - nie an Weiterleitungen zu den Download-Servern.
+
+Alpha-Kanal (seit 2.8-beta3, nur für den Entwickler): Liegt eine kanal.json neben Bookbench.exe bzw. im
+Programmordner (programm/) oder im Einstellungsordner, sucht der Updater in allen dort genannten Repos (z. B.
+dem privaten Arbeits-Repo, dafür braucht es den Token) und nimmt das Neueste. Die Datei kommt nur in die
+Alpha-Builds des Arbeits-Repos (.github/workflows/alpha.yml, tools/alpha.py), nie ins Release-Repo; normale
+Updates lassen sie liegen. Dev-Builds tragen "-devN" hinter der Version und sind älter als die Version ohne:
+2.8-beta3-dev1 < 2.8-beta3-dev2 < 2.8-beta3. Unter Linux nimmt der Updater statt des Quelltext-ZIPs einen
+Anhang Bookbench_<Version>_linux.zip, wenn es einen gibt (das Arbeits-Repo enthält mehr als das Programm).
 """
 import hashlib
 import json
@@ -45,6 +56,8 @@ API = "https://api.github.com"            # in Tests ersetzbar
 TOKEN = ""                                # eigener GitHub-Token (Einstellung github_token), nur für API
 REPO = "kepfle-git/Bookbench"
 SETUP_MUSTER = re.compile(r"^Bookbench[_-]Setup[_-].*\.exe$", re.I)
+LINUX_MUSTER = re.compile(r"^Bookbench[_-].*[_-]linux\.zip$", re.I)
+KANAL = "kanal.json"
 SUMMEN = "SHA256SUMS"
 AGENT = "Bookbench-Updater"
 ZEITLIMIT = 20
@@ -83,7 +96,8 @@ def installationsart(programm=None):
 # Vorabversionen: 1.1-alpha1 < 1.1-beta1 < 1.1-rc1 < 1.1 (seit 1.1-beta1; ältere Updater lesen
 # "1.1-beta1" als 1.1 - sie bieten die Vorabversion an, danach vergleicht schon der neue Code)
 VORAB = {"alpha": 0, "a": 0, "beta": 1, "b": 1, "rc": 2}
-_VERSION = re.compile(r"(\d+(?:\.\d+)*)(?:[-. ]?(alpha|beta|rc|a|b)(?![a-z])\.?(\d*))?", re.I)
+_VERSION = re.compile(r"(\d+(?:\.\d+)*)(?:[-. ]?(alpha|beta|rc|a|b)(?![a-z])\.?(\d*))?(?:[-.]?dev\.?(\d+))?",
+                      re.I)
 
 
 def version_tupel(text):
@@ -97,17 +111,22 @@ def version_text(text):
     m = _VERSION.search(text or "")
     if not m:
         return text or ""
-    return m.group(1) + (f"-{m.group(2).lower()}{m.group(3)}" if m.group(2) else "")
+    return (m.group(1) + (f"-{m.group(2).lower()}{m.group(3)}" if m.group(2) else "")
+            + (f"-dev{m.group(4)}" if m.group(4) else ""))
 
 
 def _schluessel(text, n):
-    """Vergleichsschlüssel: Zahlen auf n Stellen aufgefüllt, dann Stufe (Vorabversion vor fertig)."""
+    """Vergleichsschlüssel: Zahlen auf n Stellen aufgefüllt, dann Stufe (Vorabversion vor fertig), dann Dev-Build
+    (2.8-beta3-dev2 vor 2.8-beta3; 2.8-dev1 vor 2.8-alpha1)."""
     m = _VERSION.search(text or "")
     zahlen = list(version_tupel(text))
     zahlen += [0] * (n - len(zahlen))
+    dev = (0, int(m.group(4))) if m and m.group(4) else (1, 0)
     if m and m.group(2):
-        return zahlen, (0, VORAB[m.group(2).lower()], int(m.group(3) or 0))
-    return zahlen, (1, 0, 0)
+        return zahlen, (0, VORAB[m.group(2).lower()], int(m.group(3) or 0)), dev
+    if dev[0] == 0:
+        return zahlen, (0, -1, 0), dev
+    return zahlen, (1, 0, 0), dev
 
 
 def neuer(a, b):
@@ -174,6 +193,56 @@ def _release(daten):
                          "browser": a.get("browser_download_url", "")} for a in daten.get("assets") or []]}
 
 
+def kanal():
+    """Inhalt der kanal.json ({"name", "repos": [...]}) oder None (normaler Kanal: nur REPO)."""
+    orte = []
+    if getattr(sys, "frozen", False):
+        orte.append(Path(sys.executable).resolve().parent)
+    orte.append(PROGRAMM)
+    try:
+        from bookbench import i18n
+        orte.append(Path(i18n.einstellungsordner()))
+    except Exception:
+        pass
+    for o in orte:
+        try:
+            d = json.loads((Path(o) / KANAL).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        repos = [x for x in d.get("repos") or [] if isinstance(x, str) and re.fullmatch(r"[\w.-]+/[\w.-]+", x)]
+        if repos:
+            return {"name": str(d.get("name") or "Alpha"), "repos": repos, "datei": str(Path(o) / KANAL)}
+    return None
+
+
+def neueste(vorab=False):
+    """Neueste Veröffentlichung im Kanal: ohne kanal.json wie release_holen(REPO, vorab); mit kanal.json aus allen
+    Repos (immer mit Vorabversionen), das Neueste gewinnt. Ein Repo, das nicht antwortet, kostet nur eine
+    Warnung im Ergebnis ("warnung"); antwortet keins, kommt der erste Fehler."""
+    k = kanal()
+    if not k:
+        return release_holen(REPO, vorab)
+    erg, fehler = None, []
+    for repo in k["repos"]:
+        try:
+            rel = release_holen(repo, True)
+        except UpdateFehler as e:
+            if not TOKEN and repo != REPO:
+                e = UpdateFehler(_("{kanal} channel: {repo} needs a GitHub token with access to it "
+                                   "(Settings > Updates).").format(kanal=k["name"], repo=repo))
+            fehler.append(e)
+            continue
+        rel["repo"] = repo
+        if erg is None or neuer(rel["version"], erg["version"]):
+            erg = rel
+    if erg is None:
+        raise fehler[0]
+    erg["kanal"] = k["name"]
+    if fehler:
+        erg["warnung"] = "; ".join(str(e) for e in fehler)
+    return erg
+
+
 def release_holen(repo=REPO, vorab=False):
     """Neueste Veröffentlichung (ohne Entwürfe; Vorabversionen nur mit vorab=True)."""
     repo = (repo or REPO).strip().strip("/")
@@ -212,6 +281,7 @@ def _ueber_tags(repo, vorab, bisher):
         return None
     namen = [t.get("name", "") for t in tags if isinstance(t, dict) and _VERSION.search(t.get("name", ""))]
     namen = [n for n in namen if (vorab or not _schluessel(n, 1)[1][0] == 0) and (not bisher or neuer(n, bisher))]
+    namen = [n for n in namen if vorab or _schluessel(n, 1)[2][0] == 1]          # Dev-Builds nur mit Vorab
     namen.sort(key=lambda n: _schluessel(n, 4), reverse=True)
     for name in namen[:TAG_VERSUCHE]:
         try:
@@ -231,6 +301,10 @@ def datei_fuer(release, art):
             if SETUP_MUSTER.match(d["name"]):
                 return d["name"], d["url"], "application/octet-stream"
         return None
+    if art == "linux":                                   # eigenes Programm-ZIP (Alpha-Builds) vor dem Quelltext
+        for d in release["dateien"]:
+            if LINUX_MUSTER.match(d["name"]):
+                return d["name"], d["url"], "application/octet-stream"
     if art == "linux" and release.get("zipball"):
         return f"bookbench-{release['version']}.zip", release["zipball"], "application/vnd.github+json"
     return None
@@ -397,6 +471,8 @@ def linux_einspielen(zip_pfad, programm=None, erwartet=""):
             for p in list(wurzel.iterdir()):
                 shutil.move(str(p), str(neu / p.name))
             wurzel.rmdir()
+        if (programm / KANAL).is_file() and not (neu / KANAL).exists():   # Alpha-Kanal bleibt (seit 2.8-beta3)
+            shutil.copy2(programm / KANAL, neu / KANAL)
     except (OSError, zipfile.BadZipFile) as e:
         shutil.rmtree(neu, ignore_errors=True)
         raise UpdateFehler(_("Unpacking failed ({fehler}).").format(fehler=e)) from e

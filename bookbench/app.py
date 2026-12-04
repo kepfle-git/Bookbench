@@ -31,6 +31,7 @@ from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QMainWindow, QMenu, QMessageBox, QPushButton,
                                QSizePolicy, QStackedWidget, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
+from bookbench.core import book_collections as kbc
 from bookbench.core import blurbs
 from bookbench.core import library as kd
 from bookbench.core import markers as km
@@ -676,13 +677,16 @@ class App(BuchBefehle, QMainWindow):
             dialogs.warnung(self, _("Save"), grund)
             self.status.set(_("Not saved: the books are not reachable."))
             return
-        ok, fehler = 0, []
+        ok, fehler, umbenannt = 0, [], []
         for b in faellig:
+            umb = kbc.toc_umbenennungen(b) if b.neu else {}   # für Geschichten in Sammlungen (2.8-beta3)
             try:
                 kd.speichern(b, self.e["sicherungsordner"], int(self.e["sicherungen_anzahl"]))
             except Exception as e:
                 fehler.append(f"{b.name}: {e}")
                 continue
+            if umb:
+                umbenannt.append((b.pfad, umb))
             neu = kd.buch_laden(b.pfad, self.e["max_sub"], self.e["caps"], self.entscheidungen)
             kd.calibre_zuordnen([neu], self.calibre_wurzel, self.calibre_eintraege)
             neu.gespeichert = True
@@ -695,6 +699,7 @@ class App(BuchBefehle, QMainWindow):
             self.buecher[self.buecher.index(b)] = neu
             self.nach_schluessel[neu.schluessel] = neu
             ok += 1
+        sammlungen_neu = self.sammlungen.toc_nachziehen(umbenannt) if umbenannt else 0
         self._alles_neu_zeichnen()
         kobo = self.bereich_obj("kobo")
         if ok and hasattr(kobo, "vermerken"):
@@ -703,7 +708,10 @@ class App(BuchBefehle, QMainWindow):
             dialogs.fehler(self, _("Save"), _("Not saved:") + "\n\n" + "\n".join(fehler))
         self.status.set(ngettext("{n} book saved, backups in {ordner}.", "{n} books saved, backups in {ordner}.", ok)
                         .format(n=ok, ordner=self.e["sicherungsordner"]) +
-                        (" " + _("{n} with changes not yet applied.").format(n=rot) if rot else ""))
+                        (" " + _("{n} with changes not yet applied.").format(n=rot) if rot else "") +
+                        (" " + ngettext("Stories in {n} collection follow the new names.",
+                                        "Stories in {n} collections follow the new names.", sammlungen_neu)
+                         .format(n=sammlungen_neu) if sammlungen_neu else ""))
 
     def offen(self):
         return sum(1 for b in self.buecher if b.stand() in ("rot", "gelb"))

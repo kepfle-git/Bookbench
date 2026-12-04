@@ -35,6 +35,13 @@ def anzeigename(name):
     return _("Favorites") if name == kco.FAVORITEN else name
 
 
+def _nummer_wert(n):
+    try:
+        return float(str(n).replace(",", "."))
+    except (TypeError, ValueError):
+        return float("inf")
+
+
 class _Eintraege(QTreeWidget):
     """Liste der Einträge; Ziehen verschiebt (nur oberste Ebene), danach meldet sie die neue Reihenfolge."""
     verschoben = None
@@ -107,13 +114,11 @@ class SammlungenBereich(Bereich):
         self.liste.customContextMenuRequested.connect(self._listenmenue)
         ll.addWidget(self.liste, 1)
         z = QHBoxLayout()
-        self.k_neu = QPushButton(_("New …"))
-        self.k_neu.clicked.connect(lambda: self.neue_sammlung())
         self.k_umbenennen = QPushButton(_("Rename …"))
         self.k_umbenennen.clicked.connect(self.umbenennen)
         self.k_loeschen = QPushButton(_("Delete"))
         self.k_loeschen.clicked.connect(self.loeschen)
-        for k in (self.k_neu, self.k_umbenennen, self.k_loeschen):
+        for k in (self.k_umbenennen, self.k_loeschen):    # Neu: Werkzeugleiste und Rechtsklick (seit 2.8-beta3)
             z.addWidget(k)
         ll.addLayout(z)
         teiler.addWidget(links)
@@ -242,23 +247,62 @@ class SammlungenBereich(Bereich):
         self.k_meta.setToolTip(_("Save series, number and blurb of this collection"))
         self.k_meta.clicked.connect(self.meta_uebernehmen)
         k.addWidget(self.k_meta)
+        # Eingaben sind ein Entwurf je Sammlung, bis „Übernehmen“ (seit 2.8-beta3): Bücher hinzufügen, Cover
+        # ziehen, Neuladen usw. füllen das Formular neu, ohne ihn zu verlieren
+        self.m_reihe.editTextChanged.connect(self._meta_entwurf_merken)
+        self.m_nummer.textEdited.connect(self._meta_entwurf_merken)
+        self.m_nummer.valueChanged.connect(self._meta_entwurf_merken)
+        self.m_text.textChanged.connect(self._meta_entwurf_merken)
         k.addStretch(1)
         lay.addLayout(k)
         self.meta_kasten = kasten
         return kasten
 
+    def _meta_gespeichert(self, s):
+        m = (s or {}).get("meta") or {}
+        return (m.get("reihe", ""), m.get("nummer", ""), m.get("klappentext", ""))
+
+    def _meta_entwurf_merken(self, *__):
+        if getattr(self, "_meta_fuellt", False):
+            return
+        s = self._sammlung()
+        if s is None:
+            return
+        wert = (self.m_reihe.currentText(), self.m_nummer.text(), self.m_text.toPlainText())
+        entwuerfe = self.__dict__.setdefault("_meta_entwuerfe", {})
+        if wert == self._meta_gespeichert(s):
+            entwuerfe.pop(s["name"], None)
+        else:
+            entwuerfe[s["name"]] = wert
+        self._meta_knopf()
+
+    def _meta_knopf(self):
+        """„Übernehmen“ hervorheben, solange etwas nicht übernommen ist."""
+        s = self._sammlung()
+        offen = s is not None and s["name"] in getattr(self, "_meta_entwuerfe", {})
+        self.k_meta.setText(_("Apply") + (" *" if offen else ""))
+        f = self.k_meta.font()
+        f.setBold(offen)
+        self.k_meta.setFont(f)
+
     def _meta_zeigen(self):
         s = self._sammlung()
         self.meta_kasten.setEnabled(s is not None and self.ort is not None)
-        m = (s or {}).get("meta") or {}
+        reihe, nummer, text = self._meta_gespeichert(s)
+        entwurf = getattr(self, "_meta_entwuerfe", {}).get(s["name"]) if s else None
+        if entwurf:
+            reihe, nummer, text = entwurf
         reihen = sorted({(x.get("meta") or {}).get("reihe", "") for x in self.sammlungen} - {""}, key=str.casefold)
-        self.m_reihe.blockSignals(True)
-        self.m_reihe.clear()
-        self.m_reihe.addItems(reihen)
-        self.m_reihe.setCurrentText(m.get("reihe", ""))
-        self.m_reihe.blockSignals(False)
-        self.m_nummer.setText(m.get("nummer", ""))
-        self.m_text.setPlainText(m.get("klappentext", ""))
+        self._meta_fuellt = True
+        try:
+            self.m_reihe.clear()
+            self.m_reihe.addItems(reihen)
+            self.m_reihe.setCurrentText(reihe)
+            self.m_nummer.setText(nummer)
+            self.m_text.setPlainText(text)
+        finally:
+            self._meta_fuellt = False
+        self._meta_knopf()
         if hasattr(self, "cover"):
             self.cover.anzeigen()
 
@@ -287,8 +331,9 @@ class SammlungenBereich(Bereich):
         s["meta"] = {k: v for k, v in m.items() if v}
         if not s["meta"]:
             s.pop("meta")
+        getattr(self, "_meta_entwuerfe", {}).pop(s["name"], None)
         self._speichern([s["name"]])
-        self._listentext()
+        self._fuellen()                                  # Reihe/Nummer ändern die Gruppierung der Liste
         self._meta_zeigen()
         self.app.status.set(_("Collection “{name}” saved.").format(name=anzeigename(s["name"])))
 
@@ -313,7 +358,7 @@ class SammlungenBereich(Bereich):
         if not m:
             s.pop("meta")
         self._speichern([s["name"]])
-        self._meta_zeigen()
+        self._meta_zeigen()                              # nicht Übernommenes bleibt als Entwurf stehen
 
     def cover_vom_buch(self):
         s = self._sammlung()
@@ -373,12 +418,29 @@ class SammlungenBereich(Bereich):
     def _fuellen(self):
         self.liste.blockSignals(True)
         self.liste.clear()
+        # Sortierung (seit 2.8-beta3, Wunsch des Nutzers): erst die Sammlungen ohne Reihe in ihrer Reihenfolge
+        # (Favoriten vorn), dann je Reihe eine Überschrift und darunter ihre Sammlungen nach Nummer - wie die
+        # Ordner in KOReaders Sammlungsliste mit dem Patch. So steht die Reihe nicht hinter jedem Namen.
+        lose, reihen = [], {}
         for s in self.sammlungen:
-            it = QListWidgetItem(self._listenname(s))
-            it.setData(ROLLE, s["name"])
-            self.liste.addItem(it)
-            if s["name"] == self.gewaehlt:
-                self.liste.setCurrentItem(it)
+            reihe = ((s.get("meta") or {}).get("reihe") or "").strip()
+            (reihen.setdefault(reihe, []) if reihe else lose).append(s)
+        fett = self.liste.font()
+        fett.setBold(True)
+        for reihe, liste in [("", lose)] + sorted(reihen.items(), key=lambda x: x[0].casefold()):
+            if reihe:
+                kopf = QListWidgetItem(f"{reihe}  ({len(liste)})")
+                kopf.setFont(fett)
+                kopf.setFlags(Qt.ItemIsEnabled)                     # nicht wählbar
+                self.liste.addItem(kopf)
+                liste = sorted(liste, key=lambda s: (_nummer_wert((s.get("meta") or {}).get("nummer")),
+                                                     anzeigename(s["name"]).casefold()))
+            for s in liste:
+                it = QListWidgetItem(self._listenname(s))
+                it.setData(ROLLE, s["name"])
+                self.liste.addItem(it)
+                if s["name"] == self.gewaehlt:
+                    self.liste.setCurrentItem(it)
         self.liste.blockSignals(False)
         if self.ort is None:
             text = _("Collections live in a library on this computer (File > New library from e-reader, or Add "
@@ -400,7 +462,6 @@ class SammlungenBereich(Bereich):
                                 "the e-reader (Extensions, or open the e-reader here and install it).")
         self.ort_text.setText(text)
         self.k_patch.setVisible(self.ort == "reader" and not self._patch_da() and self._braucht_patch())
-        self.k_neu.setEnabled(self.ort is not None and not self.fehler)
         self._eintraege_fuellen()
 
     def _sammlung(self):
@@ -576,6 +637,16 @@ class SammlungenBereich(Bereich):
         self.app.status.set(_("Collection “{name}” created.").format(name=name))
         return name
 
+    def schliessen_ok(self):
+        """Beim Beenden: nicht übernommene Reihe/Nummer/Klappentext ansprechen."""
+        offen = list(getattr(self, "_meta_entwuerfe", {}))
+        if not offen:
+            return True
+        return dialogs.frage(self.app, self.name(), ngettext(
+            "Series, number or blurb of {n} collection are not applied ({namen}). Close anyway?",
+            "Series, number or blurb of {n} collections are not applied ({namen}). Close anyway?", len(offen)).format(
+            n=len(offen), namen=", ".join(anzeigename(x) for x in offen[:5])), standard=False)
+
     def umbenennen(self):
         s = self._sammlung()
         if s is None or s["name"] == kco.FAVORITEN:
@@ -585,6 +656,9 @@ class SammlungenBereich(Bereich):
             return
         alt = s["name"]
         s["name"] = kco.name_frei([x for x in self.sammlungen if x is not s], neu.strip())
+        entwuerfe = getattr(self, "_meta_entwuerfe", {})
+        if alt in entwuerfe:
+            entwuerfe[s["name"]] = entwuerfe.pop(alt)
         self.gewaehlt = s["name"]
         self._speichern([s["name"]], [alt])
         self._fuellen()
@@ -605,7 +679,7 @@ class SammlungenBereich(Bereich):
         m = QMenu(self.liste)
         m.addAction(_("New collection …"), lambda: self.neue_sammlung())
         it = self.liste.itemAt(pos)
-        if it is not None and it.data(ROLLE) != kco.FAVORITEN:
+        if it is not None and it.data(ROLLE) is not None and it.data(ROLLE) != kco.FAVORITEN:   # nicht Überschrift
             self.liste.setCurrentItem(it)
             m.addSeparator()
             m.addAction(_("Rename …"), self.umbenennen)
@@ -623,9 +697,12 @@ class SammlungenBereich(Bereich):
 
     @staticmethod
     def _listenname(s):
+        """Name (Einträge); in einer Reihe eingerückt unter ihrer Überschrift, mit Nummer davor."""
         m = s.get("meta") or {}
-        reihe = f"  ·  {m['reihe']}" + (f" #{m['nummer']}" if m.get("nummer") else "") if m.get("reihe") else ""
-        return f"{anzeigename(s['name'])}  ({len(s['eintraege'])}){reihe}"
+        if m.get("reihe"):
+            nummer = f"#{m['nummer']}  " if m.get("nummer") else ""
+            return f"    {nummer}{anzeigename(s['name'])}  ({len(s['eintraege'])})"
+        return f"{anzeigename(s['name'])}  ({len(s['eintraege'])})"
 
     def _listentext(self):
         for i in range(self.liste.count()):
@@ -667,6 +744,32 @@ class SammlungenBereich(Bereich):
         self.app.status.set(ngettext("{n} entry removed from the collection (the book stays).",
                                      "{n} entries removed from the collection (the books stay).", len(gew))
                             .format(n=len(gew)))
+
+    def toc_nachziehen(self, aenderungen):
+        """Nach dem Speichern von Büchern mit umbenannten Inhaltsverzeichnis-Einträgen: Geschichten in den
+        Sammlungen (und ihr Lesestand auf dem Reader) folgen den neuen Namen (seit 2.8-beta3).
+        aenderungen: [(pfad, {(alt, nr): (neu, nr)})]. Rückgabe: Zahl der geänderten Sammlungen."""
+        self._aktuell()
+        if self.ort is None or self.fehler:
+            return 0
+        w = Path(self.wurzel).resolve()
+        geaendert = set()
+        for pfad, umb in aenderungen:
+            try:
+                rel = Path(pfad).resolve().relative_to(w).as_posix()
+            except (ValueError, OSError):
+                continue
+            geaendert |= kco.toc_nachziehen(self.sammlungen, rel, umb)
+            if self.ort == "reader":
+                try:
+                    kco.stand_nachziehen(self.wurzel, rel, umb)
+                except OSError:
+                    pass
+        if geaendert and self._speichern(sorted(geaendert)):
+            self._stand_fuer = None
+            self.neu_zeichnen()
+            return len(geaendert)
+        return 0
 
     def _rels(self, buecher):
         w = Path(self.wurzel).resolve()

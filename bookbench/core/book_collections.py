@@ -30,6 +30,9 @@ Sammlung (dict, so auch in library.json unter "sammlungen" und als Basis des Abg
   laden(ordner) -> [Sammlung]; speichern(ordner, sammlungen, sicherung) - schreibt library.json bzw. collection.lua
   von_lua(daten, laufwerk) / nach_lua(sammlungen, laufwerk, alt)   Umwandlung (alt: vorhandene Tabelle)
   vergleichen(rechner, reader, basis) -> [(name, zustand)];  zusammenfuehren(...)   für core/sync
+  toc_umbenennungen(b) -> {(alt, nr): (neu, nr)}   übernommene Namen gegenüber der Datei (vor dem Speichern)
+  toc_nachziehen(sammlungen, rel, umb) -> {Namen}  Geschichten des Buchs auf die neuen Namen (seit 2.8-beta3)
+  stand_nachziehen(wurzel, rel, umb)               Lesestand des Patches (bookbench_stories_state.lua) mitnehmen
 """
 import os
 import re
@@ -389,6 +392,66 @@ def _toc_titel(b):
         zaehl[t] = zaehl.get(t, 0) + 1
         erg.append((t, tiefe, zaehl[t]))
     return erg
+
+
+def toc_umbenennungen(b):
+    """Was das Speichern im Inhaltsverzeichnis umbenennt: {(Titel in der Datei, Nr): (übernommener Titel, Nr)}.
+    Ebenen ändern die Einträge nicht, die Zahl bleibt gleich - Zuordnung über die Position."""
+    neu = _toc_titel(b)
+    alt, zaehl = [], {}
+    for tiefe, titel, __, __ in getattr(b, "zeilen", None) or []:
+        t = " ".join((titel or "").split())
+        zaehl[t] = zaehl.get(t, 0) + 1
+        alt.append((t, zaehl[t]))
+    if len(alt) != len(neu):
+        return {}
+    return {a: (n[0], n[2]) for a, n in zip(alt, neu) if a != (n[0], n[2])}
+
+
+def toc_nachziehen(sammlungen, rel, umb):
+    """Geschichten im Buch rel auf umbenannte Einträge umstellen (Anfang und Ende); ein Titel, der dem alten Namen
+    glich, folgt mit. Rückgabe: Namen der geänderten Sammlungen."""
+    geaendert = set()
+    if not umb:
+        return geaendert
+    for s in sammlungen:
+        for e in s.get("eintraege") or []:
+            if e.get("rel") != rel or not e.get("toc"):
+                continue
+            k = (e["toc"], int(e.get("toc_nr") or 1))
+            if k in umb:
+                e["toc"], e["toc_nr"] = umb[k]
+                if (e.get("titel") or k[0]) == k[0]:
+                    e["titel"] = umb[k][0]
+                geaendert.add(s["name"])
+            if e.get("toc_ende"):
+                k = (e["toc_ende"], int(e.get("toc_ende_nr") or 1))
+                if k in umb:
+                    e["toc_ende"], e["toc_ende_nr"] = umb[k]
+                    geaendert.add(s["name"])
+    return geaendert
+
+
+def stand_nachziehen(wurzel, rel, umb):
+    """Lesestand der Geschichten (vom Patch geschrieben, Schlüssel Datei|Eintrag|Nr) auf die neuen Namen."""
+    from bookbench.preview.plugins import einstellungen_lesen, einstellungen_schreiben
+    pfad = stand_pfad(wurzel)
+    if not umb or not pfad.is_file():
+        return False
+    d = einstellungen_lesen(pfad)
+    stories = d.get("stories") if isinstance(d.get("stories"), dict) else {}
+    datei = f"{laufwerk(wurzel).rstrip('/')}/{rel}"
+    neu, anders = {}, False
+    for k, v in stories.items():
+        f, __, rest = str(k).partition("|")
+        toc, __, nr = rest.rpartition("|")
+        ziel = umb.get((toc, int(nr) if nr.isdigit() else 1)) if f == datei else None
+        if ziel:
+            k, anders = f"{f}|{ziel[0]}|{ziel[1]}", True
+        neu[k] = v
+    if anders:
+        einstellungen_schreiben(pfad, {"stories": neu})
+    return anders
 
 
 def toc_eintraege(b):

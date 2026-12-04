@@ -66,7 +66,7 @@ class Updates:
 
         def lauf():
             try:
-                ergebnis, fehler = ku.release_holen(ku.REPO, vorab), None
+                ergebnis, fehler = ku.neueste(vorab), None       # mit kanal.json auch Dev-Builds (2.8-beta3)
             except ku.UpdateFehler as e:
                 ergebnis, fehler = None, str(e)
             except Exception as e:                       # Meldung statt stillem Abbruch
@@ -86,6 +86,10 @@ class Updates:
         if not ku.neuer(release["version"], VERSION):
             self.release = None
             text = _("{programm} {version} is up to date.").format(programm=PROGRAMM, version=VERSION)
+            if release.get("kanal"):
+                text += " " + _("({kanal} channel)").format(kanal=release["kanal"])
+            if release.get("warnung"):
+                text += "\n\n" + release["warnung"]
             self.app.status.set(text)
             if von_hand:
                 dialogs.info(self.app, _("Updates"), text)
@@ -143,6 +147,8 @@ class UpdateDialog(QDialog):
             zeile += "  ·  " + _("published {datum}").format(datum=release["datum"])
         if release.get("vorab"):
             zeile += "  ·  " + _("pre-release")
+        if release.get("kanal"):                         # Alpha-Kanal (kanal.json): woher die Version kommt
+            zeile += "  ·  " + _("{kanal} channel, from {repo}").format(kanal=release["kanal"], repo=release.get("repo", ""))
         z = QLabel(zeile)
         z.setProperty("rolle", "hinweis")
         lay.addWidget(z)

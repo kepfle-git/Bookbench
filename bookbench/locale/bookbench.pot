@@ -7,417 +7,423 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: app.py:59 plugins.py:1127 settings.py:218
+#: app.py:60 plugins.py:1127 settings.py:217
 msgid "Light"
 msgstr ""
 
-#: app.py:59 plugins.py:1127 settings.py:218
+#: app.py:60 plugins.py:1127 settings.py:217
 msgid "Dark"
 msgstr ""
 
-#: app.py:59 settings.py:218
+#: app.py:60 settings.py:217
 msgid "Grimdark"
 msgstr ""
 
-#: app.py:60 settings.py:219
+#: app.py:61 settings.py:218
 msgid "Like the system"
 msgstr ""
 
-#: app.py:112
+#: app.py:113
 msgid "Open a folder (Ctrl+O)."
 msgstr ""
 
-#: app.py:240 calibre_import.py:109 cleaner_window.py:46 epub_check_window.py:59
+#: app.py:241 calibre_import.py:109 cleaner_window.py:46 epub_check_window.py:59
 msgid "File"
 msgstr ""
 
-#: app.py:241
+#: app.py:242
 msgid "Open folder …"
 msgstr ""
 
-#: app.py:242
+#: app.py:243
 msgid "Recently opened"
 msgstr ""
 
-#: app.py:244 app.py:399 area_stats.py:264
+#: app.py:245 app.py:400 area_stats.py:264
 msgid "Reload"
 msgstr ""
 
-#: app.py:245 app.py:467
+#: app.py:246 app.py:468
 msgid "Close library"
 msgstr ""
 
-#: app.py:247 app.py:400 app.py:676 app.py:703
+#: app.py:248 app.py:401 app.py:677 app.py:708
 msgid "Save"
 msgstr ""
 
-#: app.py:249 area_collections.py:179
+#: app.py:250 area_collections.py:184
 msgid "Add books …"
 msgstr ""
 
-#: app.py:250 device_sync.py:78
+#: app.py:251 device_sync.py:78
 msgid "New library from e-reader …"
 msgstr ""
 
-#: app.py:251 area_metadata.py:430
+#: app.py:252 area_metadata.py:430
 msgid "Import from Calibre library …"
 msgstr ""
 
-#: app.py:253
+#: app.py:254
 msgid "Settings …"
 msgstr ""
 
-#: app.py:255 app.py:1041 area_preview.py:924
+#: app.py:256 app.py:1049 area_preview.py:924
 msgid "Quit"
 msgstr ""
 
-#: app.py:257
+#: app.py:258
 msgid "Edit"
 msgstr ""
 
-#: app.py:265 area_chapters.py:151 area_collections.py:241 area_dictionary.py:533 area_dictionary.py:562 area_dictionary.py:991
+#: app.py:266 area_chapters.py:151 area_collections.py:246 area_collections.py:283 area_dictionary.py:542 area_dictionary.py:571
 msgid "Apply"
 msgstr ""
 
-#: app.py:268
+#: app.py:269
 msgid "Apply all chapter suggestions"
 msgstr ""
 
-#: app.py:270
+#: app.py:271
 msgid "Chapters: restore suggestions"
 msgstr ""
 
-#: app.py:271
+#: app.py:272
 msgid "Chapters: restore original"
 msgstr ""
 
-#: app.py:272
+#: app.py:273
 msgid "Shift+Tab"
 msgstr ""
 
-#: app.py:272
+#: app.py:273
 msgid "Chapters: level up"
 msgstr ""
 
-#: app.py:273
+#: app.py:274
 msgid "Chapters: level down"
 msgstr ""
 
-#: app.py:275
+#: app.py:276
 msgid "Look up metadata …"
 msgstr ""
 
-#: app.py:276 blurb_compare_window.py:59
+#: app.py:277 blurb_compare_window.py:59
 msgid "Look up blurb"
 msgstr ""
 
-#: app.py:277 area_metadata.py:427
+#: app.py:278 area_metadata.py:427
 msgid "Look up all missing blurbs"
 msgstr ""
 
-#: app.py:279
+#: app.py:280
 msgid "Cover from file …"
 msgstr ""
 
-#: app.py:280
+#: app.py:281
 msgid "Look up cover"
 msgstr ""
 
-#: app.py:281 area_metadata.py:428
+#: app.py:282 area_metadata.py:428
 msgid "Look up all missing covers"
 msgstr ""
 
-#: app.py:282
+#: app.py:283
 msgid "Show cover large"
 msgstr ""
 
-#: app.py:284 area_library.py:370
+#: app.py:285 area_library.py:370
 msgid "Remove advert text …"
 msgstr ""
 
-#: app.py:285
+#: app.py:286
 msgid "Check EPUB files …"
 msgstr ""
 
-#: app.py:286
+#: app.py:287
 msgid "Find duplicates …"
 msgstr ""
 
-#: app.py:287
+#: app.py:288
 msgid "Rename by folder scheme …"
 msgstr ""
 
-#: app.py:288
+#: app.py:289
 msgid "Undo last renaming …"
 msgstr ""
 
-#: app.py:290
+#: app.py:291
 msgid "Delete selected books …"
 msgstr ""
 
-#: app.py:291
+#: app.py:292
 msgid "Undo last deletion …"
 msgstr ""
 
-#: app.py:293 area_library.py:213
+#: app.py:294 area_library.py:213
 msgid "Series and blurbs from Calibre"
 msgstr ""
 
-#: app.py:294
+#: app.py:295
 msgid "Metadata from Calibre (this book)"
 msgstr ""
 
-#: app.py:296 area_metadata.py:432
+#: app.py:297 area_metadata.py:432
 msgid "Fill metadata gaps from Calibre"
 msgstr ""
 
-#: app.py:305 area_preview.py:254 area_preview.py:380 workbench_shelves.py:48
+#: app.py:306 area_preview.py:254 area_preview.py:380 workbench_shelves.py:48
 msgid "View"
 msgstr ""
 
-#: app.py:306 settings.py:217
+#: app.py:307 settings.py:216
 msgid "Theme"
 msgstr ""
 
-#: app.py:315
+#: app.py:316
 msgid "Sidebar on/off"
 msgstr ""
 
-#: app.py:318
+#: app.py:319
 msgid "Library columns"
 msgstr ""
 
-#: app.py:321 app.py:322 app.py:402 help.py:32 settings.py:107
+#: app.py:322 app.py:323 app.py:403 help.py:32 settings.py:106
 msgid "Help"
 msgstr ""
 
-#: app.py:323
+#: app.py:324
 msgid "Check for updates …"
 msgstr ""
 
-#: app.py:325 app.py:361
+#: app.py:326 app.py:362
 msgid "About"
 msgstr ""
 
-#: app.py:354
+#: app.py:355
 msgid "(empty)"
 msgstr ""
 
-#: app.py:361
+#: app.py:362
 msgid "Chapter names, blurbs and settings for KOReader on the e-reader."
 msgstr ""
 
-#: app.py:363
+#: app.py:364
 msgid "Interface: Qt {qt} (PySide6), style {stil}."
 msgstr ""
 
-#: app.py:387
+#: app.py:388
 msgid "Toolbar"
 msgstr ""
 
-#: app.py:390
+#: app.py:391
 msgid "Area toolbar"
 msgstr ""
 
-#: app.py:398 area_dictionary.py:1336
+#: app.py:399 area_dictionary.py:1362
 msgid "Open"
 msgstr ""
 
-#: app.py:398
+#: app.py:399
 msgid "Open books folder (Ctrl+O)"
 msgstr ""
 
-#: app.py:399
+#: app.py:400
 msgid "Reload folder (F5)"
 msgstr ""
 
-#: app.py:400
+#: app.py:401
 msgid "Write applied changes to the files, with backup (Ctrl+S)"
 msgstr ""
 
-#: app.py:402
+#: app.py:403
 msgid "Help for the current area (F1)"
 msgstr ""
 
-#: app.py:491
+#: app.py:492
 msgid "The folder {ordner} is reachable again."
 msgstr ""
 
-#: app.py:495
+#: app.py:496
 msgid ""
 "The folder {ordner} is no longer reachable (e-reader unplugged?). The "
 "library stays visible, but saving only works again once the folder is back."
 msgstr ""
 
-#: app.py:531 area_chapters.py:80 help_topics.py:375
+#: app.py:532 area_chapters.py:80 help_topics.py:375
 msgid "Table of contents"
 msgstr ""
 
-#: app.py:531 area_metadata.py:248 help_topics.py:414 plugins.py:644
+#: app.py:532 area_metadata.py:248 help_topics.py:414 plugins.py:644
 msgid "Metadata"
 msgstr ""
 
-#: app.py:532 area_preview.py:204
+#: app.py:533 area_preview.py:204
 msgid "KOReader workbench"
 msgstr ""
 
-#: app.py:533
+#: app.py:534
 msgid "KOReader window (start)"
 msgstr ""
 
-#: app.py:540
+#: app.py:541
 msgid "Open books folder"
 msgstr ""
 
-#: app.py:550 app.py:723 app_books.py:173 app_books.py:241 app_books.py:349 app_books.py:409
+#: app.py:551 app.py:731 app_books.py:173 app_books.py:241 app_books.py:349 app_books.py:409
 msgid "Still running: {arbeit}."
 msgstr ""
 
-#: app.py:557
+#: app.py:558
 msgid "Reading"
 msgstr ""
 
-#: app.py:570
+#: app.py:571
 msgid "Reading books … {i}/{n}"
 msgstr ""
 
-#: app.py:617
+#: app.py:618
 msgid ""
 "The backup folder is inside the books folder - better put it elsewhere "
 "(Settings)."
 msgstr ""
 
-#: app.py:620
+#: app.py:621
 msgid "Calibre data for {n} book ({ordner})."
 msgid_plural "Calibre data for {n} books ({ordner})."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:622
+#: app.py:623
 msgid "metadata.calibre found, but it matches no book."
 msgstr ""
 
-#: app.py:628 import_window.py:424
+#: app.py:629 import_window.py:424
 msgid "{n} book added."
 msgid_plural "{n} books added."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:630
+#: app.py:631
 msgid "{n} book read."
 msgid_plural "{n} books read."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:631
+#: app.py:632
 msgid "{n} not readable."
 msgstr ""
 
-#: app.py:647
+#: app.py:648
 msgid "Library closed."
 msgstr ""
 
-#: app.py:656
+#: app.py:657
 msgid ""
 "The folder {ordner} is no longer reachable (e-reader ejected or "
 "unplugged?). Nothing was saved."
 msgstr ""
 
-#: app.py:658
+#: app.py:659
 msgid "{n} book file is missing, e.g. {datei}. Nothing was saved."
 msgid_plural "{n} book files are missing, e.g. {datei}. Nothing was saved."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:661
+#: app.py:662
 msgid ""
 "The changes are kept as long as Bookbench is open. Connect the e-reader "
 "again and save, or discard them with Reload."
 msgstr ""
 
-#: app.py:670
+#: app.py:671
 msgid "Nothing to save."
 msgstr ""
 
-#: app.py:670
+#: app.py:671
 msgid "{n} book with changes not yet applied."
 msgid_plural "{n} books with changes not yet applied."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:677
+#: app.py:678
 msgid "Not saved: the books are not reachable."
 msgstr ""
 
-#: app.py:703
+#: app.py:708
 msgid "Not saved:"
 msgstr ""
 
-#: app.py:704
+#: app.py:709
 msgid "{n} book saved, backups in {ordner}."
 msgid_plural "{n} books saved, backups in {ordner}."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:706
+#: app.py:711
 msgid "{n} with changes not yet applied."
 msgstr ""
 
-#: app.py:714 calibre_import.py:107 updates.py:150
+#: app.py:712
+msgid "Stories in {n} collection follow the new names."
+msgid_plural "Stories in {n} collections follow the new names."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app.py:722 calibre_import.py:107 updates.py:150
 msgid "Changes"
 msgstr ""
 
-#: app.py:714
+#: app.py:722
 msgid "{n} book has unsaved changes. Discard them?"
 msgid_plural "{n} books have unsaved changes. Discard them?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:732
+#: app.py:740
 msgid "error ({fehler})"
 msgstr ""
 
-#: app.py:765 area_chapters.py:370
+#: app.py:773 area_chapters.py:370
 msgid "Apply: choose a book in the Table of contents or Metadata area."
 msgstr ""
 
-#: app.py:889 area_library.py:549
+#: app.py:897 area_library.py:549
 msgid "Hide \"{name}\""
 msgstr ""
 
-#: app.py:891 settings.py:338 workbench_sleep.py:50
+#: app.py:899 settings.py:337 workbench_sleep.py:50
 msgid "Show again"
 msgstr ""
 
-#: app.py:896
+#: app.py:904
 msgid "Show all"
 msgstr ""
 
-#: app.py:911
+#: app.py:919
 msgid ""
 "Hidden from the sidebar. Right-click on the sidebar > Show again brings it "
 "back."
 msgstr ""
 
-#: app.py:933
+#: app.py:941
 msgid "Filtered: {marke}"
 msgstr ""
 
-#: app.py:969 blurb_compare_window.py:255
+#: app.py:977 blurb_compare_window.py:255
 msgid "Language: {sprache}"
 msgstr ""
 
-#: app.py:992
+#: app.py:1000
 msgid "Settings saved. Chapter settings apply after reloading (F5)."
 msgstr ""
 
-#: app.py:1041
+#: app.py:1049
 msgid "{n} book has unsaved changes. Quit anyway?"
 msgid_plural "{n} books have unsaved changes. Quit anyway?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:1091
+#: app.py:1099
 msgid "books folder to open"
 msgstr ""
 
@@ -706,7 +712,7 @@ msgstr ""
 msgid "Entry"
 msgstr ""
 
-#: area_chapters.py:119 area_dictionary.py:537 bulk_edit.py:49 cover_panel.py:165 rename_window.py:85 workbench_bookends.py:340
+#: area_chapters.py:119 area_dictionary.py:546 bulk_edit.py:49 cover_panel.py:165 rename_window.py:85 workbench_bookends.py:340
 msgid "New"
 msgstr ""
 
@@ -730,7 +736,7 @@ msgstr ""
 msgid "Apply the suggestions of all books without questionable entries"
 msgstr ""
 
-#: area_chapters.py:155 settings.py:530 settings.py:718 workbench_bookshelf.py:383 workbench_bookshelf.py:573 workbench_bookshelf.py:707
+#: area_chapters.py:155 settings.py:529 settings.py:717 workbench_bookshelf.py:383 workbench_bookshelf.py:573 workbench_bookshelf.py:707
 msgid "Up"
 msgstr ""
 
@@ -739,7 +745,7 @@ msgid ""
 "Move the selected entries with their sub-entries one level up (Shift+Tab)"
 msgstr ""
 
-#: area_chapters.py:157 settings.py:531 settings.py:719 workbench_bookshelf.py:384 workbench_bookshelf.py:574 workbench_bookshelf.py:708
+#: area_chapters.py:157 settings.py:530 settings.py:718 workbench_bookshelf.py:384 workbench_bookshelf.py:574 workbench_bookshelf.py:708
 msgid "Down"
 msgstr ""
 
@@ -775,7 +781,7 @@ msgstr ""
 msgid "Level {alt} → {neu}"
 msgstr ""
 
-#: area_chapters.py:278 area_series.py:265 settings.py:923
+#: area_chapters.py:278 area_series.py:265 settings.py:922
 msgid "{n} entry"
 msgid_plural "{n} entries"
 msgstr[0] ""
@@ -850,273 +856,279 @@ msgstr ""
 msgid "Favorites"
 msgstr ""
 
-#: area_collections.py:50 help_topics.py:657 plugins.py:648
+#: area_collections.py:57 help_topics.py:657 plugins.py:648
 msgid "Collections"
 msgstr ""
 
-#: area_collections.py:85
+#: area_collections.py:92
 msgid "The collections could not be saved."
 msgstr ""
 
-#: area_collections.py:103
+#: area_collections.py:110
 msgid "Collections:"
 msgstr ""
 
-#: area_collections.py:110 area_dictionary.py:217 settings.py:529 workbench_bookends.py:233
-msgid "New …"
-msgstr ""
-
-#: area_collections.py:112 area_collections.py:611 workbench_bookshelf.py:575 workbench_bookshelf.py:708
+#: area_collections.py:117 area_collections.py:685 workbench_bookshelf.py:575 workbench_bookshelf.py:708
 msgid "Rename …"
 msgstr ""
 
-#: area_collections.py:114 area_collections.py:612 area_extensions.py:656 settings.py:530 settings.py:718 workbench_bookends.py:340
+#: area_collections.py:119 area_collections.py:686 area_extensions.py:656 settings.py:529 settings.py:717 workbench_bookends.py:340
 msgid "Delete"
 msgstr ""
 
-#: area_collections.py:135
+#: area_collections.py:140
 msgid "Install patch"
 msgstr ""
 
-#: area_collections.py:136
+#: area_collections.py:141
 msgid ""
 "Copy 2-bookbench-collections.lua into koreader/patches on the e-reader "
 "(replaces 2-bookbench-stories.lua)"
 msgstr ""
 
-#: area_collections.py:153 area_stats.py:27 device_sync.py:38 import_window.py:32 listing.py:61 metadata.py:44
+#: area_collections.py:158 area_stats.py:27 device_sync.py:38 import_window.py:32 listing.py:61 metadata.py:44
 msgid "Title"
 msgstr ""
 
-#: area_collections.py:153 device_sync.py:38 import_window.py:32 listing.py:61 metadata.py:45 plugins.py:648
+#: area_collections.py:158 device_sync.py:38 import_window.py:32 listing.py:61 metadata.py:45 plugins.py:648
 msgid "Series"
 msgstr ""
 
-#: area_collections.py:153 area_series.py:26 import_window.py:32 listing.py:61
+#: area_collections.py:158 area_series.py:26 import_window.py:32 listing.py:61
 msgid "No."
 msgstr ""
 
-#: area_collections.py:153 area_series.py:27 area_stats.py:29 duplicates_window.py:55 listing.py:65
+#: area_collections.py:158 area_series.py:27 area_stats.py:29 duplicates_window.py:55 listing.py:65
 msgid "Read status"
 msgstr ""
 
-#: area_collections.py:175 area_collections.py:771
+#: area_collections.py:180 area_collections.py:874
 msgid "Move up"
 msgstr ""
 
-#: area_collections.py:177 area_collections.py:772
+#: area_collections.py:182 area_collections.py:875
 msgid "Move down"
 msgstr ""
 
-#: area_collections.py:181 area_collections.py:773 area_dictionary.py:542 area_metadata.py:52 workbench_bookshelf.py:384 workbench_bookshelf.py:575
+#: area_collections.py:186 area_collections.py:876 area_dictionary.py:551 area_metadata.py:52 workbench_bookshelf.py:384 workbench_bookshelf.py:575
 msgid "Remove"
 msgstr ""
 
-#: area_collections.py:183
+#: area_collections.py:188
 msgid "Add story …"
 msgstr ""
 
-#: area_collections.py:184
+#: area_collections.py:189
 msgid "A story inside an anthology (an entry of its table of contents)"
 msgstr ""
 
-#: area_collections.py:186
+#: area_collections.py:191
 msgid "Sort by series number"
 msgstr ""
 
-#: area_collections.py:221 bulk_edit.py:79 bulk_edit.py:123 import_window.py:31 settings.py:1059
+#: area_collections.py:226 bulk_edit.py:79 bulk_edit.py:123 import_window.py:31 settings.py:1058
 msgid "Series:"
 msgstr ""
 
-#: area_collections.py:224
+#: area_collections.py:229
 msgid "(none) - e.g. Horus Heresy Omnibus"
 msgstr ""
 
-#: area_collections.py:227 import_window.py:31
+#: area_collections.py:232 import_window.py:31
 msgid "Number:"
 msgstr ""
 
-#: area_collections.py:232
+#: area_collections.py:237
 msgid "Blurb:"
 msgstr ""
 
-#: area_collections.py:235
+#: area_collections.py:240
 msgid "Shown in KOReader under “About this collection” (patch needed)"
 msgstr ""
 
-#: area_collections.py:242
+#: area_collections.py:247
 msgid "Save series, number and blurb of this collection"
 msgstr ""
 
-#: area_collections.py:293
+#: area_collections.py:338
 msgid "Collection “{name}” saved."
 msgstr ""
 
-#: area_collections.py:307 collection_cover.py:191
+#: area_collections.py:352 collection_cover.py:191
 msgid "The cover could not be saved."
 msgstr ""
 
-#: area_collections.py:325
+#: area_collections.py:370
 msgid "No book of this collection is in the opened folder."
 msgstr ""
 
-#: area_collections.py:328
+#: area_collections.py:373
 msgid "Cover from which book?"
 msgstr ""
 
-#: area_collections.py:334
+#: area_collections.py:379
 msgid "This book has no cover."
 msgstr ""
 
-#: area_collections.py:339 area_collections.py:606 area_collections.py:791
+#: area_collections.py:384 area_collections.py:680 area_collections.py:894
 msgid "New collection …"
 msgstr ""
 
-#: area_collections.py:340
+#: area_collections.py:385
 msgid "A new, empty collection"
 msgstr ""
 
-#: area_collections.py:384
+#: area_collections.py:446
 msgid ""
 "Collections live in a library on this computer (File > New library from "
 "e-reader, or Add books) or directly on the e-reader. Open one of them."
 msgstr ""
 
-#: area_collections.py:386
+#: area_collections.py:448
 msgid "Open a library or the e-reader."
 msgstr ""
 
-#: area_collections.py:388
+#: area_collections.py:450
 msgid ""
 "Saved in the library on this computer; the sync in the E-reader area takes "
 "them to the e-reader."
 msgstr ""
 
-#: area_collections.py:390
+#: area_collections.py:452
 msgid ""
 "Saved directly on the e-reader (KOReader's collection.lua, backed up before "
 "each change). KOReader reads it on its next start."
 msgstr ""
 
-#: area_collections.py:393
+#: area_collections.py:455
 msgid "The collections could not be read: {fehler}"
 msgstr ""
 
-#: area_collections.py:396
+#: area_collections.py:458
 msgid ""
 "⚠ Stories, series and covers of collections need the patch "
 "2-bookbench-collections on the e-reader (Install patch)."
 msgstr ""
 
-#: area_collections.py:399
+#: area_collections.py:461
 msgid ""
 "Stories, series and covers of collections need the patch "
 "2-bookbench-collections on the e-reader (Extensions, or open the e-reader "
 "here and install it)."
 msgstr ""
 
-#: area_collections.py:430
+#: area_collections.py:491
 msgid "story in {buch}"
 msgstr ""
 
-#: area_collections.py:431
+#: area_collections.py:492
 msgid "“{toc}” in the table of contents of {buch}"
 msgstr ""
 
-#: area_collections.py:432 area_collections.py:447
+#: area_collections.py:493 area_collections.py:508
 msgid "This file is not in the opened folder: {pfad}"
 msgstr ""
 
-#: area_collections.py:450
+#: area_collections.py:511
 msgid "Outside the e-reader's main storage (e.g. SD card): {pfad}"
 msgstr ""
 
-#: area_collections.py:479 area_collections.py:520 reading.py:273
+#: area_collections.py:540 area_collections.py:581 reading.py:273
 msgid "finished"
 msgstr ""
 
-#: area_collections.py:503
+#: area_collections.py:564
 msgid "The patch could not be copied."
 msgstr ""
 
-#: area_collections.py:505
+#: area_collections.py:566
 msgid ""
 "Patch 2-bookbench-collections copied to the e-reader; restart KOReader."
 msgstr ""
 
-#: area_collections.py:556
+#: area_collections.py:617
 msgid ""
 "Collections need a library on this computer or the e-reader (open one "
 "first)."
 msgstr ""
 
-#: area_collections.py:565 area_collections.py:583 area_dictionary.py:307 settings.py:1046
+#: area_collections.py:626 area_collections.py:654 area_dictionary.py:316 settings.py:1045
 msgid "Name:"
 msgstr ""
 
-#: area_collections.py:565
+#: area_collections.py:626
 msgid "New collection"
 msgstr ""
 
-#: area_collections.py:576
+#: area_collections.py:637
 msgid "Collection “{name}” created."
 msgstr ""
 
-#: area_collections.py:583
+#: area_collections.py:645
+msgid ""
+"Series, number or blurb of {n} collection are not applied ({namen}). Close "
+"anyway?"
+msgid_plural ""
+"Series, number or blurb of {n} collections are not applied ({namen}). Close "
+"anyway?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: area_collections.py:654
 msgid "Rename collection"
 msgstr ""
 
-#: area_collections.py:596
+#: area_collections.py:670
 msgid "Delete the collection “{name}”? The books stay where they are."
 msgstr ""
 
-#: area_collections.py:667
+#: area_collections.py:744
 msgid "{n} entry removed from the collection (the book stays)."
 msgid_plural "{n} entries removed from the collection (the books stay)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_collections.py:686
+#: area_collections.py:789
 msgid "Add books to “{name}”"
 msgstr ""
 
-#: area_collections.py:706
+#: area_collections.py:809
 msgid "{n} book added to “{name}”."
 msgid_plural "{n} books added to “{name}”."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_collections.py:708
+#: area_collections.py:811
 msgid "Already in “{name}”."
 msgstr ""
 
-#: area_collections.py:729
+#: area_collections.py:832
 msgid "Story “{titel}” added."
 msgstr ""
 
-#: area_collections.py:765 area_library.py:344 area_series.py:478
+#: area_collections.py:868 area_library.py:344 area_series.py:478
 msgid "Open in {ziel}"
 msgstr ""
 
-#: area_collections.py:766 area_library.py:345 area_series.py:479
+#: area_collections.py:869 area_library.py:345 area_series.py:479
 msgid "Start in the KOReader window"
 msgstr ""
 
-#: area_collections.py:768 area_series.py:485 duplicates_window.py:69
+#: area_collections.py:871 area_series.py:485 duplicates_window.py:69
 msgid "Show in Library"
 msgstr ""
 
-#: area_collections.py:781
+#: area_collections.py:884
 msgid "Add to collection"
 msgid_plural "Add {n} books to collection"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_collections.py:785
+#: area_collections.py:888
 msgid "Collections need a library on this computer or the e-reader."
 msgstr ""
 
-#: area_device.py:36 device.py:87 help_topics.py:1164 settings.py:84 settings.py:802 settings.py:888
+#: area_device.py:36 device.py:87 help_topics.py:1166 settings.py:83 settings.py:801 settings.py:887
 msgid "Settings"
 msgstr ""
 
@@ -1160,11 +1172,11 @@ msgstr ""
 msgid "before writing from the KOReader profile"
 msgstr ""
 
-#: area_device.py:59 area_device.py:215 area_extensions.py:42 device_sync.py:91 help_topics.py:788 help_topics.py:1320
+#: area_device.py:59 area_device.py:215 area_extensions.py:42 device_sync.py:91 help_topics.py:790 help_topics.py:1322
 msgid "E-reader"
 msgstr ""
 
-#: area_device.py:110 help_topics.py:894
+#: area_device.py:110 help_topics.py:896
 msgid "Backups of the KOReader settings"
 msgstr ""
 
@@ -1172,7 +1184,7 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
-#: area_device.py:121 area_preview.py:328 settings.py:61
+#: area_device.py:121 area_preview.py:328
 msgid "Device"
 msgstr ""
 
@@ -1200,7 +1212,7 @@ msgstr ""
 msgid "Choose source …"
 msgstr ""
 
-#: area_device.py:180 area_device.py:208 area_dictionary.py:172 area_dictionary.py:549 area_dictionary.py:667 help_topics.py:732
+#: area_device.py:180 area_device.py:208 area_dictionary.py:173 area_dictionary.py:558 area_dictionary.py:677 help_topics.py:734
 msgid "Dictionary"
 msgstr ""
 
@@ -1544,122 +1556,127 @@ msgstr ""
 msgid "Eject in the file manager."
 msgstr ""
 
-#: area_dictionary.py:43
+#: area_dictionary.py:44
 msgid "Entries"
 msgstr ""
 
-#: area_dictionary.py:43
+#: area_dictionary.py:44
 msgid "Missing terms"
 msgstr ""
 
-#: area_dictionary.py:43
+#: area_dictionary.py:44
 msgid "Ignored and removed"
 msgstr ""
 
-#: area_dictionary.py:43
+#: area_dictionary.py:44
 msgid "Steps"
 msgstr ""
 
-#: area_dictionary.py:46
+#: area_dictionary.py:47
 msgid "from a wiki"
 msgstr ""
 
-#: area_dictionary.py:46
+#: area_dictionary.py:47
 msgid "own entries"
 msgstr ""
 
-#: area_dictionary.py:46
+#: area_dictionary.py:47
 msgid "StarDict folder"
 msgstr ""
 
-#: area_dictionary.py:47 area_dictionary.py:1194 area_preview.py:641 sleep_screen.py:32
+#: area_dictionary.py:48 area_dictionary.py:1220 area_preview.py:641 sleep_screen.py:32
 msgid "none"
 msgstr ""
 
-#: area_dictionary.py:47
+#: area_dictionary.py:48
 msgid "background only"
 msgstr ""
 
-#: area_dictionary.py:47
+#: area_dictionary.py:48
 msgid "all"
 msgstr ""
 
-#: area_dictionary.py:49
+#: area_dictionary.py:50
 msgid "1. Load titles"
 msgstr ""
 
-#: area_dictionary.py:49
+#: area_dictionary.py:50
 msgid "All article titles of the wiki (once, a few minutes)."
 msgstr ""
 
-#: area_dictionary.py:50
+#: area_dictionary.py:51
 msgid "2. Search books"
 msgstr ""
 
-#: area_dictionary.py:50
+#: area_dictionary.py:51
 msgid ""
 "Look for the titles in the books; the book text stays on the computer. "
 "Names without an article become gaps."
 msgstr ""
 
-#: area_dictionary.py:52
+#: area_dictionary.py:53
 msgid "3. Load articles"
 msgstr ""
 
-#: area_dictionary.py:52
+#: area_dictionary.py:53
 msgid "Only the articles that occur in the books."
 msgstr ""
 
-#: area_dictionary.py:53
+#: area_dictionary.py:54
 msgid "4. Summarize"
 msgstr ""
 
-#: area_dictionary.py:53
+#: area_dictionary.py:54
 msgid "Claude writes the entries; cost estimated beforehand."
 msgstr ""
 
-#: area_dictionary.py:54
+#: area_dictionary.py:55
 msgid "5. Cross-check"
 msgstr ""
 
-#: area_dictionary.py:54
+#: area_dictionary.py:55
 msgid "Compare with the second site, fill gaps."
 msgstr ""
 
-#: area_dictionary.py:55
+#: area_dictionary.py:56
 msgid "6. Build"
 msgstr ""
 
-#: area_dictionary.py:55
+#: area_dictionary.py:56
 msgid "Write the dictionary files."
 msgstr ""
 
-#: area_dictionary.py:56
+#: area_dictionary.py:57
 msgid ""
 "Line with # = heading, the text below it. Separate other names with commas."
 msgstr ""
 
-#: area_dictionary.py:212
+#: area_dictionary.py:213
 msgid "Dictionary:"
 msgstr ""
 
-#: area_dictionary.py:217
+#: area_dictionary.py:222
+msgid ""
+"Remove this dictionary from the list (nothing is deleted, the files stay)"
+msgstr ""
+
+#: area_dictionary.py:226 settings.py:528 workbench_bookends.py:233
+msgid "New …"
+msgstr ""
+
+#: area_dictionary.py:226
 msgid "Open …"
 msgstr ""
 
-#: area_dictionary.py:218 area_dictionary.py:558
+#: area_dictionary.py:227 area_dictionary.py:567
 msgid "Properties …"
 msgstr ""
 
-#: area_dictionary.py:218 import_window.py:137
-msgid "Remove from list"
-msgstr ""
-
-#: area_dictionary.py:229
+#: area_dictionary.py:238
 msgid "No dictionary open."
 msgstr ""
 
-#: area_dictionary.py:232
+#: area_dictionary.py:241
 msgid ""
 "New …: create a dictionary, from a wiki (e.g. a Fandom wiki) or empty for "
 "your own entries.\n"
@@ -1668,616 +1685,632 @@ msgid ""
 "e-reader."
 msgstr ""
 
-#: area_dictionary.py:246 area_extensions.py:133 area_extensions.py:681
+#: area_dictionary.py:255 area_extensions.py:133 area_extensions.py:681
 msgid "Show:"
 msgstr ""
 
-#: area_dictionary.py:252 area_library.py:132 area_series.py:50 booklist.py:113 bulk_edit.py:204 help.py:52
+#: area_dictionary.py:261 area_library.py:132 area_series.py:50 booklist.py:113 bulk_edit.py:204 help.py:52
 msgid "Search:"
 msgstr ""
 
-#: area_dictionary.py:310
+#: area_dictionary.py:319
 msgid "Category:"
 msgstr ""
 
-#: area_dictionary.py:315
+#: area_dictionary.py:324
 msgid "Short description:"
 msgstr ""
 
-#: area_dictionary.py:319
+#: area_dictionary.py:328
 msgid "Other names:"
 msgstr ""
 
-#: area_dictionary.py:322 area_dictionary.py:362
+#: area_dictionary.py:331 area_dictionary.py:371
 msgid "Sections:"
 msgstr ""
 
-#: area_dictionary.py:337
+#: area_dictionary.py:346
 msgid "This is how it looks in the dictionary:"
 msgstr ""
 
-#: area_dictionary.py:364
+#: area_dictionary.py:373
 msgid "Entry from an imported dictionary: content as stored (HTML or text)."
 msgstr ""
 
-#: area_dictionary.py:400
+#: area_dictionary.py:409
 msgid "Start"
 msgstr ""
 
-#: area_dictionary.py:406
+#: area_dictionary.py:415
 msgid "Output:"
 msgstr ""
 
-#: area_dictionary.py:408 area_dictionary.py:1340 area_dictionary.py:1440 cover_panel.py:443 settings.py:115 settings.py:1095
+#: area_dictionary.py:417 area_dictionary.py:1366 area_dictionary.py:1466 cover_panel.py:443 settings.py:114 settings.py:1094
 msgid "Cancel"
 msgstr ""
 
-#: area_dictionary.py:432
+#: area_dictionary.py:441
 msgid "Folder:"
 msgstr ""
 
-#: area_dictionary.py:433
+#: area_dictionary.py:442
 msgid "From the library:"
 msgstr ""
 
-#: area_dictionary.py:439 area_dictionary.py:1455 settings.py:364 settings.py:821 settings.py:832 workbench_sleep.py:139
+#: area_dictionary.py:448 area_dictionary.py:1481 settings.py:363 settings.py:820 settings.py:831 workbench_sleep.py:139
 msgid "Choose …"
 msgstr ""
 
-#: area_dictionary.py:448
+#: area_dictionary.py:457
 msgid "Choose books …"
 msgstr ""
 
-#: area_dictionary.py:450 area_extensions.py:135 area_extensions.py:683 transfer_window.py:53 workbench_bookshelf.py:114
+#: area_dictionary.py:459 area_extensions.py:135 area_extensions.py:683 transfer_window.py:53 workbench_bookshelf.py:114
 msgid "All"
 msgstr ""
 
-#: area_dictionary.py:451
+#: area_dictionary.py:460
 msgid "All books of the opened library"
 msgstr ""
 
-#: area_dictionary.py:488
+#: area_dictionary.py:497
 msgid "no books chosen"
 msgstr ""
 
-#: area_dictionary.py:488
+#: area_dictionary.py:497
 msgid "{n} book chosen"
 msgid_plural "{n} books chosen"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_dictionary.py:490
+#: area_dictionary.py:499
 msgid "open a library first"
 msgstr ""
 
-#: area_dictionary.py:495
+#: area_dictionary.py:504
 msgid "Books to search"
 msgstr ""
 
-#: area_dictionary.py:510
+#: area_dictionary.py:519
 msgid "immediately instead of batch (twice the price)"
 msgstr ""
 
-#: area_dictionary.py:512
+#: area_dictionary.py:521
 msgid "Length about"
 msgstr ""
 
-#: area_dictionary.py:519
+#: area_dictionary.py:528
 msgid "words"
 msgstr ""
 
-#: area_dictionary.py:525
+#: area_dictionary.py:534
 msgid "Fill gaps"
 msgstr ""
 
-#: area_dictionary.py:526
+#: area_dictionary.py:535
 msgid "gaps only"
 msgstr ""
 
-#: area_dictionary.py:527
+#: area_dictionary.py:536
 msgid "Web search (1 cent per search)"
 msgstr ""
 
-#: area_dictionary.py:534
+#: area_dictionary.py:543
 msgid "Apply the entry (Ctrl+Enter); it goes into the dictionary with Build"
 msgstr ""
 
-#: area_dictionary.py:535 area_dictionary.py:563 area_metadata.py:418 area_metadata.py:778 area_preview.py:477
+#: area_dictionary.py:544 area_dictionary.py:572 area_metadata.py:418 area_metadata.py:778 area_preview.py:477
 msgid "Discard"
 msgstr ""
 
-#: area_dictionary.py:535
+#: area_dictionary.py:544
 msgid "Discard the changes in the form"
 msgstr ""
 
-#: area_dictionary.py:537
+#: area_dictionary.py:546
 msgid "Add a new term by hand"
 msgstr ""
 
-#: area_dictionary.py:538 area_dictionary.py:975 blurb_compare.py:38 blurb_compare.py:226 blurb_compare_window.py:422
+#: area_dictionary.py:547 area_dictionary.py:1001 blurb_compare.py:38 blurb_compare.py:226 blurb_compare_window.py:422
 msgid "Claude"
 msgstr ""
 
-#: area_dictionary.py:538
+#: area_dictionary.py:547
 msgid "Entry from Claude: search the web, from a page, from own knowledge"
 msgstr ""
 
-#: area_dictionary.py:539
+#: area_dictionary.py:548
 msgid "Search the web (about 2-4 cents)"
 msgstr ""
 
-#: area_dictionary.py:540
+#: area_dictionary.py:549
 msgid "Summarize from a page …"
 msgstr ""
 
-#: area_dictionary.py:541
+#: area_dictionary.py:550
 msgid "From own knowledge (unverified)"
 msgstr ""
 
-#: area_dictionary.py:543
+#: area_dictionary.py:552
 msgid ""
 "Ignore a missing term or take an entry out of the dictionary (undo under "
 "Ignored and removed)"
 msgstr ""
 
-#: area_dictionary.py:545 area_dictionary.py:1127
+#: area_dictionary.py:554 area_dictionary.py:1153
 msgid "Build"
 msgstr ""
 
-#: area_dictionary.py:546
+#: area_dictionary.py:555
 msgid ""
 "Rewrite the dictionary files; then copy them to the e-reader in the "
 "E-reader area"
 msgstr ""
 
-#: area_dictionary.py:556
+#: area_dictionary.py:565
 msgid "New dictionary …"
 msgstr ""
 
-#: area_dictionary.py:557
+#: area_dictionary.py:566
 msgid "Open dictionary …"
 msgstr ""
 
-#: area_dictionary.py:559 area_dictionary.py:1430
+#: area_dictionary.py:568 area_dictionary.py:1456
 msgid "Take changes from a StarDict folder …"
 msgstr ""
 
-#: area_dictionary.py:561 area_dictionary.py:869
+#: area_dictionary.py:570 area_dictionary.py:895
 msgid "New entry"
 msgstr ""
 
-#: area_dictionary.py:564
+#: area_dictionary.py:573
 msgid "Discard own version (original)"
 msgstr ""
 
-#: area_dictionary.py:566
+#: area_dictionary.py:575
 msgid "Claude: search the web"
 msgstr ""
 
-#: area_dictionary.py:567
+#: area_dictionary.py:576
 msgid "Claude: summarize from a page …"
 msgstr ""
 
-#: area_dictionary.py:568
+#: area_dictionary.py:577
 msgid "Claude: from own knowledge (unverified)"
 msgstr ""
 
-#: area_dictionary.py:570
+#: area_dictionary.py:579
 msgid "Ignore / remove"
 msgstr ""
 
-#: area_dictionary.py:571
+#: area_dictionary.py:580
 msgid "Bring back"
 msgstr ""
 
-#: area_dictionary.py:573
+#: area_dictionary.py:582
 msgid "Build dictionary"
 msgstr ""
 
-#: area_dictionary.py:574
+#: area_dictionary.py:583
 msgid "Steps (from the wiki)"
 msgstr ""
 
-#: area_dictionary.py:619
+#: area_dictionary.py:628
 msgid "(not found)"
 msgstr ""
 
-#: area_dictionary.py:667
+#: area_dictionary.py:677
 msgid "{n} entry is changed in the form but not applied. Discard?"
 msgid_plural "{n} entries are changed in the form but not applied. Discard?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_dictionary.py:674
+#: area_dictionary.py:686
 msgid "Open dictionary (folder, it is also searched below)"
 msgstr ""
 
-#: area_dictionary.py:680
+#: area_dictionary.py:691
+msgid "Looking for dictionaries in {ordner} …"
+msgstr ""
+
+#: area_dictionary.py:698
 msgid ""
 "There is no dictionary in {ordner} or below (no .ifo file, no "
 "wikidict.sqlite)."
 msgstr ""
 
-#: area_dictionary.py:697
+#: area_dictionary.py:718
 msgid "Dictionary not opened: {fehler}"
 msgstr ""
 
-#: area_dictionary.py:715
+#: area_dictionary.py:736
 msgid "Dictionary {name}: {n} entry."
 msgid_plural "Dictionary {name}: {n} entries."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_dictionary.py:751
-msgid "{pfad} removed from the list (the files stay)."
+#: area_dictionary.py:768 import_window.py:137
+msgid "Remove from list"
 msgstr ""
 
-#: area_dictionary.py:808
+#: area_dictionary.py:768
+msgid ""
+"Take “{name}” out of the list of dictionaries?\n"
+"\n"
+"Nothing is deleted: the files stay in {pfad}. Open … brings it back (it "
+"starts in that folder)."
+msgstr ""
+
+#: area_dictionary.py:777
+msgid "{pfad} removed from the list (the files stay). Open … brings it back."
+msgstr ""
+
+#: area_dictionary.py:834
 msgid "{n} of {gesamt} entry"
 msgid_plural "{n} of {gesamt} entries"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_dictionary.py:812
+#: area_dictionary.py:838
 msgid "Lookup history {herkunft}"
 msgstr ""
 
-#: area_dictionary.py:813
+#: area_dictionary.py:839
 msgid ""
 "no lookup history (connect the e-reader or back up the KOReader settings)"
 msgstr ""
 
-#: area_dictionary.py:814
+#: area_dictionary.py:840
 msgid "{n} missing term"
 msgid_plural "{n} missing terms"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_dictionary.py:818
+#: area_dictionary.py:844
 msgid "{n} ignored or removed"
 msgstr ""
 
-#: area_dictionary.py:822
+#: area_dictionary.py:848
 msgid "new entry"
 msgstr ""
 
-#: area_dictionary.py:839
+#: area_dictionary.py:865
 msgid "unverified entry from Claude's own knowledge"
 msgstr ""
 
-#: area_dictionary.py:863
+#: area_dictionary.py:889
 msgid "Choose an entry on the left."
 msgstr ""
 
-#: area_dictionary.py:904
+#: area_dictionary.py:930
 msgid "removed from the dictionary"
 msgstr ""
 
-#: area_dictionary.py:904
+#: area_dictionary.py:930
 msgid "ignored"
 msgstr ""
 
-#: area_dictionary.py:906 blurb_compare_window.py:250 blurb_compare_window.py:253 blurb_panel.py:69
+#: area_dictionary.py:932 blurb_compare_window.py:250 blurb_compare_window.py:253 blurb_panel.py:69
 msgid "Source: {quelle}"
 msgstr ""
 
-#: area_dictionary.py:908
+#: area_dictionary.py:934
 msgid "own version (original exists)"
 msgstr ""
 
-#: area_dictionary.py:911
+#: area_dictionary.py:937
 msgid "occurs in: "
 msgstr ""
 
-#: area_dictionary.py:914
+#: area_dictionary.py:940
 msgid "can also be found under: "
 msgstr ""
 
-#: area_dictionary.py:964
+#: area_dictionary.py:990
 msgid "No dictionary open (New … or Open …)."
 msgstr ""
 
-#: area_dictionary.py:983
+#: area_dictionary.py:1009
 msgid "Nothing to apply."
 msgstr ""
 
-#: area_dictionary.py:987
+#: area_dictionary.py:1013
 msgid "Name and short description (or content) are required."
 msgstr ""
 
-#: area_dictionary.py:992
+#: area_dictionary.py:1018
 msgid "\"{titel}\" is already in the dictionary. Replace it with this entry?"
 msgstr ""
 
-#: area_dictionary.py:1003
+#: area_dictionary.py:1029
 msgid "applied. It goes into the dictionary with Build."
 msgstr ""
 
-#: area_dictionary.py:1026
+#: area_dictionary.py:1052
 msgid "Changes discarded."
 msgstr ""
 
-#: area_dictionary.py:1049
+#: area_dictionary.py:1075
 msgid "own version discarded, the original applies again."
 msgstr ""
 
-#: area_dictionary.py:1050
+#: area_dictionary.py:1076
 msgid "own version discarded."
 msgstr ""
 
-#: area_dictionary.py:1060
+#: area_dictionary.py:1086
 msgid "ignored (get it back under Ignored and removed)."
 msgstr ""
 
-#: area_dictionary.py:1063
+#: area_dictionary.py:1089
 msgid "taken out of the dictionary (get it back under Ignored and removed)."
 msgstr ""
 
-#: area_dictionary.py:1078
+#: area_dictionary.py:1104
 msgid "restored."
 msgstr ""
 
-#: area_dictionary.py:1082
+#: area_dictionary.py:1108
 msgid "First choose a term or enter a name with New."
 msgstr ""
 
-#: area_dictionary.py:1087
+#: area_dictionary.py:1113
 msgid "Enter a name first."
 msgstr ""
 
-#: area_dictionary.py:1091
+#: area_dictionary.py:1117
 msgid "From a page"
 msgstr ""
 
-#: area_dictionary.py:1091
+#: area_dictionary.py:1117
 msgid "Address of a page about \"{name}\":"
 msgstr ""
 
-#: area_dictionary.py:1107
+#: area_dictionary.py:1133
 msgid "With \"From a page\" you can give an address."
 msgstr ""
 
-#: area_dictionary.py:1109
+#: area_dictionary.py:1135
 msgid "draft from Claude, please check and apply (Ctrl+Enter)."
 msgstr ""
 
-#: area_dictionary.py:1121
+#: area_dictionary.py:1147
 msgid "Asking Claude"
 msgstr ""
 
-#: area_dictionary.py:1127
+#: area_dictionary.py:1153
 msgid ""
 "The entry in the form is not applied yet and will not be in the dictionary. "
 "Build anyway?"
 msgstr ""
 
-#: area_dictionary.py:1134
+#: area_dictionary.py:1160
 msgid "Folder for the dictionary (copied to the e-reader)"
 msgstr ""
 
-#: area_dictionary.py:1149
+#: area_dictionary.py:1175
 msgid "There are no entries."
 msgstr ""
 
-#: area_dictionary.py:1150
+#: area_dictionary.py:1176
 msgid "Dictionary built: {n} entries, {nsyn} synonyms in {ziel}"
 msgstr ""
 
-#: area_dictionary.py:1151
+#: area_dictionary.py:1177
 msgid "(backed up before in {sicherung})"
 msgstr ""
 
-#: area_dictionary.py:1152
+#: area_dictionary.py:1178
 msgid "Copy it to the e-reader in the E-reader area."
 msgstr ""
 
-#: area_dictionary.py:1165
+#: area_dictionary.py:1191
 msgid "Building dictionary"
 msgstr ""
 
-#: area_dictionary.py:1170
+#: area_dictionary.py:1196
 msgid ""
 "Only for dictionaries with a database: the changes are collected there."
 msgstr ""
 
-#: area_dictionary.py:1172
+#: area_dictionary.py:1198
 msgid "StarDict folder with changes from Bookbench"
 msgstr ""
 
-#: area_dictionary.py:1177
+#: area_dictionary.py:1203
 msgid "{n} change taken from {ordner}."
 msgid_plural "{n} changes taken from {ordner}."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_dictionary.py:1179
+#: area_dictionary.py:1205
 msgid "{ordner} has no changes from Bookbench (bookbench.json)."
 msgstr ""
 
-#: area_dictionary.py:1192
+#: area_dictionary.py:1218
 msgid "Topic: {thema}"
 msgstr ""
 
-#: area_dictionary.py:1194 wikidict.py:1233
+#: area_dictionary.py:1220 wikidict.py:1233
 msgid "Cross-check: {seite}"
 msgstr ""
 
-#: area_dictionary.py:1195
+#: area_dictionary.py:1221
 msgid "last built: {wann}"
 msgstr ""
 
-#: area_dictionary.py:1195 settings.py:319
+#: area_dictionary.py:1221 settings.py:318
 msgid "never"
 msgstr ""
 
-#: area_dictionary.py:1197
+#: area_dictionary.py:1223
 msgid "{titel} titles, {weiter} redirects"
 msgstr ""
 
-#: area_dictionary.py:1198
+#: area_dictionary.py:1224
 msgid "{buecher} books, {begriffe} terms, {luecken} gaps"
 msgstr ""
 
-#: area_dictionary.py:1200
+#: area_dictionary.py:1226
 msgid "{artikel} of {begriffe} articles"
 msgstr ""
 
-#: area_dictionary.py:1201
+#: area_dictionary.py:1227
 msgid "{n} entries"
 msgstr ""
 
-#: area_dictionary.py:1202
+#: area_dictionary.py:1228
 msgid "{n} batch open"
 msgstr ""
 
-#: area_dictionary.py:1203
+#: area_dictionary.py:1229
 msgid "{n} checked ({ok} ok), {luecken} gaps filled"
 msgstr ""
 
-#: area_dictionary.py:1205
+#: area_dictionary.py:1231
 msgid "{n} entries in the dictionary"
 msgstr ""
 
-#: area_dictionary.py:1217
+#: area_dictionary.py:1243
 msgid "Books folder to search"
 msgstr ""
 
-#: area_dictionary.py:1234
+#: area_dictionary.py:1260
 msgid "Cancelling at the next intermediate step …"
 msgstr ""
 
-#: area_dictionary.py:1248
+#: area_dictionary.py:1274
 msgid "Choose the books from the library first."
 msgstr ""
 
-#: area_dictionary.py:1254
+#: area_dictionary.py:1280
 msgid "Choose the books folder first."
 msgstr ""
 
-#: area_dictionary.py:1316
+#: area_dictionary.py:1342
 msgid "Dictionaries found"
 msgstr ""
 
-#: area_dictionary.py:1318
+#: area_dictionary.py:1344
 msgid ""
 "There are {n} dictionaries in {ordner}. The selected ones go into the list, "
 "the first one is opened."
 msgstr ""
 
-#: area_dictionary.py:1367 area_dictionary.py:1497 area_dictionary.py:1500 area_dictionary.py:1506
+#: area_dictionary.py:1393 area_dictionary.py:1523 area_dictionary.py:1526 area_dictionary.py:1532
 msgid "New dictionary"
 msgstr ""
 
-#: area_dictionary.py:1367
+#: area_dictionary.py:1393
 msgid "Properties: {name}"
 msgstr ""
 
-#: area_dictionary.py:1379
+#: area_dictionary.py:1405
 msgid "Type:"
 msgstr ""
 
-#: area_dictionary.py:1384
+#: area_dictionary.py:1410
 msgid "build from a wiki (MediaWiki, e.g. a Fandom wiki)"
 msgstr ""
 
-#: area_dictionary.py:1385
+#: area_dictionary.py:1411
 msgid "empty, own entries only (collect names from books, Claude, by hand)"
 msgstr ""
 
-#: area_dictionary.py:1393
+#: area_dictionary.py:1419
 msgid "Working folder:"
 msgstr ""
 
-#: area_dictionary.py:1393
+#: area_dictionary.py:1419
 msgid "Bookbench creates the database here (new, empty folder)."
 msgstr ""
 
-#: area_dictionary.py:1400
+#: area_dictionary.py:1426
 msgid "Name in KOReader:"
 msgstr ""
 
-#: area_dictionary.py:1400
+#: area_dictionary.py:1426
 msgid "Shown in KOReader's dictionary list."
 msgstr ""
 
-#: area_dictionary.py:1402
+#: area_dictionary.py:1428
 msgid "File name:"
 msgstr ""
 
-#: area_dictionary.py:1402
+#: area_dictionary.py:1428
 msgid "Name of the dictionary files (without extension), e.g. sw-legends."
 msgstr ""
 
-#: area_dictionary.py:1404 settings.py:1076
+#: area_dictionary.py:1430 settings.py:1075
 msgid "Topic:"
 msgstr ""
 
-#: area_dictionary.py:1404
+#: area_dictionary.py:1430
 msgid ""
 "For Claude: what it is about, e.g. \"Star Wars Legends\" or \"Brandon "
 "Sanderson's Cosmere\". English is most precise."
 msgstr ""
 
-#: area_dictionary.py:1407
+#: area_dictionary.py:1433
 msgid ""
 "Base address of a MediaWiki, e.g. https://starwars.fandom.com or "
 "https://coppermind.net"
 msgstr ""
 
-#: area_dictionary.py:1409
+#: area_dictionary.py:1435
 msgid "Cross-check:"
 msgstr ""
 
-#: area_dictionary.py:1409
+#: area_dictionary.py:1435
 msgid ""
 "Optional: page prefix of a second source where Claude checks the entries, "
 "e.g. https://example.org/wiki/ (empty = no cross-check)"
 msgstr ""
 
-#: area_dictionary.py:1412 booklist.py:110 booklist.py:219 wikidict.py:1249
+#: area_dictionary.py:1438 booklist.py:110 booklist.py:219 wikidict.py:1249
 msgid "Books:"
 msgstr ""
 
-#: area_dictionary.py:1412
+#: area_dictionary.py:1438
 msgid ""
 "Parts of title, series or author, separated by commas. Only words looked up "
 "in these books count as missing (in addition to the searched books). Empty "
 "= all."
 msgstr ""
 
-#: area_dictionary.py:1415
+#: area_dictionary.py:1441
 msgid "Spoilers (Claude):"
 msgstr ""
 
-#: area_dictionary.py:1436
+#: area_dictionary.py:1462
 msgid "Create"
 msgstr ""
 
-#: area_dictionary.py:1436
+#: area_dictionary.py:1462
 msgid "OK"
 msgstr ""
 
-#: area_dictionary.py:1474
+#: area_dictionary.py:1500
 msgid "Working folder for the new dictionary"
 msgstr ""
 
-#: area_dictionary.py:1497
+#: area_dictionary.py:1523
 msgid "Please choose a working folder."
 msgstr ""
 
-#: area_dictionary.py:1500
+#: area_dictionary.py:1526
 msgid "Name, topic and wiki are required."
 msgstr ""
 
-#: area_dictionary.py:1501
+#: area_dictionary.py:1527
 msgid "Name and topic are required."
 msgstr ""
 
-#: area_dictionary.py:1520
+#: area_dictionary.py:1546
 msgid "Properties saved; name and file name apply at the next build."
 msgstr ""
 
-#: area_dictionary.py:1521
+#: area_dictionary.py:1547
 msgid "Properties saved."
 msgstr ""
 
@@ -2413,7 +2446,7 @@ msgstr ""
 msgid "On/off"
 msgstr ""
 
-#: area_extensions.py:187 area_extensions.py:343 help_topics.py:1109 transfer_window.py:33 transfer_window.py:202 transfer_window.py:211
+#: area_extensions.py:187 area_extensions.py:343 help_topics.py:1111 transfer_window.py:33 transfer_window.py:202 transfer_window.py:211
 msgid "To the e-reader"
 msgstr ""
 
@@ -2851,7 +2884,7 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: area_library.py:117 help_topics.py:173 markers.py:48 settings.py:246 settings.py:303
+#: area_library.py:117 help_topics.py:173 markers.py:48 settings.py:245 settings.py:302
 msgid "Library"
 msgstr ""
 
@@ -3027,7 +3060,7 @@ msgid ""
 "another)"
 msgstr ""
 
-#: area_metadata.py:425 blurb_panel.py:41 calibre_import.py:100 settings.py:720
+#: area_metadata.py:425 blurb_panel.py:41 calibre_import.py:100 settings.py:719
 msgid "From Calibre"
 msgstr ""
 
@@ -3281,7 +3314,7 @@ msgstr ""
 msgid "KOReader is loading …"
 msgstr ""
 
-#: area_preview.py:162 area_preview.py:488 help_topics.py:934 help_topics.py:1333 settings.py:63 settings.py:827
+#: area_preview.py:162 area_preview.py:488 help_topics.py:936 help_topics.py:1335 settings.py:62 settings.py:826
 msgid "KOReader"
 msgstr ""
 
@@ -3647,7 +3680,7 @@ msgstr ""
 msgid "All files"
 msgstr ""
 
-#: area_preview.py:1025 settings.py:981
+#: area_preview.py:1025 settings.py:980
 msgid "Choose the KOReader program or AppImage"
 msgstr ""
 
@@ -3898,7 +3931,7 @@ msgstr ""
 msgid "Pages per hour: {wert}"
 msgstr ""
 
-#: area_stats.py:158 help_topics.py:710
+#: area_stats.py:158 help_topics.py:712
 msgid "Reading statistics"
 msgstr ""
 
@@ -4509,7 +4542,7 @@ msgstr ""
 msgid "Patterns: {muster}"
 msgstr ""
 
-#: cleaner_window.py:92 settings.py:478
+#: cleaner_window.py:92 settings.py:477
 msgid "Pattern not valid: {fehler}"
 msgstr ""
 
@@ -4765,7 +4798,7 @@ msgstr ""
 msgid "looking for covers …"
 msgstr ""
 
-#: cover_panel.py:283 cover_panel.py:323 help_topics.py:1296 settings.py:59 settings.py:686
+#: cover_panel.py:283 cover_panel.py:323 help_topics.py:1298 settings.py:59 settings.py:685
 msgid "Looking up covers"
 msgstr ""
 
@@ -5035,7 +5068,7 @@ msgstr ""
 msgid "Publisher"
 msgstr ""
 
-#: device_sync.py:39 listing.py:63 metadata.py:47 settings.py:206 settings.py:498
+#: device_sync.py:39 listing.py:63 metadata.py:47 settings.py:205 settings.py:497
 msgid "Language"
 msgstr ""
 
@@ -5333,7 +5366,7 @@ msgid ""
 "another one (slower on the e-reader)"
 msgstr ""
 
-#: duplicates_window.py:55 help_topics.py:1249 listing.py:62 settings.py:54 settings.py:481
+#: duplicates_window.py:55 help_topics.py:1251 listing.py:62 settings.py:54 settings.py:480
 msgid "Chapters"
 msgstr ""
 
@@ -5445,8 +5478,8 @@ msgstr ""
 msgid ""
 "Way out: KOReader as Flatpak (rocks.koreader.KOReader) does not see the "
 "files of the system. Install it (flatpak install flathub "
-"rocks.koreader.KOReader) and enter flatpak under Settings > Device > "
-"KOReader > Desktop KOReader, or remove the file if nothing else needs it."
+"rocks.koreader.KOReader) and enter flatpak under Settings > KOReader > "
+"Desktop KOReader, or remove the file if nothing else needs it."
 msgstr ""
 
 #: emulator.py:197
@@ -5466,7 +5499,7 @@ msgstr ""
 msgid "The backup contains no KOReader settings."
 msgstr ""
 
-#: emulator.py:473 settings.py:835
+#: emulator.py:473 settings.py:834
 msgid "Own size"
 msgstr ""
 
@@ -6144,7 +6177,7 @@ msgid ""
 "KEPUB files are taken as they are.\n"
 msgstr ""
 
-#: help_topics.py:218 settings.py:383 settings.py:1019 settings.py:1026
+#: help_topics.py:218 settings.py:382 settings.py:1018 settings.py:1025
 msgid "Folder scheme"
 msgstr ""
 
@@ -6848,7 +6881,7 @@ msgid ""
 "the fields in KOReader.\n"
 msgstr ""
 
-#: help_topics.py:501 settings.py:711
+#: help_topics.py:501 settings.py:710
 msgid "Own fields"
 msgstr ""
 
@@ -7046,7 +7079,7 @@ msgid ""
 "them one after another; the status bar says at the end how many changed.\n"
 msgstr ""
 
-#: help_topics.py:577 help_topics.py:1265 settings.py:56 settings.py:522
+#: help_topics.py:577 help_topics.py:1267 settings.py:56 settings.py:521
 msgid "Source profiles"
 msgstr ""
 
@@ -7262,8 +7295,11 @@ msgid ""
 "- In any other folder there are no collections.\n"
 "Every change is saved at once (no Save needed).\n"
 "\n"
-"**On the left** the collections, Favorites first. **New …**, **Rename …**, "
-"**Delete** (the books stay; Favorites cannot be renamed or deleted).\n"
+"**On the left** the collections, Favorites first; collections with a series "
+"follow below the series name (bold), sorted by their number. **Rename …** "
+"and **Delete** below the list (the books stay; Favorites cannot be renamed "
+"or deleted); a new one with **New collection …** in the toolbar or by "
+"right-click.\n"
 "\n"
 "**On the right** the entries of the selected collection in reading order, "
 "with series and read status. Drag entries to another place, or use **Move "
@@ -7301,8 +7337,11 @@ msgid ""
 "collection):\n"
 "- **Series** (pick one of the series of your other collections or type a "
 "new one) and **Number** (decimals allowed). **Blurb**: any text. **Apply** "
-"saves the three. The divider between these fields and the entries can be "
-"dragged.\n"
+"saves the three. Until then the input is a draft of this collection: it "
+"stays when you add books, drop a cover or switch to another collection and "
+"back; a star after **Apply** (in bold) shows that something is not applied, "
+"and closing Bookbench asks. The divider between these fields and the "
+"entries can be dragged.\n"
 "- **Cover** on the right, used like the cover in Metadata: a click shows it "
 "as large as the screen allows (a second click closes it), right-click opens "
 "the menu, a picture can be dropped onto it. Below: size and format, **From "
@@ -7313,7 +7352,9 @@ msgid ""
 "narrower with the divider. The picture is stored in the library "
 "(.bookbench/covers) or on the e-reader (settings/bookbench_covers); the "
 "sync copies it along.\n"
-"- The list of collections shows the series and number after the name.\n"
+"- The list of collections groups them by series: first the collections "
+"without a series, then each series as a bold heading with its collections "
+"below, sorted by number.\n"
 "\n"
 "**In KOReader** (with the patch):\n"
 "- In the list of collections a **series is one entry**, with a folder "
@@ -7374,6 +7415,12 @@ msgid ""
 "settings/bookbench_stories_state.lua on the e-reader. Bookbench shows it in "
 "the Collections area when the e-reader is opened directly.\n"
 "\n"
+"**Renaming in the table of contents**: a story is found by the name of its "
+"entry. When you rename that entry in Table of contents and save, the "
+"stories in the collections follow the new name (a title of your own stays), "
+"on the e-reader the reading state of the story too. Renaming the entry "
+"outside Bookbench (e.g. in Calibre) loses the story - add it again.\n"
+"\n"
 "**Limits**: only reflowable books (EPUB, KEPUB). The time KOReader's "
 "statistics count goes to the anthology. Bookshelf's collection shelves show "
 "only the books, not the stories.\n"
@@ -7383,7 +7430,7 @@ msgid ""
 "Bookbench), settings/bookbench_stories_state.lua (written by the patch).\n"
 msgstr ""
 
-#: help_topics.py:710
+#: help_topics.py:712
 msgid ""
 "\n"
 "How much you read, and when: reading time, pages, finished books and pace "
@@ -7433,7 +7480,7 @@ msgid ""
 "opened folder (deleted, or on the e-reader only).\n"
 msgstr ""
 
-#: help_topics.py:732
+#: help_topics.py:734
 msgid ""
 "\n"
 "Your own dictionaries for KOReader: read, edit, fill missing terms, build "
@@ -7458,8 +7505,9 @@ msgid ""
 "folder (with wikidict.sqlite) or a folder with an .ifo file; it also "
 "searches below (also under .adds), so e.g. the root of an e-reader backup "
 "is enough. With several matches you get a choice. **Properties …** changes "
-"name, topic, spoilers and the books filter. **Remove from list** only takes "
-"it out of the list, the files stay.\n"
+"name, topic, spoilers and the books filter. The **✕** next to the choice "
+"only takes it out of the list (after asking), the files stay; **Open …** "
+"then starts in its folder and brings it back.\n"
 "\n"
 "**More**\n"
 "- [[woerterbuch_anzeigen]]\n"
@@ -7468,11 +7516,11 @@ msgid ""
 "- [[woerterbuch_unterwegs]]\n"
 msgstr ""
 
-#: help_topics.py:748
+#: help_topics.py:750
 msgid "Views and missing terms"
 msgstr ""
 
-#: help_topics.py:748
+#: help_topics.py:750
 msgid ""
 "\n"
 "- **Entries**: everything in the dictionary. The search also finds other "
@@ -7491,11 +7539,11 @@ msgid ""
 "- **Steps** (only with a database): [[woerterbuch_aufbau]].\n"
 msgstr ""
 
-#: help_topics.py:755
+#: help_topics.py:757
 msgid "Editing entries and Claude"
 msgstr ""
 
-#: help_topics.py:755
+#: help_topics.py:757
 msgid ""
 "\n"
 "**Editing**\n"
@@ -7523,11 +7571,11 @@ msgid ""
 "Costs and what is sent: [[kosten]].\n"
 msgstr ""
 
-#: help_topics.py:769
+#: help_topics.py:771
 msgid "Steps and building"
 msgstr ""
 
-#: help_topics.py:769
+#: help_topics.py:771
 msgid ""
 "\n"
 "**Steps** (the steps of wikidict.py, with status, options and output; "
@@ -7558,11 +7606,11 @@ msgid ""
 "building.\n"
 msgstr ""
 
-#: help_topics.py:783
+#: help_topics.py:785
 msgid "On the go without a database"
 msgstr ""
 
-#: help_topics.py:783
+#: help_topics.py:785
 msgid ""
 "\n"
 "Open the StarDict folder (e.g. the copy on the e-reader or on a stick) and "
@@ -7573,7 +7621,7 @@ msgid ""
 "folder**, otherwise the next build overwrites them.\n"
 msgstr ""
 
-#: help_topics.py:788
+#: help_topics.py:790
 msgid ""
 "\n"
 "Shows the connected e-reader with KOReader - Kobo, Kindle or PocketBook: "
@@ -7608,11 +7656,11 @@ msgid ""
 "- [[kobo_auswerfen]]\n"
 msgstr ""
 
-#: help_topics.py:809
+#: help_topics.py:811
 msgid "Extensions: patches and plugins"
 msgstr ""
 
-#: help_topics.py:809
+#: help_topics.py:811
 msgid ""
 "\n"
 "Third-party **patches** (koreader/patches) and **plugins** "
@@ -7699,11 +7747,11 @@ msgid ""
 "Bookbench shows where they come from, but cannot vouch for them.\n"
 msgstr ""
 
-#: help_topics.py:834
+#: help_topics.py:836
 msgid "Extensions: catalog"
 msgstr ""
 
-#: help_topics.py:834
+#: help_topics.py:836
 msgid ""
 "\n"
 "The tab **Catalog** of [[erweiterungen]] lists KOReader plugins and patch "
@@ -7742,11 +7790,11 @@ msgid ""
 "KOReader's list).\n"
 msgstr ""
 
-#: help_topics.py:845
+#: help_topics.py:847
 msgid "Patches from Bookbench"
 msgstr ""
 
-#: help_topics.py:845
+#: help_topics.py:847
 msgid ""
 "\n"
 "Patches Bookbench brings along. [[erweiterungen]] lists them at every "
@@ -7780,11 +7828,11 @@ msgid ""
 "2-bookbench-workbench) are not listed.\n"
 msgstr ""
 
-#: help_topics.py:853
+#: help_topics.py:855
 msgid "Syncing books"
 msgstr ""
 
-#: help_topics.py:853
+#: help_topics.py:855
 msgid ""
 "\n"
 "At the top of the E-reader area: the books of the library on this computer "
@@ -7855,11 +7903,11 @@ msgid ""
 "- After saving in the library, and with **Compare**.\n"
 msgstr ""
 
-#: help_topics.py:881
+#: help_topics.py:883
 msgid "Kobo, Kindle, PocketBook"
 msgstr ""
 
-#: help_topics.py:881
+#: help_topics.py:883
 msgid ""
 "\n"
 "KOReader keeps its settings in its own installation folder. Where that is "
@@ -7888,7 +7936,7 @@ msgid ""
 "follow the KOReader source code.\n"
 msgstr ""
 
-#: help_topics.py:894
+#: help_topics.py:896
 msgid ""
 "\n"
 "- **Back up** packs the parts ticked on the right into a ZIP file in the "
@@ -7925,11 +7973,11 @@ msgid ""
 "([[vorschau_profil]]).\n"
 msgstr ""
 
-#: help_topics.py:912 settings.py:817
+#: help_topics.py:914 settings.py:816
 msgid "Copying dictionaries"
 msgstr ""
 
-#: help_topics.py:912
+#: help_topics.py:914
 msgid ""
 "\n"
 "- **Choose source**: a folder on the computer somewhere inside which the "
@@ -7952,11 +8000,11 @@ msgid ""
 "there after asking; changes are then saved on the e-reader.\n"
 msgstr ""
 
-#: help_topics.py:918 settings.py:822
+#: help_topics.py:920 settings.py:821
 msgid "Ejecting"
 msgstr ""
 
-#: help_topics.py:918
+#: help_topics.py:920
 msgid ""
 "\n"
 "**Eject** unmounts the e-reader (Linux: udisksctl, Windows: like \"Eject\" "
@@ -7993,7 +8041,7 @@ msgid ""
 "actions).\n"
 msgstr ""
 
-#: help_topics.py:934
+#: help_topics.py:936
 msgid ""
 "\n"
 "The **KOReader workbench**: the desktop KOReader runs invisibly in the "
@@ -8024,11 +8072,11 @@ msgid ""
 "- [[vorschau_bildschirm]]\n"
 msgstr ""
 
-#: help_topics.py:954
+#: help_topics.py:956
 msgid "Workbench"
 msgstr ""
 
-#: help_topics.py:954
+#: help_topics.py:956
 msgid ""
 "\n"
 "**View**\n"
@@ -8091,11 +8139,11 @@ msgid ""
 "before, for trying out menus: [[vorschau_starten]].\n"
 msgstr ""
 
-#: help_topics.py:978 workbench_reader.py:54
+#: help_topics.py:980 workbench_reader.py:54
 msgid "Font and margins"
 msgstr ""
 
-#: help_topics.py:978
+#: help_topics.py:980
 msgid ""
 "\n"
 "Below KOReader, **Font and margins** holds KOReader's own general reading "
@@ -8129,11 +8177,11 @@ msgid ""
 "book data.\n"
 msgstr ""
 
-#: help_topics.py:990 workbench_sleep.py:32
+#: help_topics.py:992 workbench_sleep.py:32
 msgid "Sleep screen"
 msgstr ""
 
-#: help_topics.py:990
+#: help_topics.py:992
 msgid ""
 "\n"
 "Below KOReader, **Sleep screen** holds KOReader's sleep screen options "
@@ -8191,11 +8239,11 @@ msgid ""
 "as wallpaper. Changes are a draft until **Save to profile**.\n"
 msgstr ""
 
-#: help_topics.py:1008
+#: help_topics.py:1010
 msgid "Bookends settings"
 msgstr ""
 
-#: help_topics.py:1008
+#: help_topics.py:1010
 msgid ""
 "\n"
 "If the profile contains the plugin **Bookends**, the sidebar shows "
@@ -8331,11 +8379,11 @@ msgid ""
 "change the format; unknown parts stay as they are.\n"
 msgstr ""
 
-#: help_topics.py:1050
+#: help_topics.py:1052
 msgid "Bookshelf settings"
 msgstr ""
 
-#: help_topics.py:1050
+#: help_topics.py:1052
 msgid ""
 "\n"
 "If the profile contains the plugin **Bookshelf**, the sidebar shows "
@@ -8473,11 +8521,11 @@ msgid ""
 "Bookbench only reads and writes its settings file.\n"
 msgstr ""
 
-#: help_topics.py:1102 settings.py:526 settings.py:1107 transfer_window.py:41
+#: help_topics.py:1104 settings.py:525 settings.py:1106 transfer_window.py:41
 msgid "Profile"
 msgstr ""
 
-#: help_topics.py:1102
+#: help_topics.py:1104
 msgid ""
 "\n"
 "The KOReader workbench runs in its own profile (the KOReader profile) in "
@@ -8499,7 +8547,7 @@ msgid ""
 "profile, book data is always next to the book.\n"
 msgstr ""
 
-#: help_topics.py:1109
+#: help_topics.py:1111
 msgid ""
 "\n"
 "**To the e-reader …** (toolbar) writes what you changed in the KOReader "
@@ -8539,11 +8587,11 @@ msgid ""
 "USB), it may overwrite settings.reader.lua when it closes.\n"
 msgstr ""
 
-#: help_topics.py:1125
+#: help_topics.py:1127
 msgid "Starting and output"
 msgstr ""
 
-#: help_topics.py:1125
+#: help_topics.py:1127
 msgid ""
 "\n"
 "**Open in KOReader** (toolbar, always the first button)\n"
@@ -8583,11 +8631,11 @@ msgid ""
 "run on the computer because it needs something specific to the e-reader.\n"
 msgstr ""
 
-#: help_topics.py:1138
+#: help_topics.py:1140
 msgid "Screen and device"
 msgstr ""
 
-#: help_topics.py:1138
+#: help_topics.py:1140
 msgid ""
 "\n"
 "The workbench and the window copy the screen of a device: size in pixels, "
@@ -8601,11 +8649,10 @@ msgid ""
 "the screen size, from KOReader's log (crash.log) there - once KOReader has "
 "run on the device. Before that automatic falls back to the Libra Colour; "
 "choose the model or **Own size** then.\n"
-"- **Settings > Device > KOReader**: a fixed Kobo, tolino, Kindle or "
-"PocketBook model (PocketBook models whose screen size is not known only "
-"through automatic), or **Own size** for other e-readers with KOReader "
-"(pixels in portrait format and ppi from the data sheet) - "
-"[[einst_vorschau]].\n"
+"- **Settings > KOReader**: a fixed Kobo, tolino, Kindle or PocketBook model "
+"(PocketBook models whose screen size is not known only through automatic), "
+"or **Own size** for other e-readers with KOReader (pixels in portrait "
+"format and ppi from the data sheet) - [[einst_vorschau]].\n"
 "\n"
 "For **Open in KOReader** (window) the size is chosen there: a Libra Colour "
 "has 1264 × 1680 pixels at 300 dpi; hardly any screen is that tall.\n"
@@ -8619,11 +8666,11 @@ msgid ""
 "of the window.\n"
 msgstr ""
 
-#: help_topics.py:1150 help_topics.py:1227 settings.py:50 settings.py:358
+#: help_topics.py:1152 help_topics.py:1229 settings.py:50 settings.py:357
 msgid "Saving and backups"
 msgstr ""
 
-#: help_topics.py:1150
+#: help_topics.py:1152
 msgid ""
 "\n"
 "**Save** (Ctrl+S) writes all applied changes (yellow) of all books: chapter "
@@ -8650,7 +8697,7 @@ msgid ""
 "information (Cover browser > Extract and cache book information).\n"
 msgstr ""
 
-#: help_topics.py:1164
+#: help_topics.py:1166
 msgid ""
 "\n"
 "File > **Settings …** opens the settings. The tree on the left has groups "
@@ -8670,7 +8717,7 @@ msgid ""
 "- Books: [[einst_bibliothek]], [[einst_cleaner]], [[einst_kapitel]], "
 "[[einst_klappentexte]] ([[einst_klappentexte_profile]]), [[einst_cover]] "
 "([[einst_cover_nachschlagen]]), [[einst_metadaten]]\n"
-"- Device: [[einst_kobo]], [[einst_vorschau]]\n"
+"- [[einst_kobo]], [[einst_vorschau]]\n"
 "- [[einst_online]]\n"
 "- [[einst_erweitert]]\n"
 "\n"
@@ -8678,11 +8725,11 @@ msgid ""
 "Claude model) only appear when that setting is on.\n"
 msgstr ""
 
-#: help_topics.py:1181 settings.py:45 settings.py:205
+#: help_topics.py:1183 settings.py:45 settings.py:204
 msgid "Language and theme"
 msgstr ""
 
-#: help_topics.py:1181
+#: help_topics.py:1183
 msgid ""
 "\n"
 "**Language** (default: automatic)\n"
@@ -8710,11 +8757,11 @@ msgid ""
 "the system.\n"
 msgstr ""
 
-#: help_topics.py:1191 settings.py:46 settings.py:231
+#: help_topics.py:1193 settings.py:46 settings.py:230
 msgid "Interface"
 msgstr ""
 
-#: help_topics.py:1191
+#: help_topics.py:1193
 msgid ""
 "\n"
 "- **Status strip next to the lists** (default: on): coloured dots and "
@@ -8735,11 +8782,11 @@ msgid ""
 "Which pictograms are shown where: [[einst_marken]].\n"
 msgstr ""
 
-#: help_topics.py:1200 settings.py:47 settings.py:257
+#: help_topics.py:1202 settings.py:47 settings.py:256
 msgid "Status symbols"
 msgstr ""
 
-#: help_topics.py:1200
+#: help_topics.py:1202
 msgid ""
 "\n"
 "One row per pictogram ([[status]]), one column per place:\n"
@@ -8758,11 +8805,11 @@ msgid ""
 "series only in the sidebar and in Book series.\n"
 msgstr ""
 
-#: help_topics.py:1210 settings.py:48 settings.py:298
+#: help_topics.py:1212 settings.py:48 settings.py:297
 msgid "Startup"
 msgstr ""
 
-#: help_topics.py:1210
+#: help_topics.py:1212
 msgid ""
 "\n"
 "- **Open the last folder** (default: on): the books folder that was open "
@@ -8775,11 +8822,11 @@ msgid ""
 "A folder given on the command line (start.py <folder>) is always opened.\n"
 msgstr ""
 
-#: help_topics.py:1216 settings.py:49 settings.py:308 updates.py:83 updates.py:91 updates.py:288
+#: help_topics.py:1218 settings.py:49 settings.py:307 updates.py:83 updates.py:91 updates.py:288
 msgid "Updates"
 msgstr ""
 
-#: help_topics.py:1216
+#: help_topics.py:1218
 msgid ""
 "\n"
 "**This copy** says how Bookbench was installed: with the Windows setup, "
@@ -8808,7 +8855,7 @@ msgid ""
 "releases page in the browser.\n"
 msgstr ""
 
-#: help_topics.py:1227
+#: help_topics.py:1229
 msgid ""
 "\n"
 "- **Backup folder** (default: Bookbench Backups in the user folder): books "
@@ -8822,11 +8869,11 @@ msgid ""
 "backup before each restore ([[kobo_sicherungen]]).\n"
 msgstr ""
 
-#: help_topics.py:1232 settings.py:52 settings.py:382
+#: help_topics.py:1234 settings.py:52 settings.py:381
 msgid "Library and import"
 msgstr ""
 
-#: help_topics.py:1232
+#: help_topics.py:1234
 msgid ""
 "\n"
 "**Folder scheme**\n"
@@ -8849,11 +8896,11 @@ msgid ""
 "- **Empty reading cache**: the next opening reads all books again.\n"
 msgstr ""
 
-#: help_topics.py:1241 settings.py:53 settings.py:453 settings.py:1012
+#: help_topics.py:1243 settings.py:53 settings.py:452 settings.py:1011
 msgid "Advert text"
 msgstr ""
 
-#: help_topics.py:1241
+#: help_topics.py:1243
 msgid ""
 "\n"
 "Patterns for Remove advert text ([[bibliothek_cleaner]]).\n"
@@ -8866,7 +8913,7 @@ msgid ""
 "- **Reset to default** puts back OceanofPDF.com.\n"
 msgstr ""
 
-#: help_topics.py:1249
+#: help_topics.py:1251
 msgid ""
 "\n"
 "- **Subtitle lines per chapter** (default: 1): how many lines below a "
@@ -8880,11 +8927,11 @@ msgid ""
 "reading the books. See also [[kapitel]].\n"
 msgstr ""
 
-#: help_topics.py:1255 settings.py:55 settings.py:490
+#: help_topics.py:1257 settings.py:55 settings.py:489
 msgid "Blurbs"
 msgstr ""
 
-#: help_topics.py:1255
+#: help_topics.py:1257
 msgid ""
 "\n"
 "The page shows the order of the sources ([[klappentexte_nachschlagen]]).\n"
@@ -8906,7 +8953,7 @@ msgid ""
 "enter yourself.\n"
 msgstr ""
 
-#: help_topics.py:1265
+#: help_topics.py:1267
 msgid ""
 "\n"
 "The list of profiles in the order in which they are checked. The first "
@@ -8925,11 +8972,11 @@ msgid ""
 "books; books it already found stay as they are.\n"
 msgstr ""
 
-#: help_topics.py:1275 settings.py:64 settings.py:538
+#: help_topics.py:1277 settings.py:63 settings.py:537
 msgid "Online services"
 msgstr ""
 
-#: help_topics.py:1275
+#: help_topics.py:1277
 msgid ""
 "\n"
 "Keys for the services Bookbench asks on the internet; both are stored in "
@@ -8960,11 +9007,11 @@ msgid ""
 "sent: [[kosten]].\n"
 msgstr ""
 
-#: help_topics.py:1288 plugins.py:725 settings.py:58 settings.py:672
+#: help_topics.py:1290 plugins.py:725 settings.py:58 settings.py:671
 msgid "Covers"
 msgstr ""
 
-#: help_topics.py:1288
+#: help_topics.py:1290
 msgid ""
 "\n"
 "**Inserting a new cover** ([[cover_bild]])\n"
@@ -8980,7 +9027,7 @@ msgid ""
 "Metadata area and its filter \"Small cover\".\n"
 msgstr ""
 
-#: help_topics.py:1296
+#: help_topics.py:1298
 msgid ""
 "\n"
 "**Sources** (both free, no key needed; Google Books uses your own key if "
@@ -8997,11 +9044,11 @@ msgid ""
 "most 3 per book and uses the largest.\n"
 msgstr ""
 
-#: help_topics.py:1305 settings.py:60 settings.py:700
+#: help_topics.py:1307 settings.py:60 settings.py:699
 msgid "Metadata and Calibre"
 msgstr ""
 
-#: help_topics.py:1305
+#: help_topics.py:1307
 msgid ""
 "\n"
 "**Calibre**\n"
@@ -9032,7 +9079,7 @@ msgid ""
 "the opened folder, with Calibre's labels. Delete the ones you do not want.\n"
 msgstr ""
 
-#: help_topics.py:1320
+#: help_topics.py:1322
 msgid ""
 "\n"
 "**Detection**\n"
@@ -9056,7 +9103,7 @@ msgid ""
 "written to the e-reader in this session ([[kobo_auswerfen]]).\n"
 msgstr ""
 
-#: help_topics.py:1333
+#: help_topics.py:1335
 msgid ""
 "\n"
 "Only on Linux and macOS.\n"
@@ -9071,11 +9118,11 @@ msgid ""
 "screen for other e-readers with KOReader. See [[vorschau_bildschirm]].\n"
 msgstr ""
 
-#: help_topics.py:1339 settings.py:65 settings.py:884
+#: help_topics.py:1341 settings.py:64 settings.py:883
 msgid "Advanced"
 msgstr ""
 
-#: help_topics.py:1339
+#: help_topics.py:1341
 msgid ""
 "\n"
 "**Files of the program**\n"
@@ -9098,11 +9145,11 @@ msgid ""
 "key.\n"
 msgstr ""
 
-#: help_topics.py:1353
+#: help_topics.py:1355
 msgid "Installing and updating"
 msgstr ""
 
-#: help_topics.py:1353
+#: help_topics.py:1355
 msgid ""
 "\n"
 "**Installing**\n"
@@ -9151,11 +9198,11 @@ msgid ""
 "the installation ([[vorschau]]).\n"
 msgstr ""
 
-#: help_topics.py:1372
+#: help_topics.py:1374
 msgid "Troubleshooting"
 msgstr ""
 
-#: help_topics.py:1372
+#: help_topics.py:1374
 msgid ""
 "\n"
 "**KOReader still shows the old chapter names, blurb or cover**\n"
@@ -9222,9 +9269,9 @@ msgid ""
 "KOReader; then Bookbench says so and which file it is.\n"
 "- Way out: KOReader as Flatpak (flatpak install flathub "
 "rocks.koreader.KOReader), it does not see these files. Enter **flatpak** "
-"under Settings > Device > KOReader > Desktop KOReader ([[einst_vorschau]]), "
-"so that it is taken even if KOReader is also installed normally. Or remove "
-"the file if nothing else needs it.\n"
+"under Settings > KOReader > Desktop KOReader ([[einst_vorschau]]), so that "
+"it is taken even if KOReader is also installed normally. Or remove the file "
+"if nothing else needs it.\n"
 "\n"
 "**Something else**\n"
 "- The status bar always has the last message. Backups of all saved books "
@@ -9267,7 +9314,7 @@ msgstr ""
 msgid "saved for this library"
 msgstr ""
 
-#: import_window.py:45 settings.py:421
+#: import_window.py:45 settings.py:420
 msgid "detected: {n} of {gesamt} books are stored like this"
 msgstr ""
 
@@ -9685,7 +9732,7 @@ msgstr ""
 msgid "Look up metadata"
 msgstr ""
 
-#: lookup_window.py:72 settings.py:1059
+#: lookup_window.py:72 settings.py:1058
 msgid "Author:"
 msgstr ""
 
@@ -9877,7 +9924,7 @@ msgstr ""
 msgid "connected"
 msgstr ""
 
-#: markers.py:48 settings.py:251
+#: markers.py:48 settings.py:250
 msgid "Sidebar"
 msgstr ""
 
@@ -10263,7 +10310,7 @@ msgstr ""
 msgid "Border thickness (px)"
 msgstr ""
 
-#: plugins.py:337 plugins.py:567 settings.py:323
+#: plugins.py:337 plugins.py:567 settings.py:322
 msgid "Off"
 msgstr ""
 
@@ -11095,22 +11142,18 @@ msgid "Own fields from Calibre columns, comparing with Calibre"
 msgstr ""
 
 #: settings.py:61
-msgid "E-reader and KOReader"
-msgstr ""
-
-#: settings.py:62
 msgid "Detection, copying dictionaries, ejecting"
 msgstr ""
 
-#: settings.py:63
+#: settings.py:62
 msgid "Desktop KOReader and the device shown"
 msgstr ""
 
-#: settings.py:64
+#: settings.py:63
 msgid "Google Books key, Claude API: key, model, cost estimate, GitHub token"
 msgstr ""
 
-#: settings.py:65
+#: settings.py:64
 msgid "Files of the program, cache, export, reset"
 msgstr ""
 
@@ -11118,18 +11161,18 @@ msgstr ""
 msgid "Web search"
 msgstr ""
 
-#: settings.py:201
+#: settings.py:200
 msgid "Automatic (system language)"
 msgstr ""
 
-#: settings.py:215
+#: settings.py:214
 msgid ""
 "Automatic: German if the system language is German, otherwise English. The "
 "change applies at once; folder, area, selected book and unsaved changes "
 "stay as they are."
 msgstr ""
 
-#: settings.py:220
+#: settings.py:219
 msgid ""
 "Like the system: the style and colours of your desktop (on KDE with the "
 "system's PySide6: Breeze), checked at start. Light and dark use the colours "
@@ -11137,215 +11180,215 @@ msgid ""
 "brass, with serif headings."
 msgstr ""
 
-#: settings.py:226
+#: settings.py:225
 msgid "Seal with the oath in the sidebar"
 msgstr ""
 
-#: settings.py:227
+#: settings.py:226
 msgid "A wax seal with a parchment strip below the areas, if there is room."
 msgstr ""
 
-#: settings.py:232
+#: settings.py:231
 msgid "Lists"
 msgstr ""
 
-#: settings.py:233
+#: settings.py:232
 msgid "Status strip next to the lists"
 msgstr ""
 
-#: settings.py:234
+#: settings.py:233
 msgid ""
 "Coloured dots (changed, applied, saved) and ⚠ to the right of the book "
 "lists."
 msgstr ""
 
-#: settings.py:236
+#: settings.py:235
 msgid "Tooltips"
 msgstr ""
 
-#: settings.py:237
+#: settings.py:236
 msgid "Show tooltips"
 msgstr ""
 
-#: settings.py:237
+#: settings.py:236
 msgid "Explanations when the mouse stays over a button."
 msgstr ""
 
-#: settings.py:239
+#: settings.py:238
 msgid "Delay (ms):"
 msgstr ""
 
-#: settings.py:240
+#: settings.py:239
 msgid "How long the mouse has to stay still before the explanation appears."
 msgstr ""
 
-#: settings.py:242
+#: settings.py:241
 msgid "Covers in the headers"
 msgstr ""
 
-#: settings.py:243
+#: settings.py:242
 msgid "Show cover in Table of contents"
 msgstr ""
 
-#: settings.py:244
+#: settings.py:243
 msgid "Small cover next to the book title; a click shows it large."
 msgstr ""
 
-#: settings.py:245
+#: settings.py:244
 msgid "Height (px):"
 msgstr ""
 
-#: settings.py:245
+#: settings.py:244
 msgid "Default 96."
 msgstr ""
 
-#: settings.py:247
+#: settings.py:246
 msgid "Double-click on a book opens it in:"
 msgstr ""
 
-#: settings.py:249
+#: settings.py:248
 msgid ""
 "Right-click on a book offers all of them. KOReader window: selects the book "
 "in the KOReader area and starts the desktop KOReader with it."
 msgstr ""
 
-#: settings.py:252
+#: settings.py:251
 msgid "Sidebar expanded"
 msgstr ""
 
-#: settings.py:253
+#: settings.py:252
 msgid ""
 "With names and counters; collapsed only the symbols. Ctrl+B switches at any "
 "time."
 msgstr ""
 
-#: settings.py:258
+#: settings.py:257
 msgid ""
 "The small symbols next to the books and in the sidebar (no cover, no blurb, "
 "questionable chapter names …). Switched off, a symbol is only hidden: "
 "filters and sorting by status still count it."
 msgstr ""
 
-#: settings.py:286
+#: settings.py:285
 msgid "All on"
 msgstr ""
 
-#: settings.py:287
+#: settings.py:286
 msgid "All off"
 msgstr ""
 
-#: settings.py:289
+#: settings.py:288
 msgid ""
 "Book lists: the narrow lists in Table of contents and Metadata. Library: "
 "the Status column of the library. The coloured dot for changed, applied and "
 "saved stays; the whole strip can be switched off under Interface."
 msgstr ""
 
-#: settings.py:299
+#: settings.py:298
 msgid "Open the last folder"
 msgstr ""
 
-#: settings.py:300
+#: settings.py:299
 msgid ""
 "The books folder that was open when the program was last closed, if it "
 "still exists (e.g. the e-reader is connected). Otherwise the program starts "
 "empty."
 msgstr ""
 
-#: settings.py:302
+#: settings.py:301
 msgid "Area at start"
 msgstr ""
 
-#: settings.py:303
+#: settings.py:302
 msgid "The last area used"
 msgstr ""
 
-#: settings.py:310
+#: settings.py:309
 msgid "This copy"
 msgstr ""
 
-#: settings.py:311
+#: settings.py:310
 msgid "Installed with the Windows setup: updates are installed by the setup."
 msgstr ""
 
-#: settings.py:312
+#: settings.py:311
 msgid ""
 "Installed with install.sh: updates replace the program folder {ordner}."
 msgstr ""
 
-#: settings.py:314
+#: settings.py:313
 msgid ""
 "Runs from the source code ({ordner}), e.g. a git clone: updates are only "
 "shown, not installed, and there is no automatic check."
 msgstr ""
 
-#: settings.py:317
+#: settings.py:316
 msgid "Check now"
 msgstr ""
 
-#: settings.py:319
+#: settings.py:318
 msgid "Last check: {wann}"
 msgstr ""
 
-#: settings.py:322
+#: settings.py:321
 msgid "Automatic check"
 msgstr ""
 
-#: settings.py:323
+#: settings.py:322
 msgid "At every start"
 msgstr ""
 
-#: settings.py:324
+#: settings.py:323
 msgid "At start, at most once a day"
 msgstr ""
 
-#: settings.py:325
+#: settings.py:324
 msgid "At start, at most once a week"
 msgstr ""
 
-#: settings.py:326
+#: settings.py:325
 msgid ""
 "Looks a few seconds after the start whether GitHub has a newer release. "
 "Only a new version shows a window; errors (no network) only appear in the "
 "status line."
 msgstr ""
 
-#: settings.py:333
+#: settings.py:332
 msgid "Skipped version: {version}"
 msgstr ""
 
-#: settings.py:341
+#: settings.py:340
 msgid "Include pre-releases"
 msgstr ""
 
-#: settings.py:342
+#: settings.py:341
 msgid "Also offers releases marked as pre-release on GitHub (test versions)."
 msgstr ""
 
-#: settings.py:343
+#: settings.py:342
 msgid "The releases come from github.com/{repo}."
 msgstr ""
 
-#: settings.py:345
+#: settings.py:344
 msgid "Patches and plugins"
 msgstr ""
 
-#: settings.py:346
+#: settings.py:345
 msgid "Check for updates when the e-reader is connected"
 msgstr ""
 
-#: settings.py:347
+#: settings.py:346
 msgid ""
 "Asks GitHub whether the patches and plugins on the e-reader with a known "
 "source have changed (at most once an hour). Updates are shown in the status "
 "line and with a symbol at Extensions; nothing is installed by itself."
 msgstr ""
 
-#: settings.py:360
+#: settings.py:359
 msgid "Backup folder"
 msgstr ""
 
-#: settings.py:361
+#: settings.py:360
 msgid ""
 "Before each save the book is copied here (name with date and time). Do not "
 "put it on the e-reader, or KOReader shows the backups as books. The "
@@ -11353,26 +11396,26 @@ msgid ""
 "dictionaries into Wörterbücher."
 msgstr ""
 
-#: settings.py:365
+#: settings.py:364
 msgid "Backups per book:"
 msgstr ""
 
-#: settings.py:366
+#: settings.py:365
 msgid "The newest ones are kept, older ones are deleted when saving."
 msgstr ""
 
-#: settings.py:367
+#: settings.py:366
 msgid "Backups of the KOReader settings:"
 msgstr ""
 
-#: settings.py:368
+#: settings.py:367
 msgid ""
 "Backups made in the E-reader area. This many stay in the KOReader subfolder "
 "of the backup folder; older ones are deleted. This includes the backup made "
 "before each restore."
 msgstr ""
 
-#: settings.py:384
+#: settings.py:383
 msgid ""
 "Where Add books puts new books, relative to the library folder. "
 "Placeholders: {title}, {authors}, {author} (first author), {author_sort}, "
@@ -11382,15 +11425,15 @@ msgid ""
 "The file extension stays that of the book."
 msgstr ""
 
-#: settings.py:392
+#: settings.py:391
 msgid "This library ({ordner}):"
 msgstr ""
 
-#: settings.py:393
+#: settings.py:392
 msgid "Detect from the books"
 msgstr ""
 
-#: settings.py:398
+#: settings.py:397
 msgid ""
 "Saved in the library folder (.bookbench/library.json), so it travels with "
 "the folder, e.g. in a synced folder used on Windows and Linux. Books "
@@ -11398,74 +11441,74 @@ msgid ""
 "positions and highlights next to the file name."
 msgstr ""
 
-#: settings.py:402
+#: settings.py:401
 msgid ""
 "Open a library on this computer to set its own scheme. A library opened "
 "directly on the e-reader uses the scheme detected from its books."
 msgstr ""
 
-#: settings.py:404
+#: settings.py:403
 msgid "Default for new libraries:"
 msgstr ""
 
-#: settings.py:405
+#: settings.py:404
 msgid ""
 "Used when a library has no scheme of its own and none can be detected from "
 "its books."
 msgstr ""
 
-#: settings.py:407
+#: settings.py:406
 msgid "Reset to Calibre-like default"
 msgstr ""
 
-#: settings.py:408
+#: settings.py:407
 msgid "Reading cache"
 msgstr ""
 
-#: settings.py:409
+#: settings.py:408
 msgid "Remember read books (faster opening)"
 msgstr ""
 
-#: settings.py:410
+#: settings.py:409
 msgid ""
 "Bookbench remembers what it read from each book and only reads changed "
 "files again. Stored in the settings folder, per library. Switch off if "
 "something looks out of date."
 msgstr ""
 
-#: settings.py:414
+#: settings.py:413
 msgid "Empty reading cache"
 msgstr ""
 
-#: settings.py:424
+#: settings.py:423
 msgid "No common scheme found in the books of this library."
 msgstr ""
 
-#: settings.py:432
+#: settings.py:431
 msgid "The scheme is empty."
 msgstr ""
 
-#: settings.py:432
+#: settings.py:431
 msgid "Square brackets do not match."
 msgstr ""
 
-#: settings.py:433
+#: settings.py:432
 msgid "The file name (after the last /) needs at least one placeholder."
 msgstr ""
 
-#: settings.py:434
+#: settings.py:433
 msgid "Unknown placeholder: {name}"
 msgstr ""
 
-#: settings.py:443
+#: settings.py:442
 msgid "Example: {pfad}"
 msgstr ""
 
-#: settings.py:448
+#: settings.py:447
 msgid "Reading cache emptied; the next opening reads all books again."
 msgstr ""
 
-#: settings.py:454
+#: settings.py:453
 msgid ""
 "Edit > Remove advert text … searches the books for these patterns and "
 "removes them. One pattern per line, case does not matter. A line in "
@@ -11474,66 +11517,66 @@ msgid ""
 "otherwise only the text."
 msgstr ""
 
-#: settings.py:465
+#: settings.py:464
 msgid "Reset to default"
 msgstr ""
 
-#: settings.py:476
+#: settings.py:475
 msgid "{n} pattern."
 msgid_plural "{n} patterns."
 msgstr[0] ""
 msgstr[1] ""
 
-#: settings.py:482
+#: settings.py:481
 msgid "Subtitle lines per chapter:"
 msgstr ""
 
-#: settings.py:483
+#: settings.py:482
 msgid ""
 "1: only the first line below the number. Some books have three; with 3 all "
 "of them are joined with \" / \". Applies after reloading (F5)."
 msgstr ""
 
-#: settings.py:485
+#: settings.py:484
 msgid "Write entries in capitals normally"
 msgstr ""
 
-#: settings.py:486
+#: settings.py:485
 msgid ""
 "THE SHIRE becomes The Shire, A LONG-EXPECTED PARTY becomes A Long-Expected "
 "Party. Applies after reloading (F5)."
 msgstr ""
 
-#: settings.py:491
+#: settings.py:490
 msgid ""
 "Order when looking up: the EPUB itself, Calibre (From Calibre), the free "
 "sources, then Claude with the matching source profile."
 msgstr ""
 
-#: settings.py:493
+#: settings.py:492
 msgid "Free sources"
 msgstr ""
 
-#: settings.py:494
+#: settings.py:493
 msgid "Ask Google Books and Open Library first"
 msgstr ""
 
-#: settings.py:495
+#: settings.py:494
 msgid ""
 "No cost. Claude is only asked if they have nothing. Switched off, every "
 "look-up goes to Claude."
 msgstr ""
 
-#: settings.py:497
+#: settings.py:496
 msgid ""
 "An own Google Books key (Online services) avoids the shared daily quota."
 msgstr ""
 
-#: settings.py:499
+#: settings.py:498
 msgid "Preferred language when looking up"
 msgstr ""
 
-#: settings.py:510
+#: settings.py:509
 msgid ""
 "Same as the book: the language in the EPUB (dc:language). Another language "
 "looks for the blurb of an edition in that language, without the ISBN (it "
@@ -11542,63 +11585,63 @@ msgid ""
 "a book that had no luck in its own language is looked up again."
 msgstr ""
 
-#: settings.py:514
+#: settings.py:513
 msgid "Checks"
 msgstr ""
 
-#: settings.py:515
+#: settings.py:514
 msgid "Shortest blurb (characters):"
 msgstr ""
 
-#: settings.py:516
+#: settings.py:515
 msgid "Shorter texts from a source are not taken (often only a teaser line)."
 msgstr ""
 
-#: settings.py:517
+#: settings.py:516
 msgid "Longest blurb (characters):"
 msgstr ""
 
-#: settings.py:518
+#: settings.py:517
 msgid ""
 "Longer texts are not taken (usually a plot summary or a whole article)."
 msgstr ""
 
-#: settings.py:523
+#: settings.py:522
 msgid ""
 "A profile says where Claude looks for a blurb. The first active profile "
 "that fits the book is used; order with Up/Down. Double-click edits."
 msgstr ""
 
-#: settings.py:526 settings.py:1055
+#: settings.py:525 settings.py:1054
 msgid "Applies to"
 msgstr ""
 
-#: settings.py:529 workbench_bookends.py:233
+#: settings.py:528 workbench_bookends.py:233
 msgid "Edit …"
 msgstr ""
 
-#: settings.py:532
+#: settings.py:531
 msgid "Defaults"
 msgstr ""
 
-#: settings.py:533
+#: settings.py:532
 msgid ""
 "Defaults puts the included profiles (Lexicanum, web search) back; your own "
 "profiles are removed."
 msgstr ""
 
-#: settings.py:539
+#: settings.py:538
 msgid ""
 "Keys for the services Bookbench asks on the internet. Both are stored in "
 "plain text in the settings file (also when exporting it). What is sent "
 "where: Help > Costs and privacy."
 msgstr ""
 
-#: settings.py:543
+#: settings.py:542
 msgid "Own Google Books API key (optional)"
 msgstr ""
 
-#: settings.py:544
+#: settings.py:543
 msgid ""
 "For looking up blurbs and covers. Without a key, Google Books often answers "
 "\"quota exceeded\": everyone without a key shares one daily quota. With "
@@ -11606,49 +11649,49 @@ msgid ""
 "an API key) you get your own quota."
 msgstr ""
 
-#: settings.py:548
+#: settings.py:547
 msgid "Claude API"
 msgstr ""
 
-#: settings.py:549
+#: settings.py:548
 msgid "API key"
 msgstr ""
 
-#: settings.py:550
+#: settings.py:549
 msgid ""
 "From console.anthropic.com; for blurbs from source profiles and for "
 "dictionary entries. Empty: environment variable ANTHROPIC_API_KEY."
 msgstr ""
 
-#: settings.py:555
+#: settings.py:554
 msgid "Model"
 msgstr ""
 
-#: settings.py:567
+#: settings.py:566
 msgid "Load list"
 msgstr ""
 
-#: settings.py:569
+#: settings.py:568
 msgid ""
 "Haiku is enough for looking things up and is the cheapest. Load list asks "
 "Anthropic with the API key which models there are; typing a name also works."
 msgstr ""
 
-#: settings.py:572
+#: settings.py:571
 msgid "Estimated cost per book ($):"
 msgstr ""
 
-#: settings.py:573
+#: settings.py:572
 msgid ""
 "Only for the question before \"Look up all\"; the real cost depends on page "
 "length and searches."
 msgstr ""
 
-#: settings.py:577
+#: settings.py:576
 msgid "Own GitHub token (optional)"
 msgstr ""
 
-#: settings.py:578
+#: settings.py:577
 msgid ""
 "For Extensions (patches and plugins from GitHub) and Bookbench's own "
 "updates. Without a token GitHub allows 60 requests an hour per internet "
@@ -11659,130 +11702,130 @@ msgid ""
 "sent to api.github.com."
 msgstr ""
 
-#: settings.py:589
+#: settings.py:588
 msgid "Enter the API key first."
 msgstr ""
 
-#: settings.py:591
+#: settings.py:590
 msgid "Asking Anthropic …"
 msgstr ""
 
-#: settings.py:599
+#: settings.py:598
 msgid "Anthropic returned no models."
 msgstr ""
 
-#: settings.py:601
+#: settings.py:600
 msgid "The package anthropic is missing (pip install anthropic)."
 msgstr ""
 
-#: settings.py:603
+#: settings.py:602
 msgid "Could not load the models ({fehler})."
 msgstr ""
 
-#: settings.py:615
+#: settings.py:614
 msgid "{n} model loaded; the list is newest first."
 msgid_plural "{n} models loaded; the list is newest first."
 msgstr[0] ""
 msgstr[1] ""
 
-#: settings.py:626
+#: settings.py:625
 msgid "all books"
 msgstr ""
 
-#: settings.py:627
+#: settings.py:626
 msgid "(off) {text}"
 msgstr ""
 
-#: settings.py:643
+#: settings.py:642
 msgid "New profile"
 msgstr ""
 
-#: settings.py:673
+#: settings.py:672
 msgid "Inserting a new cover"
 msgstr ""
 
-#: settings.py:674
+#: settings.py:673
 msgid "Shrink to at most this height (px):"
 msgstr ""
 
-#: settings.py:675
+#: settings.py:674
 msgid ""
 "0: never shrink. Your e-reader shows at most its screen height (e.g. 1680 "
 "px); larger images only make the file bigger. Images are never enlarged."
 msgstr ""
 
-#: settings.py:677
+#: settings.py:676
 msgid "JPEG quality:"
 msgstr ""
 
-#: settings.py:678
+#: settings.py:677
 msgid ""
 "Only when an image is converted or shrunk; otherwise it is taken unchanged. "
 "The new cover keeps the format of the old one (JPEG stays JPEG)."
 msgstr ""
 
-#: settings.py:680
+#: settings.py:679
 msgid "Marking"
 msgstr ""
 
-#: settings.py:681
+#: settings.py:680
 msgid "Mark covers below this height (px):"
 msgstr ""
 
-#: settings.py:682
+#: settings.py:681
 msgid ""
 "Shown with ⚠ in the Metadata area and in the filter \"Small cover\". 0: "
 "never."
 msgstr ""
 
-#: settings.py:687
+#: settings.py:686
 msgid "Sources"
 msgstr ""
 
-#: settings.py:688
+#: settings.py:687
 msgid "Open Library"
 msgstr ""
 
-#: settings.py:688
+#: settings.py:687
 msgid ""
 "Free, no key. Often large scans of the cover, sometimes of another edition."
 msgstr ""
 
-#: settings.py:691
+#: settings.py:690
 msgid "Google Books"
 msgstr ""
 
-#: settings.py:691
+#: settings.py:690
 msgid ""
 "Free. Usually smaller images. Uses your own Google Books key if there is "
 "one (Online services)."
 msgstr ""
 
-#: settings.py:693
+#: settings.py:692
 msgid "Which images count"
 msgstr ""
 
-#: settings.py:694
+#: settings.py:693
 msgid "Smallest height (px):"
 msgstr ""
 
-#: settings.py:695
+#: settings.py:694
 msgid "Smaller images are left out (preview thumbnails)."
 msgstr ""
 
-#: settings.py:696
+#: settings.py:695
 msgid "At most this many to choose from:"
 msgstr ""
 
-#: settings.py:697
+#: settings.py:696
 msgid "Each image is downloaded, so more takes longer."
 msgstr ""
 
-#: settings.py:702
+#: settings.py:701
 msgid "Compare with Calibre"
 msgstr ""
 
-#: settings.py:703
+#: settings.py:702
 msgid ""
 "Reads Calibre's metadata.calibre (on the e-reader or in the opened folder) "
 "and shows its values: in the Metadata area for comparing, in Blurbs and the "
@@ -11791,49 +11834,49 @@ msgid ""
 "applies after reloading (F5)."
 msgstr ""
 
-#: settings.py:707
+#: settings.py:706
 msgid "Fields"
 msgstr ""
 
-#: settings.py:708
+#: settings.py:707
 msgid "Publication date"
 msgstr ""
 
-#: settings.py:709
+#: settings.py:708
 msgid ""
 "Shows the field Published (the book's dc:date, where Calibre and KOReader "
 "look for it). Accepts 2015, 2015-03 or 2015-03-01; 1.3.2015 is turned into "
 "2015-03-01."
 msgstr ""
 
-#: settings.py:712
+#: settings.py:711
 msgid ""
 "Extra fields in the Metadata area, one per Calibre column (Calibre: "
 "Preferences > Add your own columns). Bookbench reads and writes them the "
 "way Calibre stores them in the book."
 msgstr ""
 
-#: settings.py:715
+#: settings.py:714
 msgid "Lookup name"
 msgstr ""
 
-#: settings.py:715
+#: settings.py:714
 msgid "Label"
 msgstr ""
 
-#: settings.py:723
+#: settings.py:722
 msgid "Lookup name:"
 msgstr ""
 
-#: settings.py:728
+#: settings.py:727
 msgid "Label:"
 msgstr ""
 
-#: settings.py:732
+#: settings.py:731
 msgid "Add / change"
 msgstr ""
 
-#: settings.py:734
+#: settings.py:733
 msgid ""
 "Lookup name as in Calibre, with #, e.g. #subtitle; the label is what "
 "Bookbench shows. From Calibre adds all own columns found in the "
@@ -11841,70 +11884,70 @@ msgid ""
 "or comma separated) are shown joined with \" & \" or \", \"."
 msgstr ""
 
-#: settings.py:800
+#: settings.py:799
 msgid "{n} column added."
 msgid_plural "{n} columns added."
 msgstr[0] ""
 msgstr[1] ""
 
-#: settings.py:801
+#: settings.py:800
 msgid "No own columns found (open a folder with metadata.calibre first)."
 msgstr ""
 
-#: settings.py:807
+#: settings.py:806
 msgid "Detection"
 msgstr ""
 
-#: settings.py:808
+#: settings.py:807
 msgid "Look for the e-reader every (seconds):"
 msgstr ""
 
-#: settings.py:809
+#: settings.py:808
 msgid ""
 "While Bookbench is open it checks this often whether an e-reader is "
 "connected or unplugged."
 msgstr ""
 
-#: settings.py:812
+#: settings.py:811
 msgid "When an e-reader is connected:"
 msgstr ""
 
-#: settings.py:814
+#: settings.py:813
 msgid "Open its books (ask if another folder is open)"
 msgstr ""
 
-#: settings.py:815
+#: settings.py:814
 msgid "Always ask whether to open its books"
 msgstr ""
 
-#: settings.py:816
+#: settings.py:815
 msgid "Do nothing (open with Books in the E-reader area)"
 msgstr ""
 
-#: settings.py:818
+#: settings.py:817
 msgid "Copy dictionaries from (folder on the computer)"
 msgstr ""
 
-#: settings.py:819
+#: settings.py:818
 msgid ""
 "Where Copy dictionary in the E-reader area takes them from: a dictionary "
 "folder (with an .ifo file, e.g. My-Dictionary) or a folder with several of "
 "them. Also set by Choose source there."
 msgstr ""
 
-#: settings.py:823
+#: settings.py:822
 msgid "Remind me to eject when quitting"
 msgstr ""
 
-#: settings.py:824
+#: settings.py:823
 msgid "Only if something was written to the e-reader in this session."
 msgstr ""
 
-#: settings.py:828
+#: settings.py:827
 msgid "Desktop KOReader (optional)"
 msgstr ""
 
-#: settings.py:829
+#: settings.py:828
 msgid ""
 "Empty: searched for (koreader in PATH, AppImage in ~/Applications or "
 "~/Downloads, Flatpak). Only fill in if it is somewhere else. flatpak: "
@@ -11912,15 +11955,15 @@ msgid ""
 "installed normally."
 msgstr ""
 
-#: settings.py:833
+#: settings.py:832
 msgid "Device shown"
 msgstr ""
 
-#: settings.py:834
+#: settings.py:833
 msgid "Automatic (device of the profile, otherwise the connected e-reader)"
 msgstr ""
 
-#: settings.py:848
+#: settings.py:847
 msgid ""
 "Size and pixel density of the window, and colour or black and white. Tolino "
 "devices from 2024 on are Kobo hardware and are listed too. Kindle and "
@@ -11929,45 +11972,45 @@ msgid ""
 "not known are only available that way."
 msgstr ""
 
-#: settings.py:858
+#: settings.py:857
 msgid "Width:"
 msgstr ""
 
-#: settings.py:858
+#: settings.py:857
 msgid "Height:"
 msgstr ""
 
-#: settings.py:859
+#: settings.py:858
 msgid "ppi:"
 msgstr ""
 
-#: settings.py:869
+#: settings.py:868
 msgid "Colour screen"
 msgstr ""
 
-#: settings.py:872
+#: settings.py:871
 msgid ""
 "Pixels in portrait format. For other e-readers with KOReader: see the "
 "maker's data sheet."
 msgstr ""
 
-#: settings.py:885
+#: settings.py:884
 msgid "Files of the program"
 msgstr ""
 
-#: settings.py:889
+#: settings.py:888
 msgid "Chapter decisions"
 msgstr ""
 
-#: settings.py:890 settings.py:901 settings.py:927
+#: settings.py:889 settings.py:900 settings.py:926
 msgid "Blurb cache"
 msgstr ""
 
-#: settings.py:896
+#: settings.py:895
 msgid "Open settings folder"
 msgstr ""
 
-#: settings.py:898
+#: settings.py:897
 msgid ""
 "The chapter decisions remember which names were applied, so they are "
 "suggested again for other copies of the same book. The cache holds "
@@ -11975,140 +12018,140 @@ msgid ""
 "nothing."
 msgstr ""
 
-#: settings.py:905
+#: settings.py:904
 msgid "Empty …"
 msgstr ""
 
-#: settings.py:908
+#: settings.py:907
 msgid "Afterwards everything is looked up again (and Claude costs again)."
 msgstr ""
 
-#: settings.py:909
+#: settings.py:908
 msgid "Export and import"
 msgstr ""
 
-#: settings.py:911
+#: settings.py:910
 msgid "Export settings …"
 msgstr ""
 
-#: settings.py:912
+#: settings.py:911
 msgid "Import settings …"
 msgstr ""
 
-#: settings.py:914
+#: settings.py:913
 msgid ""
 "A JSON file, e.g. to take the settings to another computer. It contains the "
 "API keys. Importing replaces the current settings, the language included."
 msgstr ""
 
-#: settings.py:916 settings.py:965
+#: settings.py:915 settings.py:964
 msgid "Reset"
 msgstr ""
 
-#: settings.py:917
+#: settings.py:916
 msgid "Reset all settings …"
 msgstr ""
 
-#: settings.py:918
+#: settings.py:917
 msgid ""
 "Everything back to the defaults. Kept: opened folders, the list of "
 "dictionaries, window size, language and the API keys."
 msgstr ""
 
-#: settings.py:927
+#: settings.py:926
 msgid "Empty the blurb cache?"
 msgstr ""
 
-#: settings.py:934 settings.py:942
+#: settings.py:933 settings.py:941
 msgid "Export settings"
 msgstr ""
 
-#: settings.py:944
+#: settings.py:943
 msgid "Settings exported: {datei}"
 msgstr ""
 
-#: settings.py:947 settings.py:956
+#: settings.py:946 settings.py:955
 msgid "Import settings"
 msgstr ""
 
-#: settings.py:954
+#: settings.py:953
 msgid "not a settings file"
 msgstr ""
 
-#: settings.py:962
+#: settings.py:961
 msgid "Settings imported from {datei}."
 msgstr ""
 
-#: settings.py:965
+#: settings.py:964
 msgid "Reset all settings to the defaults?"
 msgstr ""
 
-#: settings.py:972
+#: settings.py:971
 msgid "All settings reset to the defaults."
 msgstr ""
 
-#: settings.py:1012
+#: settings.py:1011
 msgid "The patterns were not saved: {fehler}"
 msgstr ""
 
-#: settings.py:1019
+#: settings.py:1018
 msgid ""
 "The folder scheme of this library is not valid and was not saved: {vorlage}"
 msgstr ""
 
-#: settings.py:1040
+#: settings.py:1039
 msgid "Source profile"
 msgstr ""
 
-#: settings.py:1050
+#: settings.py:1049
 msgid "Active"
 msgstr ""
 
-#: settings.py:1059
+#: settings.py:1058
 msgid "Publisher:"
 msgstr ""
 
-#: settings.py:1064
+#: settings.py:1063
 msgid ""
 "Parts of names, separated by commas. One match is enough. All empty: every "
 "book."
 msgstr ""
 
-#: settings.py:1065
+#: settings.py:1064
 msgid "Where Claude looks"
 msgstr ""
 
-#: settings.py:1066
+#: settings.py:1065
 msgid "Pages to fetch (one address per line, in this order):"
 msgstr ""
 
-#: settings.py:1071
+#: settings.py:1070
 msgid ""
 "Placeholders: {title}, {author}, {series} as a wiki page name, {title_q} "
 "and {author_q} for search addresses, {base} = title without \"Omnibus\". "
 "Empty: search only."
 msgstr ""
 
-#: settings.py:1075
+#: settings.py:1074
 msgid "Further allowed sites:"
 msgstr ""
 
-#: settings.py:1076
+#: settings.py:1075
 msgid "Section with the blurb:"
 msgstr ""
 
-#: settings.py:1081
+#: settings.py:1080
 msgid ""
 "Further sites separated by commas, e.g. tor.com; the sites of the addresses "
 "above are always allowed. Section and topic are optional hints for Claude, "
 "e.g. \"Official Description\" or \"Star Wars\"."
 msgstr ""
 
-#: settings.py:1084
+#: settings.py:1083
 msgid "Web search if no page fits"
 msgstr ""
 
-#: settings.py:1087
+#: settings.py:1086
 msgid "Only in the allowed sites; without any, on the whole web."
 msgstr ""
 

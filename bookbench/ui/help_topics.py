@@ -663,7 +663,7 @@ KOReader's **collections** are your own lists of books: Favorites, "To read", a 
 - In any other folder there are no collections.
 Every change is saved at once (no Save needed).
 
-**On the left** the collections, Favorites first. **New …**, **Rename …**, **Delete** (the books stay; Favorites cannot be renamed or deleted).
+**On the left** the collections, Favorites first; collections with a series follow below the series name (bold), sorted by their number. **Rename …** and **Delete** below the list (the books stay; Favorites cannot be renamed or deleted); a new one with **New collection …** in the toolbar or by right-click.
 
 **On the right** the entries of the selected collection in reading order, with series and read status. Drag entries to another place, or use **Move up** / **Move down**. **Add books …** chooses books from the library (several with Ctrl+click), **Remove** (or Del) takes entries out of the collection. **Sort by series number** sorts by series and number. A double-click opens a book. Once Bookbench has set the order, KOReader shows the collection sorted by hand, in that order.
 
@@ -677,9 +677,9 @@ Every change is saved at once (no Save needed).
 KOReader itself only knows the name of a collection. Bookbench adds a **series** with a **number**, a **blurb** and a **cover** - e.g. 21 omnibuses as the series "Horus Heresy Omnibus", #1 to #21. KOReader shows them with Bookbench's patch **2-bookbench-collections** on the e-reader.
 
 **In Bookbench** (Collections area, above the entries of the selected collection):
-- **Series** (pick one of the series of your other collections or type a new one) and **Number** (decimals allowed). **Blurb**: any text. **Apply** saves the three. The divider between these fields and the entries can be dragged.
+- **Series** (pick one of the series of your other collections or type a new one) and **Number** (decimals allowed). **Blurb**: any text. **Apply** saves the three. Until then the input is a draft of this collection: it stays when you add books, drop a cover or switch to another collection and back; a star after **Apply** (in bold) shows that something is not applied, and closing Bookbench asks. The divider between these fields and the entries can be dragged.
 - **Cover** on the right, used like the cover in Metadata: a click shows it as large as the screen allows (a second click closes it), right-click opens the menu, a picture can be dropped onto it. Below: size and format, **From file …** (JPG or PNG), **From a book …** (the cover of a book of the collection), **Export …**, **Remove cover**. There is no looking up (a collection you made yourself is nowhere online), and the cover is saved at once, like everything in collections. The panel can be made wider or narrower with the divider. The picture is stored in the library (.bookbench/covers) or on the e-reader (settings/bookbench_covers); the sync copies it along.
-- The list of collections shows the series and number after the name.
+- The list of collections groups them by series: first the collections without a series, then each series as a bold heading with its collections below, sorted by number.
 
 **In KOReader** (with the patch):
 - In the list of collections a **series is one entry**, with a folder symbol and the number of its collections. Tapping it shows its collections, sorted by number (shown on the right). The return arrow at the bottom goes back to all collections; coming back from a collection of a series lands in its series again.
@@ -702,6 +702,8 @@ A KOReader collection can only hold whole files. With Bookbench's patch **2-book
 - Arranging a collection by hand in KOReader keeps the stories at their new place until Bookbench writes the collection anew.
 
 **Reading state**: the patch notes progress and "read" per story in settings/bookbench_stories_state.lua on the e-reader. Bookbench shows it in the Collections area when the e-reader is opened directly.
+
+**Renaming in the table of contents**: a story is found by the name of its entry. When you rename that entry in Table of contents and save, the stories in the collections follow the new name (a title of your own stays), on the e-reader the reading state of the story too. Renaming the entry outside Bookbench (e.g. in Calibre) loses the story - add it again.
 
 **Limits**: only reflowable books (EPUB, KEPUB). The time KOReader's statistics count goes to the anthology. Bookshelf's collection shelves show only the books, not the stories.
 
@@ -737,7 +739,7 @@ Your own dictionaries for KOReader: read, edit, fill missing terms, build from a
 - **own entries**: a database without a wiki; entries by hand or from Claude, missing terms from the lookup history and from the books (frequent names).
 - **StarDict folder**: a finished dictionary without a database, e.g. a copy on the go, one from the e-reader or from the web. That is enough for reading and editing.
 
-**New …** creates a dictionary (working folder, name in KOReader, file name, topic for Claude, for wiki dictionaries the wiki address and optionally a second site for cross-checking). **Open …** takes a working folder (with wikidict.sqlite) or a folder with an .ifo file; it also searches below (also under .adds), so e.g. the root of an e-reader backup is enough. With several matches you get a choice. **Properties …** changes name, topic, spoilers and the books filter. **Remove from list** only takes it out of the list, the files stay.
+**New …** creates a dictionary (working folder, name in KOReader, file name, topic for Claude, for wiki dictionaries the wiki address and optionally a second site for cross-checking). **Open …** takes a working folder (with wikidict.sqlite) or a folder with an .ifo file; it also searches below (also under .adds), so e.g. the root of an e-reader backup is enough. With several matches you get a choice. **Properties …** changes name, topic, spoilers and the books filter. The **✕** next to the choice only takes it out of the list (after asking), the files stay; **Open …** then starts in its folder and brings it back.
 
 **More**
 - [[woerterbuch_anzeigen]]
@@ -1139,7 +1141,7 @@ Under **Profile, device and output** (click to unfold) is what KOReader reports 
 The workbench and the window copy the screen of a device: size in pixels, pixel density, colour or black and white (black and white switches off the colours in KOReader, as on the device). The workbench always uses the full size. Which device it is stands under **Profile, device and output**:
 - **Automatic** (default): the device the profile was taken from (From the e-reader, or the device noted in the backup), otherwise the connected e-reader, otherwise the Libra Colour - then with a ⚠.
 - Kindle and PocketBook note no model on the drive; Bookbench reads it, and the screen size, from KOReader's log (crash.log) there - once KOReader has run on the device. Before that automatic falls back to the Libra Colour; choose the model or **Own size** then.
-- **Settings > Device > KOReader**: a fixed Kobo, tolino, Kindle or PocketBook model (PocketBook models whose screen size is not known only through automatic), or **Own size** for other e-readers with KOReader (pixels in portrait format and ppi from the data sheet) - [[einst_vorschau]].
+- **Settings > KOReader**: a fixed Kobo, tolino, Kindle or PocketBook model (PocketBook models whose screen size is not known only through automatic), or **Own size** for other e-readers with KOReader (pixels in portrait format and ppi from the data sheet) - [[einst_vorschau]].
 
 For **Open in KOReader** (window) the size is chosen there: a Libra Colour has 1264 × 1680 pixels at 300 dpi; hardly any screen is that tall.
 - **Fitted to the screen** takes the height of the screen and lowers the DPI to match; KOReader sizes fonts and spacing by the DPI, so the page looks the same, only coarser.
@@ -1172,7 +1174,7 @@ All settings are in **einstellungen.json** in the settings folder ([[dateien]]).
 - General: [[einst_darstellung]], [[einst_oberflaeche]], [[einst_start]]
 - [[einst_speichern]]
 - Books: [[einst_bibliothek]], [[einst_cleaner]], [[einst_kapitel]], [[einst_klappentexte]] ([[einst_klappentexte_profile]]), [[einst_cover]] ([[einst_cover_nachschlagen]]), [[einst_metadaten]]
-- Device: [[einst_kobo]], [[einst_vorschau]]
+- [[einst_kobo]], [[einst_vorschau]]
 - [[einst_online]]
 - [[einst_erweitert]]
 
@@ -1405,7 +1407,7 @@ The **desktop KOReader** for the KOReader area (Linux only) is not part of the i
 **KOReader: KOReader closes at once ("device/kobo/device.lua" in the output)**
 - The desktop KOReader takes the computer for an e-reader: up to at least version 2026.07 it recognizes the device by files such as /usr/bin/hwdetect (Arch/EndeavourOS: package hwdetect), /bin/kobo_config.sh or /proc/usid. KOReader alone does the same.
 - Normally this does not happen in the KOReader area: Bookbench puts a start patch (1-bookbench-desktop.lua) into the profile that hides these files from KOReader. It does not count as one of your patches and never goes to the e-reader. It does not work if patches are switched off in KOReader; then Bookbench says so and which file it is.
-- Way out: KOReader as Flatpak (flatpak install flathub rocks.koreader.KOReader), it does not see these files. Enter **flatpak** under Settings > Device > KOReader > Desktop KOReader ([[einst_vorschau]]), so that it is taken even if KOReader is also installed normally. Or remove the file if nothing else needs it.
+- Way out: KOReader as Flatpak (flatpak install flathub rocks.koreader.KOReader), it does not see these files. Enter **flatpak** under Settings > KOReader > Desktop KOReader ([[einst_vorschau]]), so that it is taken even if KOReader is also installed normally. Or remove the file if nothing else needs it.
 
 **Something else**
 - The status bar always has the last message. Backups of all saved books are in the backup folder ([[speichern]]).

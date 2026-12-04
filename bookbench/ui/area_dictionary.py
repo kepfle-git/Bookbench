@@ -27,7 +27,8 @@ from PySide6.QtGui import QColor, QFontDatabase
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QGridLayout, QHBoxLayout,
                                QLabel, QLineEdit, QListWidget, QListWidgetItem, QPlainTextEdit,
                                QPushButton, QRadioButton, QSpinBox, QStackedWidget, QStyle,
-                               QStyledItemDelegate, QTextBrowser, QToolTip, QVBoxLayout, QWidget, QButtonGroup)
+                               QStyledItemDelegate, QTextBrowser, QToolButton, QToolTip, QVBoxLayout, QWidget,
+                               QButtonGroup)
 
 from bookbench.device import device as kg
 from bookbench.dictionary import store as kwb
@@ -214,8 +215,16 @@ class WoerterbuchBereich(Bereich):
         self.wahl.setMinimumWidth(320)
         self.wahl.activated.connect(lambda *a: self._gewaehlt())
         kopf.addWidget(self.wahl, 1)
+        # ✕ direkt an der Auswahl (seit 2.8-beta3, Wunsch des Nutzers): „Aus Liste“ als Knopf war missverständlich
+        self.k_weg = QToolButton()
+        self.k_weg.setText("✕")
+        self.k_weg.setAutoRaise(True)
+        self.k_weg.setToolTip(_("Remove this dictionary from the list (nothing is deleted, the files stay)"))
+        self.k_weg.clicked.connect(lambda: self.aus_liste())
+        kopf.addWidget(self.k_weg)
+        kopf.addSpacing(6)
         for text, fn in ((_("New …"), self.anlegen), (_("Open …"), self.oeffnen_dialog),
-                         (_("Properties …"), self.eigenschaften), (_("Remove from list"), self.aus_liste)):
+                         (_("Properties …"), self.eigenschaften)):
             k = QPushButton(text)
             k.clicked.connect(lambda *a, fn=fn: fn())
             kopf.addWidget(k)
@@ -629,6 +638,7 @@ class WoerterbuchBereich(Bereich):
             self.wahl.addItem(self._anzeigename(p), p)
         self.wahl.setCurrentIndex(self.wahl.findData(aktiv) if aktiv else -1)
         self.wahl.blockSignals(False)
+        self.k_weg.setEnabled(self.wb is not None)
 
     def eingetragen_fuer(self, ordner):
         """Eingetragenes Wörterbuch (Arbeitsordner mit Datenbank), das zuletzt in ordner erzeugt wurde
@@ -671,19 +681,30 @@ class WoerterbuchBereich(Bereich):
     def oeffnen_dialog(self):
         if not self._offen_ok():
             return
-        o = dialogs.ordner(self.app, _("Open dictionary (folder, it is also searched below)"),
-                           self.app.e.get("woerterbuch_aktiv") or str(Path.home()))
+        e = self.app.e
+        start = e.get("woerterbuch_aktiv") or e.get("woerterbuch_entfernt") or str(Path.home())
+        o = dialogs.ordner(self.app, _("Open dictionary (folder, it is also searched below)"), start)
         if not o:
             return
-        gefunden = kwb.finden(o)
-        if not gefunden:
-            self.app.status.set(_("There is no dictionary in {ordner} or below (no .ifo file, no wikidict.sqlite).")
-                                .format(ordner=o))
-        elif len(gefunden) == 1:
-            self.oeffnen(gefunden[0])
-        else:
-            self.auswahl_offen = AuswahlDialog(self, Path(o), gefunden)
-            self.auswahl_offen.open()
+        # Suche darunter im Hintergrund (seit 2.8-beta3): ab einem großen Ordner (z. B. dem Benutzerordner) hing
+        # die Oberfläche sonst bis zur Suchgrenze
+        self.app.status.set(_("Looking for dictionaries in {ordner} …").format(ordner=o))
+
+        def lauf():
+            gefunden = kwb.finden(o)
+
+            def fertig():
+                if not gefunden:
+                    self.app.status.set(_("There is no dictionary in {ordner} or below (no .ifo file, no "
+                                          "wikidict.sqlite).").format(ordner=o))
+                elif len(gefunden) == 1:
+                    self.oeffnen(gefunden[0])
+                else:
+                    self.app.status.set("")
+                    self.auswahl_offen = AuswahlDialog(self, Path(o), gefunden)
+                    self.auswahl_offen.open()
+            threads.im_hauptthread(fertig)
+        threads.starten(lauf)
 
     def oeffnen(self, pfad, still=False):
         if self.wb:
@@ -744,11 +765,16 @@ class WoerterbuchBereich(Bereich):
         if not self.wb:
             return
         p = str(self.wb.pfad)
+        if not dialogs.frage(self.app, _("Remove from list"), _(
+                "Take “{name}” out of the list of dictionaries?\n\nNothing is deleted: the files stay in {pfad}. "
+                "Open … brings it back (it starts in that folder).").format(name=self.wb.titel(), pfad=p)):
+            return
         e = self.app.e
         e["woerterbuecher"] = [x for x in e.get("woerterbuecher", []) if x != p]
         e["woerterbuch_aktiv"] = e["woerterbuecher"][0] if e["woerterbuecher"] else ""
+        e["woerterbuch_entfernt"] = p                    # Öffnen … beginnt dort (seit 2.8-beta3)
         self.oeffnen(e["woerterbuch_aktiv"], still=True)
-        self.app.status.set(_("{pfad} removed from the list (the files stay).").format(pfad=p))
+        self.app.status.set(_("{pfad} removed from the list (the files stay). Open … brings it back.").format(pfad=p))
 
     def anlegen(self):
         if self._offen_ok():

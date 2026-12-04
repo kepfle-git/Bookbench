@@ -58,13 +58,12 @@ class EinstellungsDialog(QDialog):
         ("cover", "buecher", N_("Covers"), N_("Inserting and marking covers")),
         ("cover_nachschlagen", "cover", N_("Looking up covers"), N_("Sources and which images count")),
         ("metadaten", "buecher", N_("Metadata and Calibre"), N_("Own fields from Calibre columns, comparing with Calibre")),
-        ("geraet", "", N_("Device"), N_("E-reader and KOReader")),
-        ("kobo", "geraet", N_("E-reader"), N_("Detection, copying dictionaries, ejecting")),
-        ("vorschau", "geraet", N_("KOReader"), N_("Desktop KOReader and the device shown")),
+        ("kobo", "", N_("E-reader"), N_("Detection, copying dictionaries, ejecting")),        # bis 2.8-beta2
+        ("vorschau", "", N_("KOReader"), N_("Desktop KOReader and the device shown")),        # unter „Gerät“
         ("online", "", N_("Online services"), N_("Google Books key, Claude API: key, model, cost estimate, GitHub token")),
         ("erweitert", "", N_("Advanced"), N_("Files of the program, cache, export, reset")),
     )
-    UEBERSICHT = {"allgemein", "buecher", "geraet"}          # nur Übersicht, keine eigenen Einstellungen
+    UEBERSICHT = {"allgemein", "buecher"}          # nur Übersicht, keine eigenen Einstellungen
     # Einstellungen mit einfachem Wert; der Typ richtet sich nach STANDARD
     EINFACH = ("darstellung", "grimdark_siegel", "tooltips", "status_liste", "cover", "cover_kopf_hoehe", "tooltip_verzoegerung",
                "navi_ausgeklappt", "start_ordner", "start_bereich", "sicherungsordner", "sicherungen_anzahl",

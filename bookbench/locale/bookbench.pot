@@ -39,7 +39,7 @@ msgstr ""
 msgid "Recently opened"
 msgstr ""
 
-#: app.py:245 app.py:402 area_stats.py:352
+#: app.py:245 app.py:402 area_stats.py:354
 msgid "Reload"
 msgstr ""
 
@@ -47,7 +47,7 @@ msgstr ""
 msgid "Close library"
 msgstr ""
 
-#: app.py:248 app.py:403 app.py:686 app.py:717
+#: app.py:248 app.py:403 app.py:686 app.py:717 app.py:1100
 msgid "Save"
 msgstr ""
 
@@ -75,7 +75,7 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: app.py:266 area_chapters.py:151 area_collections.py:247 area_collections.py:295 area_dictionary.py:542 area_dictionary.py:573
+#: app.py:266 app.py:1101 area_chapters.py:151 area_collections.py:247 area_collections.py:295 area_dictionary.py:542
 msgid "Apply"
 msgstr ""
 
@@ -191,7 +191,7 @@ msgstr ""
 msgid "Library columns"
 msgstr ""
 
-#: app.py:324 app.py:325 app.py:405 help.py:32 settings.py:108
+#: app.py:324 app.py:325 app.py:405 app.py:1101 help.py:32 settings.py:108
 msgid "Help"
 msgstr ""
 
@@ -223,7 +223,7 @@ msgstr ""
 msgid "Area toolbar"
 msgstr ""
 
-#: app.py:401 area_dictionary.py:1415
+#: app.py:401 app.py:1102 area_dictionary.py:1415
 msgid "Open"
 msgstr ""
 
@@ -427,12 +427,64 @@ msgid_plural "{n} books have unsaved changes. Quit anyway?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:1108
-msgid "books folder to open"
+#: app.py:1099 area_dictionary.py:1515
+msgid "OK"
 msgstr ""
 
-#: app_books.py:43
+#: app.py:1099 area_dictionary.py:417 area_dictionary.py:1419 area_dictionary.py:1519 cover_panel.py:536 settings.py:116
+msgid "Cancel"
+msgstr ""
+
+#: app.py:1099
+msgid "Yes"
+msgstr ""
+
+#: app.py:1100
+msgid "No"
+msgstr ""
+
+#: app.py:1100 area_dictionary.py:544 area_dictionary.py:574 area_metadata.py:455 area_metadata.py:817 area_preview.py:477
+msgid "Discard"
+msgstr ""
+
+#: app.py:1101 blurb_compare_window.py:148 calibre_import.py:125 cleaner_window.py:68 duplicates_window.py:76 epub_check_window.py:81
+msgid "Close"
+msgstr ""
+
+#: app.py:1102 settings.py:954 settings.py:1003
+msgid "Reset"
+msgstr ""
+
+#: app.py:1103
+msgid "Restore defaults"
+msgstr ""
+
+#: app.py:1103
+msgid "Retry"
+msgstr ""
+
+#: app.py:1104 app_books.py:43
 msgid "Ignore"
+msgstr ""
+
+#: app.py:1104
+msgid "Abort"
+msgstr ""
+
+#: app.py:1105
+msgid "Yes to all"
+msgstr ""
+
+#: app.py:1105
+msgid "No to all"
+msgstr ""
+
+#: app.py:1106
+msgid "Save all"
+msgstr ""
+
+#: app.py:1150
+msgid "books folder to open"
 msgstr ""
 
 #: app_books.py:44
@@ -537,7 +589,7 @@ msgstr[1] ""
 msgid "All books have a blurb."
 msgstr ""
 
-#: app_books.py:293 blurb_panel.py:39 cover_panel.py:139 cover_panel.py:204
+#: app_books.py:293 blurb_panel.py:39 cover_panel.py:160 cover_panel.py:225
 msgid "Look up"
 msgstr ""
 
@@ -754,7 +806,7 @@ msgstr ""
 msgid "Entry"
 msgstr ""
 
-#: area_chapters.py:119 area_dictionary.py:546 bulk_edit.py:49 cover_panel.py:175 rename_window.py:85 workbench_bookends.py:340
+#: area_chapters.py:119 area_dictionary.py:546 bulk_edit.py:49 cover_panel.py:196 rename_window.py:85 workbench_bookends.py:340
 msgid "New"
 msgstr ""
 
@@ -1777,10 +1829,6 @@ msgstr ""
 msgid "Output:"
 msgstr ""
 
-#: area_dictionary.py:417 area_dictionary.py:1419 area_dictionary.py:1519 cover_panel.py:505 settings.py:116 settings.py:1133
-msgid "Cancel"
-msgstr ""
-
 #: area_dictionary.py:441
 msgid "Folder:"
 msgstr ""
@@ -1849,10 +1897,6 @@ msgstr ""
 
 #: area_dictionary.py:543
 msgid "Apply the entry (Ctrl+Enter); it goes into the dictionary with Build"
-msgstr ""
-
-#: area_dictionary.py:544 area_dictionary.py:574 area_metadata.py:455 area_metadata.py:817 area_preview.py:477
-msgid "Discard"
 msgstr ""
 
 #: area_dictionary.py:544
@@ -2371,10 +2415,6 @@ msgstr ""
 
 #: area_dictionary.py:1515
 msgid "Create"
-msgstr ""
-
-#: area_dictionary.py:1515
-msgid "OK"
 msgstr ""
 
 #: area_dictionary.py:1553
@@ -3379,7 +3419,7 @@ msgstr ""
 msgid "Applied, not yet saved (Ctrl+S)."
 msgstr ""
 
-#: area_metadata.py:722 area_metadata.py:837 area_metadata.py:943 blurb_panel.py:107 cover_panel.py:214
+#: area_metadata.py:722 area_metadata.py:837 area_metadata.py:943 blurb_panel.py:107 cover_panel.py:235
 msgid "Choose a book in the Metadata area first."
 msgstr ""
 
@@ -4148,21 +4188,21 @@ msgstr ""
 msgid "Current streak"
 msgstr ""
 
-#: area_stats.py:353
+#: area_stats.py:355
 msgid ""
 "Read the statistics again (from the e-reader, or as remembered in the "
 "library)"
 msgstr ""
 
-#: area_stats.py:389
+#: area_stats.py:391
 msgid "Reading statistics …"
 msgstr ""
 
-#: area_stats.py:448
+#: area_stats.py:450
 msgid "Open a folder first."
 msgstr ""
 
-#: area_stats.py:450
+#: area_stats.py:452
 msgid ""
 "No reading statistics for this folder. Bookbench reads them from KOReader's "
 "statistics plugin: open the e-reader itself, or a library on this computer "
@@ -4170,47 +4210,47 @@ msgid ""
 "is connected)."
 msgstr ""
 
-#: area_stats.py:455
+#: area_stats.py:457
 msgid ""
 "KOReader has not recorded any reading yet. The statistics plugin must be on "
 "(KOReader: Tools > Reading statistics)."
 msgstr ""
 
-#: area_stats.py:460
+#: area_stats.py:462
 msgid "As of {stand} ({reader})"
 msgstr ""
 
-#: area_stats.py:461
+#: area_stats.py:463
 msgid "As of {stand}"
 msgstr ""
 
-#: area_stats.py:463
+#: area_stats.py:465
 msgid "Read from the e-reader"
 msgstr ""
 
-#: area_stats.py:486
+#: area_stats.py:488
 msgid "Selected: {wahl} - click again or press Esc for the whole period."
 msgstr ""
 
-#: area_stats.py:490
+#: area_stats.py:492
 msgid "Click a bar to see only that year, double-click for its months."
 msgstr ""
 
-#: area_stats.py:491
+#: area_stats.py:493
 msgid "Click a bar to see only that month, double-click for its days."
 msgstr ""
 
-#: area_stats.py:492
+#: area_stats.py:494
 msgid "Click a day to see only that day."
 msgstr ""
 
-#: area_stats.py:495
+#: area_stats.py:497
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_stats.py:531
+#: area_stats.py:533
 msgid "Not in the opened folder (only known from KOReader's statistics)."
 msgstr ""
 
@@ -4218,7 +4258,7 @@ msgstr ""
 msgid "Not yet saved"
 msgstr ""
 
-#: blurb_compare.py:37 cover_panel.py:173 cover_panel.py:488
+#: blurb_compare.py:37 cover_panel.py:194 cover_panel.py:519
 msgid "In the file"
 msgstr ""
 
@@ -4284,10 +4324,6 @@ msgstr ""
 
 #: blurb_compare_window.py:140 import_window.py:26 lookup_window.py:138
 msgid "Skip"
-msgstr ""
-
-#: blurb_compare_window.py:148 calibre_import.py:125 cleaner_window.py:68 duplicates_window.py:76 epub_check_window.py:81 import_window.py:152
-msgid "Close"
 msgstr ""
 
 #: blurb_compare_window.py:157 lookup_window.py:155
@@ -4831,7 +4867,7 @@ msgid ""
 "No cover. “From file …” or “From a book …” sets one, or drop a picture here."
 msgstr ""
 
-#: collection_cover.py:103 collection_cover.py:143 cover_panel.py:138 cover_panel.py:203
+#: collection_cover.py:103 collection_cover.py:143 cover_panel.py:159 cover_panel.py:224
 msgid "From file …"
 msgstr ""
 
@@ -4843,7 +4879,7 @@ msgstr ""
 msgid "The cover of a book of this collection"
 msgstr ""
 
-#: collection_cover.py:108 collection_cover.py:145 cover_panel.py:140 cover_panel.py:205
+#: collection_cover.py:108 collection_cover.py:145 cover_panel.py:161 cover_panel.py:226
 msgid "Export …"
 msgstr ""
 
@@ -4851,11 +4887,11 @@ msgstr ""
 msgid "Remove cover"
 msgstr ""
 
-#: collection_cover.py:132 collection_cover.py:136 cover_panel.py:40 markers.py:177
+#: collection_cover.py:132 collection_cover.py:136 cover_panel.py:42 markers.py:177
 msgid "no cover"
 msgstr ""
 
-#: collection_cover.py:142 cover_panel.py:202
+#: collection_cover.py:142 cover_panel.py:223
 msgid "Show large"
 msgstr ""
 
@@ -4863,7 +4899,7 @@ msgstr ""
 msgid "Cover of the collection"
 msgstr ""
 
-#: collection_cover.py:167 collection_cover.py:185 cover_panel.py:301 workbench_sleep.py:358
+#: collection_cover.py:167 collection_cover.py:185 cover_panel.py:332 workbench_sleep.py:358
 msgid "Images"
 msgstr ""
 
@@ -4871,7 +4907,7 @@ msgstr ""
 msgid "The file could not be read."
 msgstr ""
 
-#: collection_cover.py:184 cover_panel.py:408
+#: collection_cover.py:184 cover_panel.py:439
 msgid "Export cover"
 msgstr ""
 
@@ -4915,112 +4951,112 @@ msgstr ""
 msgid "Add story"
 msgstr ""
 
-#: cover_panel.py:91
+#: cover_panel.py:112
 msgid ""
 "No cover. \"From file\" or \"Look up\" adds one, or drop a picture here."
 msgstr ""
 
-#: cover_panel.py:141
+#: cover_panel.py:162
 msgid "Discard new"
 msgstr ""
 
-#: cover_panel.py:185
+#: cover_panel.py:206
 msgid "In the file: {info}"
 msgstr ""
 
-#: cover_panel.py:188
+#: cover_panel.py:209
 msgid "New: {info} - from {quelle}; applied, not yet saved (Ctrl+S)."
 msgstr ""
 
-#: cover_panel.py:192
+#: cover_panel.py:213
 msgid "⚠ Smaller than {n} px in height (limit in Settings > Covers)."
 msgstr ""
 
-#: cover_panel.py:207
+#: cover_panel.py:228
 msgid "Discard new cover"
 msgstr ""
 
-#: cover_panel.py:226
+#: cover_panel.py:247
 msgid ""
 "the file is {art} inside, not a picture Bookbench can read (JPEG, PNG, GIF, "
 "WebP, AVIF)."
 msgstr ""
 
-#: cover_panel.py:228 cover_panel.py:287
+#: cover_panel.py:249 cover_panel.py:318
 msgid "not a readable image (JPEG, PNG, GIF or WebP)."
 msgstr ""
 
-#: cover_panel.py:237
+#: cover_panel.py:258
 msgid ""
 "the image would have to be converted to {fmt}; that needs Pillow (pip "
 "install pillow)."
 msgstr ""
 
-#: cover_panel.py:241
+#: cover_panel.py:262
 msgid "image could not be read ({fehler})."
 msgstr ""
 
-#: cover_panel.py:267
+#: cover_panel.py:295
 msgid "Picture loaded."
 msgstr ""
 
-#: cover_panel.py:273 cover_panel.py:294 cover_panel.py:310
+#: cover_panel.py:302 cover_panel.py:325 cover_panel.py:341
 msgid "new cover applied, not yet saved (Ctrl+S)."
 msgstr ""
 
-#: cover_panel.py:277
+#: cover_panel.py:307
 msgid ""
-"the link is not a picture (a web page?). Save the picture and drop the "
-"file, or drag the picture itself."
+"the picture could not be loaded from the browser{grund}. Save it and drop "
+"the file, or copy the picture's address and drop that."
 msgstr ""
 
-#: cover_panel.py:279
+#: cover_panel.py:310
 msgid "Loading the picture"
 msgstr ""
 
-#: cover_panel.py:293
+#: cover_panel.py:324
 msgid "dropped picture"
 msgstr ""
 
-#: cover_panel.py:300
+#: cover_panel.py:331
 msgid "Choose the new cover"
 msgstr ""
 
-#: cover_panel.py:321 cover_panel.py:353
+#: cover_panel.py:352 cover_panel.py:384
 msgid "All cover sources are switched off (Settings > Covers)."
 msgstr ""
 
-#: cover_panel.py:331
+#: cover_panel.py:362
 msgid "{n} cover found."
 msgid_plural "{n} covers found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: cover_panel.py:336
+#: cover_panel.py:367
 msgid "no cover found."
 msgstr ""
 
-#: cover_panel.py:342
+#: cover_panel.py:373
 msgid "cover from {quelle} applied, not yet saved (Ctrl+S)."
 msgstr ""
 
-#: cover_panel.py:344
+#: cover_panel.py:375
 msgid "looking for covers …"
 msgstr ""
 
-#: cover_panel.py:345 cover_panel.py:385 help_topics.py:1306 settings.py:59 settings.py:713
+#: cover_panel.py:376 cover_panel.py:416 help_topics.py:1306 settings.py:59 settings.py:713
 msgid "Looking up covers"
 msgstr ""
 
-#: cover_panel.py:350
+#: cover_panel.py:381
 msgid "All books have a cover."
 msgstr ""
 
-#: cover_panel.py:358
+#: cover_panel.py:389
 msgid "All without cover"
 msgstr ""
 
-#: cover_panel.py:358
+#: cover_panel.py:389
 msgid ""
 "{n} book has no cover. For it the largest cover found is taken; check it "
 "afterwards and save with Ctrl+S.\n"
@@ -5034,37 +5070,37 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: cover_panel.py:369
+#: cover_panel.py:400
 msgid "Looking up covers ({i}/{n}): {name} …"
 msgstr ""
 
-#: cover_panel.py:377
+#: cover_panel.py:408
 msgid "Covers: {n} of {gesamt} book found."
 msgid_plural "Covers: {n} of {gesamt} books found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: cover_panel.py:395
+#: cover_panel.py:426
 msgid "new cover discarded."
 msgstr ""
 
-#: cover_panel.py:404
+#: cover_panel.py:435
 msgid "no cover to export."
 msgstr ""
 
-#: cover_panel.py:417
+#: cover_panel.py:448
 msgid "Cover saved: {datei}"
 msgstr ""
 
-#: cover_panel.py:424
+#: cover_panel.py:455
 msgid "no cover."
 msgstr ""
 
-#: cover_panel.py:478
+#: cover_panel.py:509
 msgid "Choose a cover: {name}"
 msgstr ""
 
-#: cover_panel.py:495
+#: cover_panel.py:526
 msgid "Click a cover to choose it, double-click takes it at once."
 msgstr ""
 
@@ -12469,10 +12505,6 @@ msgstr ""
 msgid ""
 "A JSON file, e.g. to take the settings to another computer. It contains the "
 "API keys. Importing replaces the current settings, the language included."
-msgstr ""
-
-#: settings.py:954 settings.py:1003
-msgid "Reset"
 msgstr ""
 
 #: settings.py:955

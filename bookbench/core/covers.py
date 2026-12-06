@@ -161,6 +161,20 @@ def _holen(url, timeout=20):
         return r.read()
 
 
+BROWSER_UA = ("Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0")
+
+
+def holen_wie_browser(url, timeout=20):
+    """Bild, das aus dem Browser hineingezogen wurde (seit 2.8.1): mit Browser-Kennung und Referer der eigenen Seite,
+    weil viele Bildserver (CDNs) andere Programme abweisen (403)."""
+    teile = urllib.parse.urlsplit(url)
+    req = urllib.request.Request(url, headers={
+        "User-Agent": BROWSER_UA, "Accept": "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8,*/*;q=0.5",
+        "Referer": f"{teile.scheme}://{teile.netloc}/"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
 def _json(url):
     return json.loads(_holen(url).decode("utf-8"))
 

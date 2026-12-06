@@ -330,6 +330,8 @@ class StatistikBereich(Bereich):
         breiten = self.app.e.get("statistik_spalten") or {}
         for i, (k, __, std) in enumerate(SPALTEN):
             t.setColumnWidth(i, int(breiten.get(k, std)))
+        # letzte Spalte (Restzeit, rechtsbündig) nicht strecken - sonst klebt der Wert am rechten Rand
+        t.header().setStretchLastSection(False)
         t.header().sectionResized.connect(self._breite_gezogen)
         t.itemDoubleClicked.connect(lambda it, __: self._oeffnen(it))
         oeffnen = QAction(t)

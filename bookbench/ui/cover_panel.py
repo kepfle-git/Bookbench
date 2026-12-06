@@ -14,6 +14,8 @@ Ein neues Cover ist wie ein übernommener Text: gelb, bis gespeichert wird (Strg
 wird beim Einsetzen ins Format des vorhandenen Covers gebracht (core/covers, dafür braucht es Pillow);
 angezeigt wird alles über Qt (JPEG auch ohne Pillow).
 """
+import html
+import re
 from pathlib import Path
 
 from PySide6.QtCore import QRect, QSize, Qt
@@ -47,6 +49,22 @@ def pixmap(daten):
     return pm if daten and pm.loadFromData(daten) else None
 
 
+_IMG_SRC = re.compile(r"""<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']""", re.I)
+
+
+def _bild_links(md):
+    """http(s)-Adressen, die ein hineingezogenes Bild aus dem Browser sein können (seit 2.8.1), in dieser Reihenfolge:
+    das src des Bildes im mitgezogenen HTML (bei einem verlinkten Bild ist die URL-Liste nur die Link-Seite), die
+    URL-Liste, ein Link als reiner Text."""
+    links = []
+    if md.hasHtml():
+        links += [html.unescape(s) for s in _IMG_SRC.findall(md.html())]
+    links += [u.toString() for u in md.urls() if u.scheme() in ("http", "https")]
+    if md.hasText():
+        links += [z.strip() for z in md.text().splitlines() if z.strip().startswith(("http://", "https://"))]
+    return list(dict.fromkeys(x for x in links if x.startswith(("http://", "https://"))))
+
+
 class _Flaeche(QWidget):
     """Zeichnet das Cover der Datei und ggf. das neue, eingepasst in die Fläche."""
 
@@ -64,8 +82,11 @@ class _Flaeche(QWidget):
 
     def dragEnterEvent(self, ev):
         md = ev.mimeData()
-        if self.tafel.bereich.buch is not None and (md.hasImage() or md.hasUrls()):
+        if self.tafel.bereich.buch is not None and (md.hasImage() or md.hasUrls() or _bild_links(md)):
             ev.acceptProposedAction()
+
+    def dragMoveEvent(self, ev):
+        ev.acceptProposedAction()
 
     def dropEvent(self, ev):
         self.tafel.abgelegt(ev.mimeData())
@@ -256,26 +277,36 @@ class CoverTafel(QWidget):
         lokal = [u.toLocalFile() for u in md.urls() if u.isLocalFile()]
         if lokal:
             return self.aus_datei(lokal[0])
-        netz = [u.toString() for u in md.urls() if u.scheme() in ("http", "https")]
+        netz = _bild_links(md)
         bild = md.imageData() if md.hasImage() else None     # gleich kopieren: md lebt nur während des Ablegens
         if netz:
-            url = netz[0]
             ergebnis = {}
 
             def arbeit():
-                ergebnis["daten"] = kc._holen(url)
-                return _("Picture loaded.")
+                # der Reihe nach probieren; Fehler (403 o. Ä.) nicht als Abbruch, sondern weiter zur nächsten Adresse
+                for url in netz[:4]:
+                    try:
+                        daten = kc.holen_wie_browser(url)
+                    except Exception as e:
+                        ergebnis["fehler"] = str(e)
+                        continue
+                    if daten and kc.lesbar_machen(daten) is not None:     # auch AVIF/HEIC (Umwandlung in einsetzen)
+                        ergebnis["daten"], ergebnis["url"] = daten, url
+                        return _("Picture loaded.")
+                return ""
 
             def nachher():
                 daten = ergebnis.get("daten")
-                if daten and kc.bild_info(daten):
-                    if self.einsetzen(b, daten, url):
+                if daten:
+                    if self.einsetzen(b, daten, ergebnis["url"]):
                         self.app.status.set(f"{b.name}: " + _("new cover applied, not yet saved (Ctrl+S)."))
                 elif bild is not None:
                     self._bilddaten(b, bild)
                 else:
-                    self.app.status.set(f"{b.name}: " + _("the link is not a picture (a web page?). Save the "
-                                                          "picture and drop the file, or drag the picture itself."))
+                    grund = (" (" + ergebnis["fehler"] + ")") if ergebnis.get("fehler") else ""
+                    self.app.status.set(f"{b.name}: " + _("the picture could not be loaded from the browser{grund}. "
+                                                          "Save it and drop the file, or copy the picture's address "
+                                                          "and drop that.").format(grund=grund))
             self.app.hintergrund(_("Loading the picture"), arbeit, nachher=nachher)
             return
         if bild is not None:

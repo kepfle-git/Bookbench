@@ -28,8 +28,8 @@ from bookbench import i18n
 
 from PySide6.QtCore import QEvent, QLibraryInfo, QLocale, QObject, QSize, Qt, QTimer, QTranslator
 from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence, QShortcut
-from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QMainWindow, QMenu, QMessageBox, QPushButton,
-                               QSizePolicy, QStackedWidget, QToolBar, QToolButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QDialogButtonBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow,
+                               QMenu, QMessageBox, QPushButton, QSizePolicy, QStackedWidget, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 from bookbench.core import book_collections as kbc
 from bookbench.core import blurbs
@@ -1079,6 +1079,7 @@ _uebersetzer = {}
 
 def qt_uebersetzung(app):
     """Qt-eigene Texte (OK, Abbrechen, Ja/Nein, Dateidialog) in der Sprache von Bookbench."""
+    _vorgabe_texte.clear()                            # Vorgabetexte der Standardknöpfe neu ermitteln
     alt = _uebersetzer.pop("qt", None)
     if alt is not None:
         app.removeTranslator(alt)
@@ -1091,6 +1092,46 @@ def qt_uebersetzung(app):
         _uebersetzer["qt"] = t
 
 
+# Standardknöpfe (seit 2.8.1): unter KDE liefert das Plasma-Plattform-Theme ihre Texte in der Systemsprache, an jedem
+# QTranslator vorbei - Bookbench auf Englisch zeigte „Abbrechen“. Darum hier selbst beschriften, in der Sprache von
+# Bookbench. Nur Knöpfe, die noch den Vorgabetext tragen; eigene Beschriftungen (setText) bleiben.
+_KNOPF_TEXTE = {
+    QDialogButtonBox.Ok: N_("OK"), QDialogButtonBox.Cancel: N_("Cancel"), QDialogButtonBox.Yes: N_("Yes"),
+    QDialogButtonBox.No: N_("No"), QDialogButtonBox.Save: N_("Save"), QDialogButtonBox.Discard: N_("Discard"),
+    QDialogButtonBox.Close: N_("Close"), QDialogButtonBox.Apply: N_("Apply"), QDialogButtonBox.Help: N_("Help"),
+    QDialogButtonBox.Open: N_("Open"), QDialogButtonBox.Reset: N_("Reset"),
+    QDialogButtonBox.RestoreDefaults: N_("Restore defaults"), QDialogButtonBox.Retry: N_("Retry"),
+    QDialogButtonBox.Ignore: N_("Ignore"), QDialogButtonBox.Abort: N_("Abort"),
+    QDialogButtonBox.YesToAll: N_("Yes to all"), QDialogButtonBox.NoToAll: N_("No to all"),
+    QDialogButtonBox.SaveAll: N_("Save all"),
+}
+_vorgabe_texte = {}
+
+
+def _vorgabe_text(sb):
+    """Text, den Qt bzw. das Plattform-Theme einem Standardknopf gibt (einmal ermittelt)."""
+    if sb not in _vorgabe_texte:
+        box = QDialogButtonBox(sb)
+        _vorgabe_texte[sb] = box.button(sb).text()
+        box.deleteLater()
+    return _vorgabe_texte[sb]
+
+
+class _KnopfTexte(QObject):
+    def eventFilter(self, obj, ev):
+        if ev.type() == QEvent.Show and isinstance(obj, QDialogButtonBox) and not isinstance(obj.window(), QFileDialog):
+            for k in obj.buttons():
+                sb = obj.standardButton(k)
+                if sb in _KNOPF_TEXTE and k.text() in (_vorgabe_text(sb), k.property("bookbench_text")):
+                    text = _(_KNOPF_TEXTE[sb])
+                    k.setText(text)
+                    k.setProperty("bookbench_text", text)     # beim Sprachwechsel wieder erkannt
+        return False
+
+
+_knopf_filter = _KnopfTexte()
+
+
 def anwendung(argv=None):
     """QApplication mit Name, Übersetzung und Hilfsthread-Boten (auch für Tests)."""
     app = QApplication.instance() or QApplication(argv if argv is not None else sys.argv[:1])
@@ -1100,6 +1141,7 @@ def anwendung(argv=None):
     theme.merken_beim_start(app)
     threads.einrichten()
     qt_uebersetzung(app)
+    app.installEventFilter(_knopf_filter)
     return app
 
 

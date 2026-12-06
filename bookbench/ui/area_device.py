@@ -239,6 +239,7 @@ class EReaderBereich(AbgleichTeil, Bereich):
     def beim_zeigen(self):
         if self.seite is not None:
             self.anzeigen()
+        self.abgleich_auffrischen()
 
     def beenden(self):
         self.takt.stop()
@@ -734,14 +735,15 @@ class EReaderBereich(AbgleichTeil, Bereich):
         if dialogs.nochmal(self.app, _("Eject"), text):
             self.auswerfen(nochmal=True)
 
-    def vermerken(self, pfad):
-        """Die Oberfläche hat etwas unter pfad gespeichert - liegt das auf dem Gerät?"""
+    def vermerken(self, pfad, gespeichert=False):
+        """Die Oberfläche hat etwas unter pfad gespeichert - liegt das auf dem Gerät? gespeichert: Bücher mit
+        Strg+S gespeichert (dann bei „Ungefährliches gleich“ auch abgleichen)."""
         try:
             if self.wurzel and Path(pfad).resolve().is_relative_to(Path(self.wurzel).resolve()):
                 self.geschrieben = True
         except (OSError, ValueError):
             pass
-        self.abgleich_nach_speichern(pfad)
+        self.abgleich_nach_speichern(pfad, gespeichert=gespeichert)
 
     def schliessen_ok(self):
         """Erinnerung ans Auswerfen beim Beenden. False: nicht beenden."""

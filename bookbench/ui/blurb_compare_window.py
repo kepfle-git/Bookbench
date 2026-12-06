@@ -436,6 +436,11 @@ class VergleichFenster(QDialog):
             return
         text = self.ergebnis.toPlainText().strip()
         aktuell = km.klappentext_aktuell(b).strip()
+        if not text and not aktuell and self.aktuelle() is not None:
+            # Buch ohne Klappentext, Ergebnis leer, eine Fassung gewählt: die nehmen (seit 2.8-beta4; Befund: erst
+            # Doppelklick, dann Übernehmen nötig)
+            self.nehmen()
+            text = self.ergebnis.toPlainText().strip()
         if text == aktuell:
             self.app.status.set(f"{b.name}: " + _("blurb unchanged."))
         else:

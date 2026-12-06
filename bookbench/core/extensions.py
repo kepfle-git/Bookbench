@@ -78,6 +78,7 @@ class Erweiterung:
     eigen: bool = False       # Bookbenchs eigener Patch
     fehlt: bool = False       # eigener Patch, an diesem Ort nicht installiert (seit 2.7-beta2)
     stufe: str = ""           # Patch: erste Ziffer (KOReaders Gruppen: 0 sehr früh … 8 beim Beenden)
+    anders: str = ""          # seit 2.8-beta4: am anderen Ort anders - "neuer_dort", "aelter_dort", "anders"
 
     @property
     def schluessel(self):
@@ -188,6 +189,51 @@ def bestand(ko, ort):
     return erg
 
 
+def _abdruck(e):
+    """(Inhalt-Prüfsumme, jüngste Änderungszeit) einer Erweiterung; Plugin: alle Dateien des Ordners."""
+    import hashlib
+    h, zeit = hashlib.sha1(), 0.0
+    dateien = [e.pfad] if e.pfad.is_file() else sorted(
+        (p for p in e.pfad.rglob("*") if p.is_file() and "__pycache__" not in p.parts),
+        key=lambda p: p.relative_to(e.pfad).as_posix())
+    for p in dateien:
+        try:
+            if p != e.pfad:
+                h.update(p.relative_to(e.pfad).as_posix().encode("utf-8") + b"\0")
+            h.update(p.read_bytes())
+            zeit = max(zeit, p.stat().st_mtime)
+        except OSError:
+            pass
+    return h.hexdigest(), zeit
+
+
+def orte_vergleichen(liste):
+    """Gleiche Erweiterung auf dem E-Reader und im KOReader-Profil mit anderem Inhalt: e.anders setzen (seit
+    2.8-beta4; Befund: Bookends war auf dem Reader aktuell, im Profil alt). Welche Seite neuer ist: Version aus
+    _meta.lua, sonst die jüngste Änderungszeit der Dateien."""
+    from bookbench.core import updater as ku
+    je = {}
+    for e in liste:
+        e.anders = ""
+        if not e.fehlt:
+            je.setdefault(e.schluessel, []).append(e)
+    for paar in je.values():
+        if len(paar) != 2 or {x.ort for x in paar} != {"reader", "profil"}:
+            continue
+        a, b = paar
+        (ha, za), (hb, zb) = _abdruck(a), _abdruck(b)
+        if ha == hb:
+            continue
+        if a.version and b.version and ku.version_tupel(a.version) and not ku.gleich(a.version, b.version):
+            a_neuer = ku.neuer(a.version, b.version)
+        elif abs(za - zb) > 2:
+            a_neuer = za > zb
+        else:
+            a.anders = b.anders = "anders"
+            continue
+        a.anders, b.anders = ("aelter_dort", "neuer_dort") if a_neuer else ("neuer_dort", "aelter_dort")
+
+
 def zaehlen_updates(liste):
     return sum(1 for e in liste if e.stand() == "update" and not e.fehlt)
 
@@ -249,6 +295,7 @@ class Pruefer:
         self.token = token or ""
         self._stand = {}
         self._baum = {}
+        self._ohne = {}
         self._contrib = None
 
     def stand_fuer(self, repo):
@@ -274,6 +321,25 @@ class Pruefer:
             d = gh.json_holen(f"repos/{repo}/git/trees/{ref}?recursive=1", self.token)
             self._baum[k] = {x["path"]: x["sha"] for x in d.get("tree") or [] if x.get("type") == "blob"}
         return self._baum[k]
+
+    def ohne_archiv(self, repo, ref):
+        """export-ignore-Muster aus der .gitattributes des Repos: diese Dateien fehlen in Release-Zips und im
+        Download (codeload = git archive), also auch im installierten Plugin (seit 2.8-beta4; Befund: Bookshelf
+        meldete bei jedem Anstecken ein Update, weil tests/, tools/ … „fehlten“)."""
+        k = (repo, ref)
+        if k not in self._ohne:
+            muster = []
+            if ".gitattributes" in self.baum(repo, ref):
+                try:
+                    text = gh.datei_holen(f"{gh.RAW}/{repo}/{ref}/.gitattributes").decode("utf-8", "replace")
+                except gh.GitHubFehler:
+                    text = ""
+                for z in text.splitlines():
+                    teile = z.split("#", 1)[0].split()
+                    if len(teile) >= 2 and "export-ignore" in teile[1:]:
+                        muster.append(teile[0])
+            self._ohne[k] = muster
+        return self._ohne[k]
 
     def contrib(self):
         """{Pluginname: "owner/repo"} aus koreader/contrib (.gitmodules)."""
@@ -399,7 +465,8 @@ class Pruefer:
         else:
             vorne = (q.get("pfad") or "").rstrip("/")
             vorne = vorne + "/" if vorne else ""
-            entfernt = {p[len(vorne):]: s for p, s in baum.items() if p.startswith(vorne)}
+            ohne = self.ohne_archiv(q["repo"], ref)
+            entfernt = {p[len(vorne):]: s for p, s in baum.items() if p.startswith(vorne) and not _ignoriert(p, ohne)}
             if "_meta.lua" not in entfernt:
                 q.update(stand="fehler", fehler="missing")
                 dateien = []
@@ -414,6 +481,28 @@ class Pruefer:
         q.update(ref=ref, art=art if not q.get("zweig") else "zweig", geprueft=int(time.time()), dateien=dateien)
         _speichern(e)
         return q["stand"]
+
+
+def _ignoriert(pfad, muster):
+    """Passt pfad (vom Repo aus) auf ein export-ignore-Muster? Wie git: „ordner/“ = alles darunter, Muster mit „/“
+    vom Repo aus, sonst der Dateiname (oder ein Ordner) auf jeder Ebene."""
+    import fnmatch
+    teile = pfad.split("/")
+    for m in muster:
+        m = m.lstrip("/") if m.startswith("/") else m
+        if m.endswith("/"):
+            m = m.rstrip("/")
+            if "/" in m:
+                if any(fnmatch.fnmatch("/".join(teile[:k]), m) for k in range(1, len(teile))):
+                    return True
+            elif any(fnmatch.fnmatch(x, m) for x in teile[:-1]):
+                return True
+        elif "/" in m:
+            if fnmatch.fnmatch(pfad, m) or pfad.startswith(m + "/"):
+                return True
+        elif any(fnmatch.fnmatch(x, m) for x in teile):
+            return True
+    return False
 
 
 # ------------------------------------------------------------------------------- Ändern

@@ -36,7 +36,7 @@ class BibliothekModell(QAbstractTableModel):
         self.bereich = bereich
         self.app = bereich.app
         self.zeilen = []
-        self.kennungen = ["status"] + [c for c, __, __ in listing.SPALTEN]
+        self.kennungen = ["status"] + [c for c, __, __ in listing.spalten(self.app.e)]
 
     def rowCount(self, eltern=QModelIndex()):
         return 0 if eltern.isValid() else len(self.zeilen)
@@ -49,7 +49,7 @@ class BibliothekModell(QAbstractTableModel):
             return None
         if abschnitt == 0:
             return _("Status")
-        return _(listing.SPALTEN[abschnitt - 1][1])
+        return listing.spalte_name(self.app.e, self.kennungen[abschnitt])
 
     def marken(self, b):
         return [m for m in km.sortiert(km.bibliothek(b, self.app.e)) if km.sichtbar(self.app.e, "tabelle", m[0])]
@@ -83,12 +83,16 @@ class BibliothekModell(QAbstractTableModel):
     def neu(self):
         """Filtern und sortieren nach den Einstellungen; Auswahl bleibt (Bereich merkt das Buch)."""
         spalte, rueck = self.app.e.get("sortierung") or ["reihe", False]
-        if spalte not in self.kennungen:
+        neu_k = ["status"] + [c for c, __, __ in listing.spalten(self.app.e)]
+        geaendert = neu_k != self.kennungen          # eigene Felder in den Einstellungen geändert (2.8-beta4)
+        if spalte not in neu_k:
             spalte = "reihe"
         self.beginResetModel()
+        self.kennungen = neu_k
         self.zeilen = [b for b in listing.sortiert(self.app.buecher, spalte, bool(rueck), self.app.e)
                        if self.bereich.passt(b)]
         self.endResetModel()
+        return geaendert
 
     def zeile_von(self, b):
         try:
@@ -121,7 +125,7 @@ class BibliothekBereich(Bereich):
         super().__init__(app)
         self.such, self.filter_kennung, self.buch = "", "alle", None
         self.modell = BibliothekModell(self)
-        self.std = {c: w for c, __, w in listing.SPALTEN}
+        self.std = {c: w for c, __, w in listing.spalten(self.app.e)}
 
     # ================================================================ Aufbau
     def bauen(self):
@@ -209,10 +213,12 @@ class BibliothekBereich(Bereich):
         return w
 
     def werkzeug(self):
+        erg = [("pruefen", _("Apply all"), lambda: self.app.entwuerfe_uebernehmen(),      # seit 2.8-beta4
+                _("Apply the changes of all books being edited (red dot): chapters, metadata, blurbs"))]
         if self.app.e.get("calibre_an", True):
-            return [("uebernehmen", _("Series and blurbs from Calibre"), self.app.calibre_uebernehmen,
-                     _("Take series, number and blurb from metadata.calibre where the EPUB lacks them"))]
-        return []
+            erg.append(("uebernehmen", _("Series and blurbs from Calibre"), self.app.calibre_uebernehmen,
+                        _("Take series, number and blurb from metadata.calibre where the EPUB lacks them")))
+        return erg
 
     MARKEN_FILTER = {"unlesbar": "unlesbar", "epub": "epub", "ungespeichert": "geaendert"}
 
@@ -275,7 +281,8 @@ class BibliothekBereich(Bereich):
         if b is not None and b not in self.app.buecher:
             b = next((x for x in self.app.buecher if x.schluessel == b.schluessel), None)
         self._intern = True
-        self.modell.neu()
+        if self.modell.neu():                          # Spalten dazu/weg: Breiten, Reihenfolge, Sichtbarkeit neu
+            self._spalten_anwenden()
         self._status_breite()
         self._intern = False
         self.buch = None
@@ -384,24 +391,25 @@ class BibliothekBereich(Bereich):
     # ================================================================ Spalten
     def sichtbar(self):
         reihe = self.app.e.get("spalten_reihe")
-        alle = [c for c, __, __ in listing.SPALTEN]
+        alle = [c for c, __, __ in listing.spalten(self.app.e)]
         if not reihe:
-            return [c for c in alle if c not in listing.SPALTEN_AUS]
+            return [c for c in alle if c not in listing.SPALTEN_AUS and not c.startswith("#")]
         erg = [c for c in reihe if c in alle]
-        return erg or [c for c in alle if c not in listing.SPALTEN_AUS]
+        return erg or [c for c in alle if c not in listing.SPALTEN_AUS and not c.startswith("#")]
 
     def status_an(self):
         return bool(self.app.e.get("status_spalte", True))
 
     def _spalten_anwenden(self):
         k, kenn = self.kopf, self.modell.kennungen
+        self.std = {c: w for c, __, w in listing.spalten(self.app.e)}
         breiten = self.app.e.get("spalten") or {}
         reihe = self.sichtbar()
         for i, c in enumerate(kenn[1:], 1):
             try:
-                w = max(MINDEST, int(breiten.get(c, self.std[c])))
+                w = max(MINDEST, int(breiten.get(c, self.std.get(c, 140))))
             except (TypeError, ValueError):
-                w = self.std[c]
+                w = self.std.get(c, 140)
             k.resizeSection(i, w)
             k.setSectionHidden(i, c not in reihe)
         # Reihenfolge: Status vorn, dann die sichtbaren in ihrer Reihenfolge, dann die ausgeblendeten
@@ -488,7 +496,7 @@ class BibliothekBereich(Bereich):
                 return
             reihe.remove(spalte)
         else:
-            alle = [c for c, __, __ in listing.SPALTEN]
+            alle = [c for c, __, __ in listing.spalten(self.app.e)]
             vorher = alle[:alle.index(spalte)]
             pos = max((reihe.index(c) + 1 for c in vorher if c in reihe), default=0)
             reihe.insert(pos, spalte)
@@ -535,7 +543,7 @@ class BibliothekBereich(Bereich):
         """Kopf-Kontextmenü (spalte = Spalte unter der Maus) bzw. Ansicht > Spalten der Bibliothek."""
         m.clear()
         reihe = self.sichtbar()
-        namen = {c: _(t) for c, t, __ in listing.SPALTEN}
+        namen = {c: listing.spalte_name(self.app.e, c) for c, __, __ in listing.spalten(self.app.e)}
         if spalte in reihe:
             i = reihe.index(spalte)
             name = namen[spalte]
@@ -552,7 +560,9 @@ class BibliothekBereich(Bereich):
         a = m.addAction(_("Status"), self.status_umschalten)
         a.setCheckable(True)
         a.setChecked(self.status_an())
-        for c, __, __ in listing.SPALTEN:
+        for c, __, __ in listing.spalten(self.app.e):
+            if c.startswith("#") and c == listing.spalten(self.app.e)[len(listing.SPALTEN)][0]:
+                m.addSeparator()                      # eigene Felder abgesetzt
             a = m.addAction(namen[c], lambda c=c: self.umschalten(c))
             a.setCheckable(True)
             a.setChecked(c in reihe)

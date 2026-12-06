@@ -6,7 +6,9 @@ Keine Oberfläche; Lesen und Schreiben im EPUB steckt in kobo_daten.
   bild_info(daten)                (Breite, Höhe, Format) aus dem Dateikopf, ohne Pillow
   vorbereiten(daten, format, …)   Bild ins Zielformat bringen, ggf. verkleinern (Pillow)
   nachschlagen(titel, autor, isbn, quellen)
-                                  Kandidaten von Open Library und Google Books (kostenlos)
+                                  Kandidaten von Open Library, Google Books und Apple Books (iTunes-Suche, seit
+                                  2.8-beta4; die Google-Bildersuche geht nicht: Google verlangt JavaScript),
+                                  dazu Lexicanum, wenn Seitennamen übergeben werden (2.8-beta4, zum Ausprobieren)
 
 Format im EPUB: Ein vorhandenes Cover wird im selben Format und unter demselben Namen
 ersetzt (JPEG bleibt JPEG). So bleiben Manifest und eine Titelseite, die das Bild zeigt,
@@ -23,6 +25,9 @@ from bookbench.core import blurbs
 OL_COVERS = "https://covers.openlibrary.org"
 OL = "https://openlibrary.org"
 GOOGLE = "https://www.googleapis.com/books/v1/volumes"
+APPLE = "https://itunes.apple.com"
+LEXICANUM_API = "https://wh40k.lexicanum.com/mediawiki/api.php"
+_KEIN_COVER = ("icon", "symbol", "logo", "aquila", "stub", "flag", "banner")
 MEDIENTYP = {"jpeg": "image/jpeg", "png": "image/png", "gif": "image/gif", "webp": "image/webp"}
 ENDUNG = {"jpeg": "jpg", "png": "png", "gif": "gif", "webp": "webp"}
 MIN_HOEHE = 300            # kleinere Kandidaten sind Vorschaubildchen, nicht brauchbar
@@ -58,7 +63,10 @@ def bild_info(daten):
                     i += 1
                     continue
                 marke = daten[i + 1]
-                if marke in (0xD8, 0x01) or 0xD0 <= marke <= 0xD7:
+                if marke == 0xFF:                       # Füllbyte vor der Marke (erlaubt; seit 2.8-beta4)
+                    i += 1
+                    continue
+                if marke in (0xD8, 0x01, 0x00) or 0xD0 <= marke <= 0xD7:
                     i += 2
                     continue
                 laenge = struct.unpack(">H", daten[i + 2:i + 4])[0]
@@ -69,6 +77,42 @@ def bild_info(daten):
     except struct.error:
         return None
     return None
+
+
+def lesbar_machen(daten):
+    """Bild in einem Format, das bild_info nicht kennt (AVIF, HEIC, BMP, TIFF … - Bilder aus dem Netz heißen oft .jpg
+    und sind etwas anderes), über Pillow als PNG; schon lesbare Bilder unverändert; None, wenn auch Pillow nicht
+    kann (seit 2.8-beta4)."""
+    if bild_info(daten):
+        return daten
+    try:
+        from PIL import Image
+        try:
+            import pillow_heif                          # HEIC nur, wenn das Zusatzpaket da ist
+            pillow_heif.register_heif_opener()
+        except ImportError:
+            pass
+        im = Image.open(io.BytesIO(daten))
+        im.load()
+        if im.mode not in ("RGB", "RGBA", "L"):
+            im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
+        aus = io.BytesIO()
+        im.save(aus, "PNG")
+        return aus.getvalue()
+    except Exception:
+        return None
+
+
+def format_name(daten):
+    """Kurzer Name des tatsächlichen Formats aus dem Dateikopf (für Meldungen), sonst ""."""
+    k = daten[:32] if daten else b""
+    if k[4:8] == b"ftyp":
+        marke = k[8:12].decode("ascii", "replace").strip()
+        return {"avif": "AVIF", "avis": "AVIF", "heic": "HEIC", "heix": "HEIC", "mif1": "HEIF"}.get(marke, marke)
+    for kopf, name in ((b"BM", "BMP"), (b"II*\x00", "TIFF"), (b"MM\x00*", "TIFF"), (b"<", "HTML/SVG")):
+        if k.startswith(kopf):
+            return name
+    return ""
 
 
 def hat_pillow():
@@ -124,12 +168,37 @@ def _json(url):
     return json.loads(_holen(url).decode("utf-8"))
 
 
+def platzhalter(daten):
+    """Ersatzbild statt eines Covers? Google Books liefert für Größen, die es nicht gibt, ein graues „image not
+    available“ auf Weiß (seit 2.8-beta4 erkannt; Befund: landete als Cover im Buch). Erkannt als fast nur Grau und
+    überwiegend Weiß. Ohne Pillow: False."""
+    try:
+        from PIL import Image
+        bild = Image.open(io.BytesIO(daten)).convert("RGB").resize((40, 52))
+    except Exception:
+        return False
+    px = list(bild.getdata())
+    bunt = sum(1 for r, g, b in px if max(r, g, b) - min(r, g, b) > 18)
+    weiss = sum(1 for r, g, b in px if min(r, g, b) > 225)
+    return bunt <= len(px) * 0.01 and weiss >= len(px) * 0.7
+
+
+def google_ersatz(url):
+    """Kleinere Google-Fassung zu einer zoom=0-Adresse (nach einem Platzhalter), sonst None."""
+    if "books.google." in url and "zoom=0" in url:
+        return url.replace("zoom=0", "zoom=1")
+    return None
+
+
 def _kandidat(url, quelle):
     """Bild laden und prüfen; None bei Fehler, Platzhalter oder zu klein."""
     try:
         daten = _holen(url)
     except Exception:
         return None
+    if platzhalter(daten):
+        ersatz = google_ersatz(url)
+        return _kandidat(ersatz, quelle) if ersatz else None
     info = bild_info(daten)
     if not info or info[1] < MIN_HOEHE:
         return None
@@ -176,15 +245,90 @@ def _google_urls(titel, autor, isbn, basis):
     return urls
 
 
-def nachschlagen(titel, autor="", isbn="", quellen=("openlibrary", "google"), hoechstens=8):
-    """Kandidaten [{url, quelle, daten, w, h, format}], größte zuerst, ohne doppelte Bilder."""
+def _apple_urls(titel, autor, isbn, basis):
+    """Apple Books über die iTunes-Suche (offiziell, ohne Schlüssel). Die Bildadresse nennt die Größe
+    (…/100x100bb.jpg); Apple rechnet auf Wunsch größer, höchstens bis zur Vorlage."""
+    import re
+    if isbn:
+        adresse = f"{basis}/lookup?" + urllib.parse.urlencode({"isbn": isbn})
+    else:
+        adresse = f"{basis}/search?" + urllib.parse.urlencode(
+            {"term": f"{titel} {autor.split(',')[0]}".strip(), "media": "ebook", "entity": "ebook", "limit": 8})
+    urls = []
+    try:
+        for r in _json(adresse).get("results") or []:
+            bild = r.get("artworkUrl100") or r.get("artworkUrl60") or ""
+            if not bild or (not isbn and titel and not blurbs._titel_passt(titel, r.get("trackName", ""))):
+                continue
+            urls.append(re.sub(r"/\d+x\d+(bb)?\.(jpg|png)$", "/1600x1600bb.jpg", bild))
+    except Exception:
+        pass
+    return urls
+
+
+def _lexicanum_urls(seiten, api, hoechstens=3):
+    """Cover aus Lexicanum-Artikeln (MediaWiki-API): erst das Seitenbild (pageimages), sonst die ersten Bilder des
+    Artikels, die nicht nach Symbol/Wappen aussehen. seiten: Artikelnamen in Vorzugsreihenfolge."""
+    if not seiten:
+        return []
+
+    def frage(p):
+        return _json(f"{api}?" + urllib.parse.urlencode({**p, "format": "json", "formatversion": "2"}))
+    urls = []
+    try:
+        d = frage({"action": "query", "titles": "|".join(seiten[:20]), "prop": "pageimages|images",
+                   "piprop": "original", "imlimit": "max", "redirects": "1"})
+        q = d.get("query") or {}
+        namen = {x.get("from"): x.get("to") for x in (q.get("normalized") or []) + (q.get("redirects") or [])}
+        seiten_d = {s.get("title"): s for s in q.get("pages") or [] if not s.get("missing")}
+        dateien = []
+        for name in seiten:
+            n = name.replace("_", " ")
+            while n in namen and namen[n] != n:
+                n = namen[n]
+            s = seiten_d.get(n)
+            if not s:
+                continue
+            if (s.get("original") or {}).get("source"):
+                urls.append(s["original"]["source"])
+            for bild in s.get("images") or []:
+                titel_b = bild.get("title", "")
+                if titel_b.lower().endswith((".jpg", ".jpeg", ".png", ".webp")) and \
+                        not any(w in titel_b.lower() for w in _KEIN_COVER):
+                    dateien.append(titel_b)
+        if len(urls) < hoechstens and dateien:
+            d = frage({"action": "query", "titles": "|".join(dict.fromkeys(dateien[:10])), "prop": "imageinfo",
+                       "iiprop": "url"})
+            reihe = {s.get("title"): ((s.get("imageinfo") or [{}])[0]).get("url") for s in
+                     (d.get("query") or {}).get("pages") or []}
+            urls += [reihe[f] for f in dict.fromkeys(dateien) if reihe.get(f)]
+    except Exception:
+        pass
+    return list(dict.fromkeys(urls))[:hoechstens]
+
+
+def nachschlagen(titel, autor="", isbn="", quellen=("openlibrary", "google", "apple"), hoechstens=8,
+                 lexicanum=None):
+    """Kandidaten [{url, quelle, daten, w, h, format}], größte zuerst, ohne doppelte Bilder. lexicanum:
+    Artikelnamen (aus dem Lexicanum-Profil, ui/cover_panel.lexicanum_seiten) - dann auch dort nachsehen."""
     urls = []
     if "openlibrary" in quellen:
         urls += [(u, "Open Library") for u in _ol_urls(titel, autor, isbn, OL_COVERS, OL)]
     if "google" in quellen:
         urls += [(u, "Google Books") for u in _google_urls(titel, autor, isbn, GOOGLE)]
+    if lexicanum:
+        urls += [(u, "Lexicanum") for u in _lexicanum_urls(lexicanum, LEXICANUM_API)]
+    if "apple" in quellen:
+        urls += [(u, "Apple Books") for u in _apple_urls(titel, autor, isbn, APPLE)]
+        if isbn and not any(q == "Apple Books" for __, q in urls):       # ISBN unbekannt: über den Titel
+            urls += [(u, "Apple Books") for u in _apple_urls(titel, autor, "", APPLE)]
+    je = {}                                            # reihum aus den Quellen (seit 2.8-beta4), keine verdrängt die anderen
+    for url, quelle in dict.fromkeys(urls):
+        je.setdefault(quelle, []).append((url, quelle))
+    reihum = [x for runde in range(max((len(v) for v in je.values()), default=0))
+              for v in je.values() if runde < len(v) for x in [v[runde]]]
     erg, gesehen = [], set()
-    for url, quelle in list(dict.fromkeys(urls))[:hoechstens * 2]:
+    for url, quelle in reihum[:hoechstens * 2]:
         k = _kandidat(url, quelle)
         if k and k["daten"] not in gesehen:
             gesehen.add(k["daten"])

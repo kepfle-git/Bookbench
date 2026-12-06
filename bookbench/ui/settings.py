@@ -69,10 +69,12 @@ class EinstellungsDialog(QDialog):
                "navi_ausgeklappt", "start_ordner", "start_bereich", "sicherungsordner", "sicherungen_anzahl",
                "max_sub", "caps", "api_key", "modell", "kt_kosten", "kostenlos", "google_key", "kt_min", "kt_max",
                "cover_max_hoehe", "cover_qualitaet", "cover_klein", "cover_openlibrary", "cover_google",
+               "cover_apple", "cover_lexicanum",
                "cover_min_hoehe", "cover_anzahl", "kobo_sicherungen_anzahl", "woerterbuch_quelle",
-               "auswerfen_erinnern", "kobo_suche_sekunden", "kobo_oeffnen", "koreader_pfad", "update_pruefen",
+               "auswerfen_erinnern", "kobo_suche_sekunden", "kobo_oeffnen", "abgleich_anstecken", "speichern_uebernimmt", "koreader_pfad", "update_pruefen",
                "update_vorab", "calibre_an", "buch_oeffnen", "ordnerschema", "einlese_cache", "meta_datum",
-               "nachschlag_sprache", "github_token", "erweiterungen_pruefen")
+               "nachschlag_sprache", "github_token", "erweiterungen_pruefen",
+               "github_auto")
     BEHALTEN = ("ordner", "letzte_ordner", "woerterbuecher", "woerterbuch_aktiv", "fenster", "api_key", "google_key",
                 "github_token",
                 "sprache")
@@ -267,18 +269,25 @@ class EinstellungsDialog(QDialog):
             lab.setMaximumWidth(100)
             g.addWidget(lab, 0, spalte, Qt.AlignBottom | Qt.AlignHCenter)
         n = len(kmk.ORTE)
-        for zeile, k in enumerate(kmk.ORDNUNG, 1):
-            for spalte, (ort, __) in enumerate(kmk.ORTE):
-                if ort != "seitenleiste" and k in kmk.NUR_SEITENLEISTE or ort == "tabelle" and k in kmk.NICHT_TABELLE:
-                    continue
-                cb = QCheckBox()
-                cb.setChecked(k not in (self._marken_aus.get(ort) or []))
-                self.marken[(ort, k)] = cb
-                g.addWidget(cb, zeile, spalte, Qt.AlignCenter)
-            bild = QLabel()
-            bild.setPixmap(mk.bild(k))
-            g.addWidget(bild, zeile, n)
-            g.addWidget(label(_(kmk.NAMEN[k])), zeile, n + 1)
+        zeile = 0
+        for gruppe, kennungen in kmk.GRUPPEN:           # nach Bereichen gruppiert (seit 2.8-beta4)
+            zeile += 1
+            kopf = label(_(gruppe), "abschnitt")
+            kopf.setContentsMargins(0, 8 if zeile > 1 else 2, 0, 1)
+            g.addWidget(kopf, zeile, n, 1, 2)
+            for k in kennungen:
+                zeile += 1
+                for spalte, (ort, __) in enumerate(kmk.ORTE):
+                    if ort != "seitenleiste" and k in kmk.NUR_SEITENLEISTE or ort == "tabelle" and k in kmk.NICHT_TABELLE:
+                        continue
+                    cb = QCheckBox()
+                    cb.setChecked(k not in (self._marken_aus.get(ort) or []))
+                    self.marken[(ort, k)] = cb
+                    g.addWidget(cb, zeile, spalte, Qt.AlignCenter)
+                bild = QLabel()
+                bild.setPixmap(mk.bild(k))
+                g.addWidget(bild, zeile, n)
+                g.addWidget(label(_(kmk.NAMEN[k])), zeile, n + 1)
         g.setColumnStretch(n + 2, 1)
         f.lay.addLayout(g)
         z = f.zeile()
@@ -339,7 +348,17 @@ class EinstellungsDialog(QDialog):
             u.lay.addSpacing(8)
         f.schalter("update_vorab", _("Include pre-releases"),
                    _("Also offers releases marked as pre-release on GitHub (test versions)."), self._w("update_vorab"))
-        f.hinweis(_("The releases come from github.com/{repo}.").format(repo=ku.REPO))
+        k = ku.kanal()
+        if k:                                           # Alpha-Kanal (kanal.json, seit 2.8-beta3)
+            f.hinweis(_("{kanal} channel: releases come from {repos} - the newest wins (set by {datei}; delete "
+                        "that file for the normal channel).").format(kanal=k["name"], repos=", ".join(
+                            "github.com/" + x for x in k["repos"]), datei=k["datei"]))
+        else:
+            f.hinweis(_("The releases come from github.com/{repo}.").format(repo=ku.REPO))
+        if k:                                           # Token bleibt bei den Online-Diensten (Wunsch des Nutzers)
+            f.hinweis(_("For a private repository of the {kanal} channel the GitHub token (Online services) needs "
+                        "read access to it: Fine-grained tokens > Generate new token, only that repository, "
+                        "Contents: Read.").format(kanal=k["name"]))
         f.lay.addSpacing(8)
         f.abschnitt(_("Patches and plugins"))
         f.schalter("erweiterungen_pruefen", _("Check for updates when the e-reader is connected"),
@@ -350,6 +369,7 @@ class EinstellungsDialog(QDialog):
     def _update_jetzt(self):
         e = dict(self.app.e)
         e["update_vorab"] = self.werte.lesen("update_vorab", e.get("update_vorab"))
+        e["github_token"] = self.werte.lesen("github_token", e.get("github_token"))   # schon vor OK (falls geändert)
         self.app.updates.pruefen(von_hand=True, einstellungen=e)
 
     # -- Speichern ---------------------------------------------------------------------
@@ -363,6 +383,9 @@ class EinstellungsDialog(QDialog):
             knopf=(_("Choose …"), lambda: self._ordner_waehlen("sicherungsordner")))
         f.zahl("sicherungen_anzahl", _("Backups per book:"),
                _("The newest ones are kept, older ones are deleted when saving."), self._w("sicherungen_anzahl"), 1, 50)
+        f.schalter("speichern_uebernimmt", _("Save also applies changes not yet applied"),
+                   _("Ctrl+S first applies the books with a red dot (chapters, metadata, blurbs) and saves them too. "
+                     "Off: only applied (yellow) books are saved."), self._w("speichern_uebernimmt"))
         f.zahl("kobo_sicherungen_anzahl", _("Backups of the KOReader settings:"),
                _("Backups made in the E-reader area. This many stay in the KOReader subfolder of the backup "
                  "folder; older ones are deleted. This includes the backup made before each restore."),
@@ -580,6 +603,11 @@ class EinstellungsDialog(QDialog):
                  "With a token: 5,000 an hour. Create one on github.com: Settings > Developer settings > Personal "
                  "access tokens > Tokens (classic) > Generate new token; tick nothing (public repositories need no "
                  "rights). It is only sent to api.github.com."), self._w("github_token"), 46, verdeckt=True)
+        f.schalter("github_auto", _("Extensions: ask GitHub by themselves"),   # seit 2.8-beta4
+                   _("Off: GitHub only when you press a button (Check for updates, Reload catalog, Load README) - "
+                     "no check when the e-reader is connected, the catalog from the last download. Saves the 60 "
+                     "requests an hour that GitHub allows without a token. Also at the top right in Extensions."),
+                   self._w("github_auto"))
 
     def _modelle_laden(self):
         """Modelle über die API abfragen (models.list), im Hilfsthread."""
@@ -689,6 +717,12 @@ class EinstellungsDialog(QDialog):
                    self._w("cover_openlibrary"))
         f.schalter("cover_google", _("Google Books"), _("Free. Usually smaller images. Uses your own Google Books key "
                                                         "if there is one (Online services)."), self._w("cover_google"))
+        f.schalter("cover_apple", _("Apple Books"), _("Free, no key (iTunes search). Often the publisher's cover in "
+                                                      "a large size."), self._w("cover_apple"))
+        f.schalter("cover_lexicanum", _("Lexicanum (trial)"),
+                   _("Only for books the blurb source profile Lexicanum matches (Black Library, Horus Heresy …): the "
+                     "picture of the book's article, found with the profile's page templates. Lexicanum is behind "
+                     "a bot protection that may refuse the request."), self._w("cover_lexicanum"))
         f.abschnitt(_("Which images count"))
         f.zahl("cover_min_hoehe", _("Smallest height (px):"),
                _("Smaller images are left out (preview thumbnails)."), self._w("cover_min_hoehe"), 50, 2000, 10)
@@ -813,6 +847,15 @@ class EinstellungsDialog(QDialog):
             ("auto", _("Open its books (ask if another folder is open)")),
             ("fragen", _("Always ask whether to open its books")),
             ("nie", _("Do nothing (open with Books in the E-reader area)"))), wert=self._w("kobo_oeffnen"))
+        f.lay.addSpacing(4)
+        f.text(_("Sync with the linked library when it is connected:"))
+        f.auswahl("abgleich_anstecken", (
+            ("vergleichen", _("Only compare (you sync in the E-reader area)")),
+            ("sicher", _("Sync the safe things right away: new books, changed on one side, renamed")),
+            ("aus", _("Do nothing (compare with the button in the E-reader area)"))),
+            _("Deleted books and books changed on both sides are never synced on their own; they stay in the list "
+              "in the E-reader area. With the safe things, saving (Ctrl+S) also syncs right away while the e-reader "
+              "is connected."), wert=self._w("abgleich_anstecken"))
         f.abschnitt(_("Copying dictionaries"))
         f.feld("woerterbuch_quelle", _("Copy dictionaries from (folder on the computer)"),
                _("Where Copy dictionary in the E-reader area takes them from: a dictionary folder (with an .ifo "

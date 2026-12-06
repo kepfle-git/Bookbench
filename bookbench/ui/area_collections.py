@@ -250,6 +250,8 @@ class SammlungenBereich(Bereich):
         # Eingaben sind ein Entwurf je Sammlung, bis „Übernehmen“ (seit 2.8-beta3): Bücher hinzufügen, Cover
         # ziehen, Neuladen usw. füllen das Formular neu, ohne ihn zu verlieren
         self.m_reihe.editTextChanged.connect(self._meta_entwurf_merken)
+        self.m_reihe.editTextChanged.connect(lambda t: self.m_nummer.setEnabled(bool(t.strip())))  # nur mit Reihe
+        self.m_nummer.naechste = self._naechste_nummer   # Pfeil hoch aus leer: nächste Nummer der Reihe
         self.m_nummer.textEdited.connect(self._meta_entwurf_merken)
         self.m_nummer.valueChanged.connect(self._meta_entwurf_merken)
         self.m_text.textChanged.connect(self._meta_entwurf_merken)
@@ -257,6 +259,15 @@ class SammlungenBereich(Bereich):
         lay.addLayout(k)
         self.meta_kasten = kasten
         return kasten
+
+    def _naechste_nummer(self):
+        """Höchste Nummer der Sammlungen derselben Reihe (ohne die gewählte) + 1 (seit 2.8-beta4)."""
+        reihe = self.m_reihe.currentText().strip().casefold()
+        s = self._sammlung()
+        werte = [_nummer_wert((x.get("meta") or {}).get("nummer")) for x in self.sammlungen
+                 if x is not s and ((x.get("meta") or {}).get("reihe") or "").strip().casefold() == reihe]
+        werte = [w for w in werte if w != float("inf")]
+        return int(max(werte, default=0)) + 1
 
     def _meta_gespeichert(self, s):
         m = (s or {}).get("meta") or {}
@@ -300,6 +311,7 @@ class SammlungenBereich(Bereich):
             self.m_reihe.setCurrentText(reihe)
             self.m_nummer.setText(nummer)
             self.m_text.setPlainText(text)
+            self.m_nummer.setEnabled(bool(reihe.strip()))
         finally:
             self._meta_fuellt = False
         self._meta_knopf()

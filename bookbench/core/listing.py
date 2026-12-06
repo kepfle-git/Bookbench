@@ -65,6 +65,21 @@ SPALTEN = (("titel", N_("Title"), 300), ("reihe", N_("Series"), 200), ("nummer",
            ("gelesen", N_("Read status"), 90), ("zuletzt", N_("Last read"), 90), ("lesezeit", N_("Reading time"), 90))
 # seit 1.3: standardmäßig ausgeblendet (datum seit 2.3-beta1, Lesestand seit 2.3-beta3: gelesen sichtbar)
 SPALTEN_AUS = ("verlag", "sprache", "isbn", "datum", "zuletzt", "lesezeit")
+
+
+def spalten(e):
+    """Feste Spalten und dahinter die eigenen Felder aus den Einstellungen (Metadaten und Calibre, z. B. #subtitle;
+    seit 2.8-beta4). Eigene Felder sind standardmäßig aus und tragen die Bezeichnung des Nutzers (unübersetzt)."""
+    return SPALTEN + tuple((s, name, 140) for s, name in km.meta_eigene(e or {}))
+
+
+def spalte_name(e, kennung):
+    for k, t, __ in spalten(e):
+        if k == kennung:
+            return t if k.startswith("#") else _(t)
+    return kennung
+
+
 FILTER = (("alle", N_("All books"), None),
           ("geaendert", N_("Changed"), lambda b: b.stand() is not None),
           ("unlesbar", N_("Unreadable files"), lambda b: km.hat(km.bibliothek(b, {}), "unlesbar")),
@@ -79,6 +94,8 @@ FILTER = (("alle", N_("All books"), None),
 
 
 def zelle(b, spalte):
+    if spalte.startswith("#"):                   # eigenes Feld (seit 2.8-beta4)
+        return km.meta_aktuell(b).get(spalte, "") if not b.fehler else ""
     if spalte == "kapitel":
         return b.fehler or b.kapitel_zustand()
     if spalte == "klappentext":

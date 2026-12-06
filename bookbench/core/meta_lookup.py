@@ -51,6 +51,7 @@ def _json(url, timeout=15):
 
 
 def bild_laden(url, timeout=15):
+    """Bild laden; Googles „image not available“ zählt als keins - dann die kleinere Fassung (seit 2.8-beta4)."""
     if not url:
         return None
     try:
@@ -59,6 +60,9 @@ def bild_laden(url, timeout=15):
             daten = r.read()
     except Exception:
         return None
+    if covers.platzhalter(daten):
+        ersatz = covers.google_ersatz(url)
+        return bild_laden(ersatz, timeout) if ersatz else None
     return daten if covers.bild_info(daten) else None
 
 
@@ -218,11 +222,42 @@ def openlibrary(titel, autor, isbn="", sprache="", streng=False):
     return erg
 
 
-QUELLEN = (("Google Books", google), ("Open Library", openlibrary))
+# ---------------------------------------------------------------- Apple Books (seit 2.8-beta4)
+def apple(titel, autor, isbn="", sprache="", streng=False):
+    """iTunes-Suche nach E-Books: Titel, Autor, Erscheinungsdatum, Genres, Beschreibung, großes Cover (keine ISBN,
+    kein Verlag). Laden je Sprache: deutsche Bücher im deutschen Store."""
+    land = {"de": "DE", "fr": "FR", "es": "ES", "it": "IT", "nl": "NL"}.get(sprache, "US")
+    anfragen = [("lookup", {"isbn": isbn, "country": land})] if isbn else []
+    if titel:
+        anfragen.append(("search", {"term": f"{titel} {autor.split(',')[0].split('&')[0]}".strip(), "media": "ebook",
+                                    "entity": "ebook", "limit": HOECHSTENS, "country": land}))
+    for art, p in anfragen:
+        erg = []
+        for r in _json(f"{covers.APPLE}/{art}?" + urllib.parse.urlencode(p)).get("results") or []:
+            if r.get("kind") not in (None, "ebook"):
+                continue
+            if art == "search" and not (_titel_passt(titel, r.get("trackName", ""))
+                                        and blurbs._autor_passt(autor, [r.get("artistName", "")])):
+                continue
+            bild = r.get("artworkUrl100") or r.get("artworkUrl60") or ""
+            gross = re.sub(r"/\d+x\d+(bb)?\.(jpg|png)$", "/1600x1600bb.jpg", bild)
+            genres = [g for g in r.get("genres") or [] if g.casefold() not in ("books", "bücher", "livres")]
+            erg.append({"quelle": "Apple Books", "link": r.get("trackViewUrl", ""),
+                        "werte": {"titel": r.get("trackName", ""), "autoren": r.get("artistName", ""), "verlag": "",
+                                  "datum": kme.datum_norm((r.get("releaseDate") or "")[:10]), "sprache": "",
+                                  "isbn": "", "schlagwoerter": ", ".join(genres[:6])},
+                        "untertitel": "", "klappentext": blurbs._text(r.get("description", "")),
+                        "cover": gross, "vorschau": bild})
+        if erg:
+            return erg
+    return []
+
+
+QUELLEN = (("Google Books", google), ("Open Library", openlibrary), ("Apple Books", apple))
 
 
 def suchen(titel, autor="", isbn="", sprache="", streng=False, quellen=None, bericht=None):
-    """Alle Treffer beider Quellen (Google zuerst). streng: nur in dieser Sprache und ohne ISBN suchen.
+    """Alle Treffer der Quellen (Google, Open Library, Apple Books). streng: nur in dieser Sprache und ohne ISBN suchen.
     bericht (Liste, optional) bekommt je Quelle (Name, Zahl der Treffer, Fehlertext)."""
     if streng:
         isbn = ""

@@ -566,6 +566,8 @@ class WoerterbuchBereich(Bereich):
         befehl(_("Open dictionary …"), self.oeffnen_dialog)
         befehl(_("Properties …"), self.eigenschaften)
         befehl(_("Take changes from a StarDict folder …"), self.aus_stardict_uebernehmen)
+        befehl(_("Build into another folder …"), lambda: self.erzeugen(neu_waehlen=True))
+        befehl(_("Delete dictionary …"), self.loeschen_woerterbuch)
         m.addSeparator()
         befehl(_("New entry"), self.neu)
         befehl(_("Apply"), self.uebernehmen, "Ctrl+Return")
@@ -775,6 +777,51 @@ class WoerterbuchBereich(Bereich):
         e["woerterbuch_entfernt"] = p                    # Öffnen … beginnt dort (seit 2.8-beta3)
         self.oeffnen(e["woerterbuch_aktiv"], still=True)
         self.app.status.set(_("{pfad} removed from the list (the files stay). Open … brings it back.").format(pfad=p))
+
+    def loeschen_woerterbuch(self):
+        """Wörterbuch löschen (seit 2.8-beta4): den Arbeitsordner in den Sicherungsordner (Gelöschte Wörterbücher)
+        schieben und aus der Liste nehmen. Nur bei einem Ordner, der nach einem Wörterbuch aussieht (keine Bücher,
+        nicht zu groß) - sonst Hinweis, von Hand zu löschen. Kopien auf dem E-Reader bleiben."""
+        import shutil
+        import time
+        if not self.wb or self.schritt_laeuft:
+            return
+        pfad = Path(self.wb.pfad)
+        try:
+            dateien = [x for x in pfad.rglob("*") if x.is_file()]
+        except OSError:
+            dateien = []
+        heim = Path.home().resolve()
+        if (pfad.resolve() in (heim, Path(pfad.anchor)) or len(dateien) > 2000
+                or any(x.suffix.lower() in (".epub", ".kepub", ".pdf") for x in dateien)):
+            dialogs.warnung(self.app, _("Delete dictionary"), _(
+                "{pfad} holds more than this dictionary (books or many other files). Remove it from the list with ✕ "
+                "and delete what you do not need by hand.").format(pfad=pfad))
+            return
+        ablage = Path(self.app.e["sicherungsordner"]) / "Gelöschte Wörterbücher"
+        if not dialogs.frage(self.app, _("Delete dictionary"), _(
+                "Delete “{name}”?\n\nIts folder {pfad} ({n} files) goes to {ablage} - from there it can be "
+                "brought back with Open …. Copies on the e-reader stay; remove them in the E-reader area.").format(
+                name=self.wb.titel(), pfad=pfad, n=len(dateien), ablage=ablage), standard=False):
+            return
+        p = str(pfad)
+        name = self.wb.titel()
+        self.wb.schliessen()                          # Datenbank zu, sonst lässt Windows den Ordner nicht los
+        self.wb, self.entwuerfe, self.aktuell = None, {}, None
+        try:
+            ablage.mkdir(parents=True, exist_ok=True)
+            ziel = ablage / f"{time.strftime('%Y-%m-%d_%H%M%S')} {pfad.name}"
+            shutil.move(str(pfad), str(ziel))
+        except OSError as f:
+            dialogs.fehler(self.app, _("Delete dictionary"), str(f))
+            self.oeffnen(p, still=True)
+            return
+        e = self.app.e
+        e["woerterbuecher"] = [x for x in e.get("woerterbuecher", []) if x != p]
+        e["woerterbuch_aktiv"] = e["woerterbuecher"][0] if e["woerterbuecher"] else ""
+        e["woerterbuch_entfernt"] = str(ziel)
+        self.oeffnen(e["woerterbuch_aktiv"], still=True)
+        self.app.status.set(_("“{name}” deleted; the folder is in {ziel}.").format(name=name, ziel=ziel))
 
     def anlegen(self):
         if self._offen_ok():
@@ -1146,7 +1193,8 @@ class WoerterbuchBereich(Bereich):
             self.neu_zeichnen()
         self.app.hintergrund(_("Asking Claude"), arbeit, nachher=nachher)
 
-    def erzeugen(self):
+    def erzeugen(self, neu_waehlen=False):
+        """neu_waehlen (seit 2.8-beta4): Zielordner neu fragen - sonst gilt der gemerkte des letzten Erzeugens."""
         if not self._bereit():
             return
         if self.aktuell in self.entwuerfe:
@@ -1156,11 +1204,14 @@ class WoerterbuchBereich(Bereich):
         e = self.app.e
         stardict = self.wb.art == "stardict"
         ziel = self.wb.ausgabe()
-        if not ziel:
+        if not ziel or (neu_waehlen and not stardict):
+            alt = ziel
             ziel = dialogs.ordner(self.app, _("Folder for the dictionary (copied to the e-reader)"),
-                                  str(self.wb.pfad.parent))
+                                  str(Path(alt).parent if alt else self.wb.pfad.parent))
             if not ziel:
                 return
+            if alt and e.get("woerterbuch_quelle") in (alt, str(Path(alt).parent)):
+                e["woerterbuch_quelle"] = ""            # Kopieren im Bereich E-Reader nimmt dann den neuen Ordner
         pfad = str(getattr(self.wb, "datei", self.wb.pfad))
         sicherung = Path(e["sicherungsordner"]) / "Wörterbücher"
         eigene = set(self.wb.eigen)
@@ -1224,11 +1275,13 @@ class WoerterbuchBereich(Bereich):
             "scan": _("{buecher} books, {begriffe} terms, {luecken} gaps").format(
                 buecher=st["buecher"], begriffe=st["begriffe"], luecken=st["luecken"]),
             "fetch": _("{artikel} of {begriffe} articles").format(artikel=st["artikel"], begriffe=st["begriffe"]),
-            "summarize": _("{n} entries").format(n=st["eintraege"]) + (
-                ", " + _("{n} batch open").format(n=st["batches"]) if st["batches"] else ""),
+            "summarize": _("{n} entries").format(n=st["eintraege"])
+                + (", " + _("{n} still to summarize").format(n=st["ohne_eintrag"]) if st.get("ohne_eintrag") else "")
+                + (", " + _("{n} batch open").format(n=st["batches"]) if st["batches"] else ""),
             "crosscheck": _("{n} checked ({ok} ok), {luecken} gaps filled").format(
                 n=st["geprueft"], ok=st["geprueft_ok"], luecken=st["luecken_ok"]),
-            "build": _("{n} entries in the dictionary").format(n=len(wb.eintraege)),
+            "build": _("{n} entries in the dictionary").format(n=len(wb.eintraege))
+                + (" → " + wb.ausgabe() if wb.art != "stardict" and wb.ausgabe() else ""),
         }
         laeuft = bool(self.app._arbeit)
         for befehl, (stand, knopf, widgets) in self.schritt_zeilen.items():

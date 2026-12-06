@@ -264,12 +264,9 @@ class ImportFenster(QDialog):
             it.setData(0, Qt.UserRole, id(e))
             self.zeilen[id(e)] = it
             box = QComboBox()
-            for a in self._aktionen(e):
-                box.addItem(_(AKTION_TEXT[a]), a)
-            box.setCurrentIndex(max(0, box.findData(e.aktion)))
             box.activated.connect(lambda __, e=e, box=box: self._aktion_gesetzt(e, box.currentData()))
-            box.setEnabled(box.count() > 1)
             self.tabelle.setItemWidget(it, 0, box)
+        self._box_fuellen(e, self.tabelle.itemWidget(it, 0))
         w = e.werte()
         it.setText(1, w.get("titel") or e.quelle.name)
         it.setText(2, w.get("autoren", ""))
@@ -278,6 +275,36 @@ class ImportFenster(QDialog):
         it.setText(5, self._ziel_text(e))
         it.setToolTip(5, it.text(5))
         it.setToolTip(1, str(e.quelle))
+
+    def _box_fuellen(self, e, box):
+        """Aktionen der Zeile (ändern sich, wenn ein Duplikat dazukommt oder wegfällt)."""
+        aktionen = self._aktionen(e)
+        if [box.itemData(i) for i in range(box.count())] != aktionen:
+            box.blockSignals(True)
+            box.clear()
+            for a in aktionen:
+                box.addItem(_(AKTION_TEXT[a]), a)
+            box.blockSignals(False)
+        box.setCurrentIndex(max(0, box.findData(e.aktion)))
+        box.setEnabled(box.count() > 1)
+
+    def _duplikat_neu(self, e):
+        """Nach Änderung von Titel, Autoren oder ISBN in der Prüfliste neu prüfen (seit 2.8-beta4; Befund: ISBN
+        gelöscht, blieb Duplikat). Fällt das Duplikat weg, wird aus Überspringen Hinzufügen."""
+        if e.grund == "selbst" or e.buch.fehler:
+            return
+        w = e.werte()
+        v, grund = bi.duplikat(e.buch, [b for b in self.app.buecher if not b.fehler], w)
+        if v is None:
+            davor = [x for x in self.eintraege[:self.eintraege.index(e)] if not x.buch.fehler]
+            v = next((x.buch for x in davor if bi.duplikat(e.buch, [x.buch], w)[0] is not None), None)
+            grund = "liste" if v is not None else ""
+        war_dup = e.duplikat is not None
+        e.duplikat, e.grund = v, grund
+        if war_dup and v is None and e.aktion == "ueberspringen":
+            e.aktion = "neu"
+        elif e.aktion not in self._aktionen(e):
+            e.aktion = "beide" if e.aktion == "neu" and "beide" in self._aktionen(e) else self._aktionen(e)[0]
 
     def _ziel_text(self, e):
         if e.buch.fehler:
@@ -310,10 +337,11 @@ class ImportFenster(QDialog):
         if not aktion:
             return
         for e in self._gewaehlt():
-            if aktion in self._aktionen(e):
-                e.aktion = aktion
-                box = self.tabelle.itemWidget(self.zeilen[id(e)], 0)
-                box.setCurrentIndex(max(0, box.findData(aktion)))
+            a = aktion
+            if a == "neu" and "neu" not in self._aktionen(e) and "beide" in self._aktionen(e):
+                a = "beide"                  # mögliches Duplikat: „Hinzufügen“ = beide behalten (seit 2.8-beta4)
+            if a in self._aktionen(e):
+                e.aktion = a
                 self._zeile(e)
         self.zaehlen()
 
@@ -360,6 +388,14 @@ class ImportFenster(QDialog):
             self.dup_text.setText("")
         self._pfad_zeigen(e)
 
+    def auswahl_zeigen_dup(self, e):
+        """Nur den Duplikat-Hinweis des gewählten Buchs auffrischen (ohne die Felder neu zu füllen)."""
+        if e.duplikat is None:
+            self.dup_text.setText("")
+        else:
+            self.dup_text.setText("⧉ " + _("Possible duplicate ({grund}): {titel} – {pfad}").format(
+                grund=_(GRUND_TEXT.get(e.grund, "")), titel=getattr(e.duplikat, "titel", ""), pfad=self._dup_name(e)))
+
     def _pfad_zeigen(self, e):
         text = _("From: {quelle}").format(quelle=e.quelle)
         if e.aktion != "ueberspringen" or e.duplikat is None:
@@ -380,9 +416,13 @@ class ImportFenster(QDialog):
             e.aenderung.pop(schl, None)
         else:
             e.aenderung[schl] = neu
+        if schl in ("titel", "autoren", "isbn"):
+            self._duplikat_neu(e)
         bi.ziel_berechnen(e, self.vorlage)
         self._zeile(e)
         self._pfad_zeigen(e)
+        self.zaehlen()
+        self.auswahl_zeigen_dup(e)
 
     # ================================================================ Ausführen
     def ausfuehren(self):

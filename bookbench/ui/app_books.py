@@ -85,6 +85,49 @@ class BuchBefehle:
         self.bereich_zeigen("metadaten")
         self.metadaten.mehrere_waehlen(buecher)
 
+    def entwuerfe_uebernehmen(self, arten=("kapitel", "meta", "klappentext"), fragen=True):
+        """„Alle übernehmen“ in Bibliothek (alle Arten) und Metadaten (Metadaten und Klappentext), seit 2.8-beta4:
+        alle Bücher in Bearbeitung (roter Punkt) übernehmen wie je Buch mit „Übernehmen“ - danach gelb, gespeichert
+        wird mit Strg+S. Rückgabe: Zahl der übernommenen Bücher."""
+        if self.kapitel.seite is not None:
+            self.kapitel._bearbeitung_beenden()
+        hat = {"kapitel": lambda b: b.entwurf is not None or b.tiefen_entwurf is not None,
+               "meta": lambda b: b.meta_entwurf is not None,
+               "klappentext": lambda b: b.klappentext_entwurf is not None}
+        buecher = [b for b in self.buecher if not b.fehler and any(hat[a](b) for a in arten)]
+        if not buecher:
+            self.status.set(_("No book is being edited (red dot): nothing to apply."))
+            return 0
+        namen = "\n".join("  " + b.name for b in buecher[:8]) + ("\n  …" if len(buecher) > 8 else "")
+        if fragen and not dialogs.frage(self, _("Apply all"), ngettext(
+                "Apply the changes of {n} book being edited (red dot)? They are saved with Ctrl+S.",
+                "Apply the changes of {n} books being edited (red dot)? They are saved with Ctrl+S.",
+                len(buecher)).format(n=len(buecher)) + "\n\n" + namen):
+            return 0
+        tafel = getattr(self.metadaten, "klappentext", None)
+        for b in buecher:
+            if "kapitel" in arten and hat["kapitel"](b):
+                self.kapitel._kapitel_uebernehmen(b)
+            if "klappentext" in arten and hat["klappentext"](b):
+                if tafel is not None and self.metadaten.seite is not None:
+                    tafel.uebernehmen(b)
+                else:
+                    text = (b.klappentext_entwurf or "").strip()
+                    b.klappentext_entwurf = None
+                    b.klappentext_neu = None if text == b.klappentext.strip() else text
+            if "meta" in arten and hat["meta"](b):
+                self.metadaten.uebernehmen(b, km.meta_aktuell(b), mit_klappentext=False)
+        if "kapitel" in arten:
+            kd.json_speichern(kd.ENTSCHEIDUNGEN, self.entscheidungen)
+        for b in buecher:
+            self.buch_geaendert(b)
+        self.alles_neu_zeichnen()
+        if self.metadaten.seite is not None and self.metadaten.buch is not None:
+            self.metadaten.anzeigen()
+        self.status.set(ngettext("{n} book applied, not yet saved (Ctrl+S).", "{n} books applied, not yet saved "
+                                 "(Ctrl+S).", len(buecher)).format(n=len(buecher)))
+        return len(buecher)
+
     def menue_reihe(self, menue, buecher, text=None):
         """Untermenü „In Reihe verschieben“ (seit 2.5-beta4, wie „Zu Sammlung hinzufügen“): die vorhandenen Reihen
         (Bücher kommen ans Ende, gleich zur Vorschau), „Aus der Reihe nehmen“ und „Andere Reihe oder Nummern …“ (das
@@ -533,6 +576,13 @@ class BuchBefehle:
             from bookbench.core import sync
             sync.verknuepfen(self.e, ziel, info, reader)       # Reader ↔ Bibliothek, Basis für den Abgleich
             sync.basis_setzen(ziel, reader, bi.reader_buecher(reader))
+            # in KOReader bearbeitete Buchinfos (Reihe usw.) liegen im .sdr auf dem Reader - in die Kopien schreiben
+            # (seit 2.8-beta4). Nach der Basis: der Abgleich bietet dann an, sie auch in die Dateien auf dem Reader zu
+            # bringen („geändert auf dem Rechner“), sonst würde jede spätere Änderung dort zum Konflikt.
+            threads.im_hauptthread(lambda: self.status.set(_("Taking over book information edited in KOReader …")))
+            km_n, km_fehler = bi.koreader_uebernehmen(reader, ziel, self.e["sicherungsordner"],
+                                                      int(self.e.get("sicherungen_anzahl", 5) or 5))
+            fehler += km_fehler
             if fehler:
                 details = "\n".join(f"{r}: {t}" for r, t in fehler)
                 text = ngettext("{n} file could not be copied:", "{n} files could not be copied:",
@@ -540,7 +590,12 @@ class BuchBefehle:
                 threads.im_hauptthread(lambda: dialogs.warnung(self, _("New library from e-reader"), text, details))
             self.nach_vom_reader = _(
                 "Library created in {ordner}: {k} copied, {u} already there. Folder scheme: {v} ({t} of {g} books "
-                "match).").format(ordner=ziel, k=kopiert, u=uebersprungen, v=d["ordnerschema"], t=treffer, g=gesamt)
+                "match).").format(ordner=ziel, k=kopiert, u=uebersprungen, v=d["ordnerschema"], t=treffer, g=gesamt) + (
+                " " + ngettext("{n} book got the information edited in KOReader (series, title …); the sync "
+                               "offers to write it into the file on the e-reader too.",
+                               "{n} books got the information edited in KOReader (series, title …); the sync "
+                               "offers to write it into the files on the e-reader too.", km_n)
+                .format(n=km_n) if km_n else "")
             return self.nach_vom_reader
 
         def nachher():

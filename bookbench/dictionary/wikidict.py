@@ -521,7 +521,10 @@ def cmd_scan(db, wiki, args):
             return True
         return cap_mid[key] >= 3 and cap_mid[key] >= 4 * lower[key]
 
-    db.execute("DELETE FROM mentions")
+    # Nur die Fundstellen der durchsuchten Buecher ersetzen (seit 2.8-beta4; vorher ALLE geloescht - wer nur neue
+    # Buecher durchsuchte, verlor beim naechsten Erzeugen die Eintraege der alten, collect() nimmt nur Gefundenes)
+    alt_titel = {t for (t,) in db.execute("SELECT DISTINCT title FROM mentions")}
+    db.executemany("DELETE FROM mentions WHERE book=?", [(b,) for b in per_book])
     kept = set()
     for book, counts in per_book.items():
         agg = Counter()
@@ -533,7 +536,12 @@ def cmd_scan(db, wiki, args):
         db.executemany("INSERT OR REPLACE INTO mentions VALUES(?,?,?)",
                        [(t, book, c) for t, c in agg.items()])
     db.commit()
+    mit_eintrag = {t for (t,) in db.execute("SELECT title FROM entries")} | {t for (t,) in db.execute("SELECT title FROM own")}
+    neu = kept - alt_titel - mit_eintrag
+    offen = kept - mit_eintrag
     print(_("{buecher} books, {artikel} wiki articles occur in them.").format(buecher=len(per_book), artikel=len(kept)))
+    print(_("Of these, {offen} have no dictionary entry yet ({neu} not found in any book before); "
+            "the other books searched earlier keep their terms.").format(offen=len(offen), neu=len(neu)))
 
     # Luecken: haeufige Namen, fuer die das Wiki keinen Artikel hat (fuer 'crosscheck --gaps').
     total = Counter()
@@ -548,7 +556,7 @@ def cmd_scan(db, wiki, args):
 
     gaps = [g for g, __ in total.most_common() if gap_ok(g)][:args.gap_limit]
     gapset = set(gaps)
-    db.execute("DELETE FROM gaps")
+    db.executemany("DELETE FROM gaps WHERE book=?", [(b,) for b in cand_book])
     for book, ca in cand_book.items():
         db.executemany("INSERT OR REPLACE INTO gaps VALUES(?,?,?)",
                        [(g, book, c) for g, c in ca.items() if g in gapset])
@@ -597,7 +605,8 @@ def clean_wikitext(src, limit):
 def cmd_fetch(db, wiki, args):
     want = [t for (t,) in db.execute(
         "SELECT DISTINCT title FROM mentions WHERE title NOT IN (SELECT title FROM articles)")]
-    print(_("{n} articles to load").format(n=len(want)))
+    da = db.execute("SELECT COUNT(DISTINCT title) FROM mentions WHERE title IN (SELECT title FROM articles)").fetchone()[0]
+    print(_("{n} articles to load ({da} of the terms found are loaded already)").format(n=len(want), da=da))
     for i in range(0, len(want), 20):
         chunk, got = want[i:i + 20], {}
         for data in wiki.query(prop="revisions", rvprop="content", rvslots="main", titles="|".join(chunk)):
@@ -777,8 +786,13 @@ def wait_for_batches(db, client, args):
                 collect_batch(db, client, bid, kind, args)
             else:
                 c = b.request_counts
-                print("  " + _("Batch {id}: {laeuft} in progress, {fertig} done ... (Ctrl+C is fine, 'summarize' "
-                               "continues here later)").format(id=bid, laeuft=c.processing, fertig=c.succeeded))
+                gesamt = c.processing + c.succeeded + c.errored + c.canceled + c.expired
+                # seit 2.8-beta4 deutlicher: Anthropic arbeitet Batches am Stueck ab, „0 von 91“ ist lange normal
+                print("\r  " + _("Batch at Anthropic: {fertig} of {n} done. Batches are half price but run "
+                                  "as a whole - usually under an hour, at most 24 hours; until then it says 0. "
+                                  "Cancelling is fine: the batch keeps running and the next Summarize collects it. "
+                                  "Faster: tick \"immediately instead of batch\" (twice the price).").format(
+                    fertig=c.succeeded, n=gesamt), end="", flush=True)
         if db.execute("SELECT 1 FROM batches WHERE done=0").fetchone():
             time.sleep(args.poll)
 

@@ -38,6 +38,7 @@ from bookbench.core import folder_scheme
 from bookbench.core import listing
 from bookbench.core import markers as km
 from bookbench.core import metadata as kme
+from bookbench.core import series as kse
 from bookbench.i18n import N_, _, ngettext
 from bookbench.ui import dialogs
 from bookbench.ui import theme
@@ -145,6 +146,7 @@ class _Nummer(QDoubleSpinBox):
         self.setCorrectionMode(QAbstractSpinBox.CorrectToNearestValue)
         self._roh = None
         self._still = False
+        self.naechste = None            # () -> nächste freie Nummer der Reihe (seit 2.8-beta4), sonst ab 1
         self.valueChanged.connect(self._geaendert)
         self.lineEdit().returnPressed.connect(self.returnPressed)
 
@@ -174,7 +176,13 @@ class _Nummer(QDoubleSpinBox):
 
     def stepBy(self, schritte):
         if self.value() <= self.LEER and schritte > 0:
-            self.setValue(0 if schritte == 1 else schritte - 1)       # erst 1: von leer auf 1
+            start = 1
+            if self.naechste is not None:                 # leer + Pfeil hoch: gleich die nächste Nummer der Reihe
+                try:
+                    start = max(1, float(self.naechste() or 1))
+                except (TypeError, ValueError):
+                    start = 1
+            self.setValue(start - 1 + (schritte - 1))
         super().stepBy(schritte)
 
     def _geaendert(self, *a):
@@ -376,6 +384,33 @@ class MetadatenBereich(Bereich):
                 self.ergaenzer[feld] = er
         self.raster.setRowStretch(zeile_nr, 1)
         self._vorschlaege_stand = None
+        if "reihe" in self.felder_w:                     # Nummer nur mit Reihe (seit 2.8-beta4)
+            self.felder_w["reihe"][1].textChanged.connect(lambda *a: self._nummer_freigeben())
+            for f in ("nummer", "nummer_bis"):
+                if f in self.felder_w:
+                    self.felder_w[f][1].naechste = self._naechste_nummer
+
+    def _naechste_nummer(self):
+        """Höchste ganze Nummer der eingetippten Reihe (ohne das gezeigte Buch) + 1; bei „bis“ die Nummer + 1."""
+        reihe = self.felder_w["reihe"][1].text().strip().casefold()
+        if not reihe:
+            return 1
+        hoechste = 0
+        for b in self.app.buecher:
+            if b is self.buch or b in (getattr(self, "mehrere", None) or []):
+                continue
+            r, n = kse.reihe_nummer(b)
+            z = kse._zahl(kse.bis(b) or n)
+            if r.strip().casefold() == reihe and z is not None:
+                hoechste = max(hoechste, int(z))
+        return hoechste + 1
+
+    def _nummer_freigeben(self):
+        hat = bool(self.felder_w["reihe"][1].text().strip()) or bool(self.mehrere)
+        for f in ("nummer", "nummer_bis"):
+            if f in self.felder_w:
+                lab, ein, __ = self.felder_w[f]
+                ein.setEnabled(bool(hat and self.felder_w["reihe"][1].isEnabled()))
 
     def _trenner(self, feld):
         """Trenner für die Vorschläge ("&", "," oder None), False = Feld ohne Vorschläge."""
@@ -415,6 +450,8 @@ class MetadatenBereich(Bereich):
 
     def werkzeug(self):
         eintraege = [("uebernehmen", _("Apply"), self.uebernehmen, _("Apply form and blurb for this book (Ctrl+Enter)")),
+                     ("pruefen", _("Apply all"), lambda: self.app.entwuerfe_uebernehmen(("meta", "klappentext")),
+                      _("Apply metadata and blurbs of all books being edited (red dot)")),          # seit 2.8-beta4
                      ("rueckgaengig", _("Discard"), self.verwerfen,
                       _("Restore metadata, blurb and cover from the file (also drops a series taken from Calibre)")),
                      None]
@@ -542,6 +579,8 @@ class MetadatenBereich(Bereich):
             self._markieren(feld, False)
         for wahl, __ in self.modus_w.values():
             wahl.hide()
+        if "reihe" in self.felder_w:
+            self._nummer_freigeben()
         self._laden = False
         self.cover.anzeigen()
         self.klappentext.anzeigen()

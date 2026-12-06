@@ -565,16 +565,40 @@ def _isbn_element(opf):
     return None
 
 
+def _ohne_isbn(opf):
+    """Alle ISBN-Kennungen entfernen (seit 2.8-beta4; vorher nur die erste, und die Pflicht-Kennung blieb stehen -
+    Befund: gelöschte ungültige ISBN stand nach dem Speichern wieder drin). Ist eine davon die Pflicht-Kennung des
+    EPUB (unique-identifier), zeigt diese danach auf eine andere vorhandene Kennung, sonst bekommt das Element eine
+    neue UUID (KOReader erkennt Bücher am Inhalt, nicht an dieser Kennung)."""
+    import uuid as _uuid
+    for __ in range(20):
+        alt = _isbn_element(opf)
+        if not alt:
+            return opf
+        s, e, a, w = alt
+        m = re.search(r"""unique-identifier=["']([^"']+)["']""", opf)
+        if m and a.get("id") == m.group(1):
+            andere = [x for x in _elemente(opf, "identifier") if x[0] != s and x[2].get("id")
+                      and not (x[2].get("opf:scheme") or x[2].get("scheme") or "").lower() == "isbn"
+                      and not x[3].lower().startswith(("urn:isbn:", "isbn:"))]
+            if andere:
+                opf = opf[:m.start(1)] + andere[0][2]["id"] + opf[m.end(1):]
+                continue                              # jetzt ist sie keine Pflicht-Kennung mehr
+            kopf = re.match(r"<dc:identifier\b[^>]*?(?=/?>)", opf[s:e]).group(0)
+            kopf = re.sub(r"""\s+(opf:)?scheme=["'][^"']*["']""", "", kopf, flags=re.I)
+            opf = opf[:s] + f"{kopf}>urn:uuid:{_uuid.uuid4()}</dc:identifier>" + opf[e:]
+            continue
+        opf = _ausschneiden(opf, [(s, e)])[0]
+    return opf
+
+
 def _mit_isbn(opf, isbn):
     isbn = re.sub(r"[^\dXx]", "", isbn or "").upper()
     alt = _isbn_element(opf)
     if alt:
         s, e, a, w = alt
-        eindeutig = re.search(r"""unique-identifier=["']([^"']+)""", opf)
         if not isbn:
-            if eindeutig and a.get("id") == eindeutig.group(1):
-                return opf                       # Pflicht-Kennung des Buchs bleibt stehen
-            return _ausschneiden(opf, [(s, e)])[0]
+            return _ohne_isbn(opf)
         kopf = re.match(r"<dc:identifier\b[^>]*?(?=/?>)", opf[s:e]).group(0)
         wert = ("urn:isbn:" if w.lower().startswith("urn:isbn:") else "isbn:" if w.lower().startswith("isbn:")
                 else "") + isbn

@@ -9,7 +9,8 @@ Buchs (Rechner, E-Reader, Kopie):
 
   {"buecher": {buch_id: {kennung: text}}, "reihen": {reihe (klein): text}}
 
-  buch_id(b)                    Calibre-UUID, sonst ISBN, sonst Titel|Autor (klein), sonst Dateiname
+  buch_id(b)                    Calibre-UUID bzw. ISBN mit dem Titel (seit 2.8-beta4; manche Verlage geben vielen
+                                Büchern dieselbe), sonst Titel|Autor (klein), sonst Dateiname
   laden() / anwenden(buecher)   b.ignoriert = {kennung: text} für jedes Buch
   setzen(buecher_marken)        [(b, kennung, text)] ignorieren; aufheben(buecher, kennung=None)
   reihe_setzen(name, text) / reihe_aufheben(name) / reihe_ignoriert(name, text)
@@ -18,9 +19,10 @@ Buchs (Rechner, E-Reader, Kopie):
 """
 import json
 import os
+import re
 from pathlib import Path
 
-IGNORIERBAR = ("unlesbar", "kapitel", "vorschlag", "klappentext", "cover", "cover_klein", "calibre", "angaben",
+IGNORIERBAR = ("unlesbar", "kapitel", "vorschlag", "ohne_namen", "klappentext", "cover", "cover_klein", "calibre", "angaben",
                "epub", "luecke")
 _daten = None
 
@@ -52,13 +54,22 @@ def _sichern():
         pass
 
 
-def buch_id(b):
+def _alte_id(b):
+    """Schlüssel bis 2.8-beta3 (nur UUID bzw. ISBN) - wird noch gelesen, damit Ignoriertes nicht verloren geht."""
     if getattr(b, "uuid", ""):
         return "uuid:" + b.uuid
+    isbn = ((getattr(b, "meta", None) or {}).get("isbn") or "").strip()
+    return "isbn:" + isbn if isbn else None
+
+
+def buch_id(b):
     meta = getattr(b, "meta", None) or {}
+    titel_n = re.sub(r"[\W_]+", "", (meta.get("titel") or getattr(b, "titel", "") or "").casefold())
+    if getattr(b, "uuid", ""):
+        return "uuid:" + b.uuid + "|" + titel_n
     isbn = (meta.get("isbn") or "").strip()
     if isbn:
-        return "isbn:" + isbn
+        return "isbn:" + isbn + "|" + titel_n
     titel = (meta.get("titel") or getattr(b, "titel", "") or "").strip().casefold()
     autor = (meta.get("autoren") or getattr(b, "autor", "") or "")
     autor = (", ".join(autor) if isinstance(autor, (list, tuple)) else str(autor)).strip().casefold()
@@ -70,13 +81,17 @@ def buch_id(b):
 def anwenden(buecher):
     d = laden()["buecher"]
     for b in buecher:
-        b.ignoriert = dict(d.get(buch_id(b)) or {})
+        alt = _alte_id(b)
+        b.ignoriert = {**(d.get(alt) or {} if alt else {}), **(d.get(buch_id(b)) or {})}
 
 
 def setzen(eintraege):
     d = laden()["buecher"]
     for b, kennung, text in eintraege:
-        k = buch_id(b)
+        k, alt = buch_id(b), _alte_id(b)
+        if alt and alt in d:                           # alten Eintrag übernehmen (bis 2.8-beta3)
+            for kk, vv in d.pop(alt).items():
+                d.setdefault(k, {}).setdefault(kk, vv)
         d.setdefault(k, {})[kennung] = text
         b.ignoriert = dict(d[k])
     _sichern()
@@ -85,7 +100,10 @@ def setzen(eintraege):
 def aufheben(buecher, kennung=None):
     d = laden()["buecher"]
     for b in buecher:
-        k = buch_id(b)
+        k, alt = buch_id(b), _alte_id(b)
+        if alt and alt in d:                           # alten Eintrag übernehmen (bis 2.8-beta3)
+            for kk, vv in d.pop(alt).items():
+                d.setdefault(k, {}).setdefault(kk, vv)
         if kennung is None:
             d.pop(k, None)
         elif k in d:

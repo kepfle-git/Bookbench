@@ -37,6 +37,7 @@ from pathlib import Path
 
 from bookbench.core import book_import as bi
 from bookbench.core import library as kd
+from bookbench.i18n import _
 
 DATEI = "abgleich.json"
 SAMMLUNG = "collection:"            # rel-Präfix der Sammlungs-Einträge (seit 2.4-beta2; kein gültiger Buchpfad)
@@ -54,6 +55,10 @@ ZUSTAENDE = {
     "rechner_umbenannt": ("umbenennen_reader", True),    # seit 2.6-beta2 (bis beta2 nur „nichts“)
     "reader_umbenannt": ("umbenennen_rechner", True),    # seit 2.6-beta3 (über die Prüfsumme erkannt)
 }
+# Beim Anstecken ohne Rückfrage übernehmbar (seit 2.8-beta4, Einstellung abgleich_anstecken = "sicher"): nur
+# einseitige Änderungen; Löschen und Konflikte entscheidet immer der Nutzer
+SICHER = {"neu_rechner", "neu_reader", "rechner_geaendert", "reader_geaendert", "rechner_umbenannt",
+          "reader_umbenannt"}
 AKTIONEN = {
     "neu_rechner": ("zum_reader", "nichts"),
     "neu_reader": ("zum_rechner", "nichts"),
@@ -286,7 +291,7 @@ def ausfuehren(bib, reader, eintraege, sicherungsordner, anzahl=5, fortschritt=N
     basis = d.setdefault("dateien", {})
     zu_tun = [e for e in eintraege if e.an and e.aktion != "nichts"]
     zu_tun.sort(key=lambda e: e.sammlung is not None)          # erst die Bücher, dann die Sammlungen
-    erledigt, fehler = [], []
+    erledigt, fehler, loeschen = [], [], {}
     for i, e in enumerate(zu_tun, 1):
         if e.sammlung is not None:
             if fortschritt:
@@ -321,12 +326,12 @@ def ausfuehren(bib, reader, eintraege, sicherungsordner, anzahl=5, fortschritt=N
             elif e.aktion == "zum_rechner":
                 _sichern_und(p, sicherungsordner, anzahl)
                 _kopieren(r, p)
-            elif e.aktion == "loeschen_reader":
-                _sichern_und(r, sicherungsordner, anzahl)
-                r.unlink(missing_ok=True)
-            elif e.aktion == "loeschen_rechner":
-                _sichern_und(p, sicherungsordner, anzahl)
-                p.unlink(missing_ok=True)
+            elif e.aktion in ("loeschen_reader", "loeschen_rechner"):
+                # seit 2.8-beta4 wie „Bücher löschen“: samt .sdr nach „Gelöschte Bücher“ (rückholbar), leere Ordner
+                # weg; schon fehlende Datei ist kein Fehler
+                weg = (r, reader) if e.aktion == "loeschen_reader" else (p, bib)
+                loeschen.setdefault(weg[1], []).append((e.rel, weg[0]))
+                continue
             sp, sr = _stat(p), _stat(r)
             if sp and sr:
                 basis[e.rel] = {"groesse": sp[0], "rechner": sp[1], "reader": sr[1], "sha1": _sha1(p)}
@@ -335,6 +340,19 @@ def ausfuehren(bib, reader, eintraege, sicherungsordner, anzahl=5, fortschritt=N
             erledigt.append(e.rel)
         except Exception as ex:
             fehler.append((e.rel, str(ex) or ex.__class__.__name__))
+    if loeschen:
+        from bookbench.core import delete as kdel
+        for wurzel, liste in loeschen.items():
+            da = [(rel, pf) for rel, pf in liste if pf.exists()]
+            ok, fe = kdel.loeschen(wurzel, [pf for __, pf in da], sicherungsordner) if da else ([], [])
+            fe_rel = {f[0] for f in fe}
+            for rel, pf in liste:
+                if rel in fe_rel or pf.exists():
+                    fehler.append((rel, next((f[1] for f in fe if f[0] == rel), _("could not be deleted"))))
+                else:
+                    basis.pop(rel, None)
+                    erledigt.append(rel)
+            fehler += [f for f in fe if f[0].endswith(" (.sdr)")]
     d["zuletzt"] = time.strftime("%Y-%m-%d %H:%M")
     basis_schreiben(bib, d)
     return erledigt, fehler

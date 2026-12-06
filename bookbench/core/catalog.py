@@ -77,16 +77,19 @@ def _art(x, vorschlag):
     return vorschlag
 
 
-def laden(token="", neu=False, fortschritt=None):
-    """Katalog aus dem Zwischenspeicher (jünger als einen Tag) oder frisch von GitHub."""
+def laden(token="", neu=False, fortschritt=None, nur_zwischenspeicher=False):
+    """Katalog aus dem Zwischenspeicher (jünger als einen Tag) oder frisch von GitHub. nur_zwischenspeicher
+    (GitHub nur auf Knopfdruck, seit 2.8-beta4): den gespeicherten Katalog in jedem Alter, sonst None."""
     pfad = _cache()
     if not neu:
         try:
             d = json.loads(Path(pfad).read_text(encoding="utf-8"))
-            if time.time() - float(d.get("stand", 0)) < GUELTIG:
+            if nur_zwischenspeicher or time.time() - float(d.get("stand", 0)) < GUELTIG:
                 return [Eintrag(**e) for e in d.get("eintraege") or []]
         except (OSError, ValueError, TypeError):
             pass
+    if nur_zwischenspeicher:
+        return None
     p = kx.Pruefer(token)
     alle = {}
     for name, repo in p.contrib().items():

@@ -31,12 +31,15 @@ STANDARD = {
     "kostenlos": True, "klappentext_profile": None,                  # None: mitgelieferte Profile
     "github_token": "",                                              # optional, für die Erweiterungen (2.7-beta1)
     "erweiterungen_pruefen": True,                                   # Updates beim Anstecken prüfen (2.7-beta1)
+    "github_auto": True,          # Erweiterungen: von selbst bei GitHub fragen (aus = nur auf Knopfdruck, 2.8-beta4)
     "katalog_nur_latein": True,                                      # Katalog: nur lateinische Schrift (2.7-beta3)
     "google_key": "",                                                # eigener Google-Books-Schlüssel (1.3-beta5)
     "cover_max_hoehe": 0, "cover_qualitaet": 90, "cover_klein": 800, "cover_openlibrary": True, "cover_google": True,
+    "cover_apple": True, "cover_lexicanum": True,               # seit 2.8-beta4
     "spalten": {}, "spalten_reihe": None, "sortierung": ["reihe", False],   # Bibliothek (ui/table_columns.py)
     "kobo_sicherungen_anzahl": 10, "kobo_teile": ["einstellungen", "settings", "buchdaten", "anpassungen"],
     "woerterbuch_quelle": "", "auswerfen_erinnern": True, "kobo_oeffnen": "auto",
+    "abgleich_anstecken": "vergleichen", "speichern_uebernimmt": True,       # seit 2.8-beta4: beim Anstecken vergleichen / sicher übernehmen / aus
     "woerterbuecher": [], "woerterbuch_aktiv": "",
     "koreader_pfad": "", "vorschau_groesse": "passend", "sprache": "auto",
     "vorschau_geraet": "auto", "vorschau_eigen": [1264, 1680, 300, False],   # eigen: Breite, Höhe, ppi, Farbe

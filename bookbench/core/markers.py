@@ -17,13 +17,15 @@ Texte und welche Marken ein Buch hat - ohne Oberfläche. Zeichnen: ui/markers.py
 """
 from bookbench.i18n import N_, _, ngettext
 
-ORDNUNG = ("unlesbar", "kapitel", "vorschlag", "klappentext", "cover", "cover_klein", "calibre", "angaben", "epub", "luecke",
+ORDNUNG = ("unlesbar", "kapitel", "vorschlag", "ohne_namen", "klappentext", "cover", "cover_klein", "calibre", "angaben", "epub", "luecke",
            "woerterbuch", "ereader", "konflikt", "abgleich", "erweiterung", "ungespeichert", "verbunden")
 # Stufe, (Einzahl, Mehrzahl) für die Seitenleiste
 ARTEN = {
     "unlesbar": ("fehler", (N_("{n} book cannot be read"), N_("{n} books cannot be read"))),
     "kapitel": ("pruefen", (N_("{n} book with questionable chapter names"), N_("{n} books with questionable chapter names"))),
     "vorschlag": ("info", (N_("{n} book with chapter suggestions"), N_("{n} books with chapter suggestions"))),
+    "ohne_namen": ("fehlt", (N_("{n} book with entries that only have a number"),
+                             N_("{n} books with entries that only have a number"))),
     "klappentext": ("fehlt", (N_("{n} book without blurb"), N_("{n} books without blurb"))),
     "cover": ("fehlt", (N_("{n} book without cover"), N_("{n} books without cover"))),
     "cover_klein": ("pruefen", (N_("{n} small cover"), N_("{n} small covers"))),
@@ -44,13 +46,19 @@ ARTEN = {
     "ungespeichert": ("offen", (N_("{n} book with unsaved changes"), N_("{n} books with unsaved changes"))),
     "verbunden": ("info", (N_("connected"), N_("connected"))),
 }
+# Gruppen der Einstellungsseite (seit 2.8-beta4; vorher eine lange Liste)
+GRUPPEN = ((N_("Books"), ("unlesbar", "ungespeichert")),
+           (N_("Table of contents"), ("kapitel", "vorschlag", "ohne_namen")),
+           (N_("Metadata"), ("klappentext", "cover", "cover_klein", "calibre", "angaben", "epub")),
+           (N_("Book series"), ("luecke",)),
+           (N_("Sidebar only"), ("woerterbuch", "ereader", "konflikt", "abgleich", "erweiterung", "verbunden")))
 # Orte, an denen Marken stehen (Einstellungen > Oberfläche > Status-Piktogramme)
 ORTE = (("seitenleiste", N_("Sidebar")), ("listen", N_("Book lists")), ("tabelle", N_("Library")))
 NUR_SEITENLEISTE = {"woerterbuch", "ereader", "verbunden", "abgleich", "konflikt", "erweiterung"}      # gibt es nur in der Seitenleiste
 NICHT_TABELLE = {"luecke"}        # gilt einer Reihe, nicht einem Buch: Seitenleiste und Reihen-Liste (seit 2.4-beta1)
 NAMEN = {
     "unlesbar": N_("Book cannot be read"), "kapitel": N_("Questionable chapter names"),
-    "vorschlag": N_("Chapter suggestions"), "klappentext": N_("No blurb"), "cover": N_("No cover"),
+    "vorschlag": N_("Chapter suggestions"), "ohne_namen": N_("Entries with only a number"), "klappentext": N_("No blurb"), "cover": N_("No cover"),
     "cover_klein": N_("Small cover"), "calibre": N_("Differs from Calibre"),
     "angaben": N_("Language or ISBN missing/invalid"), "epub": N_("EPUB problems"), "luecke": N_("Gaps in a series"), "woerterbuch": N_("Words without result"),
     "ereader": N_("Dictionaries on the e-reader"), "ungespeichert": N_("Unsaved changes"),
@@ -104,6 +112,12 @@ def kapitel_alle(b):
     if b.vorschlag and not b.neu and b.entwurf is None:
         erg.append(("vorschlag", ngettext("{n} chapter suggestion", "{n} chapter suggestions",
                                           len(b.vorschlag)).format(n=len(b.vorschlag))))
+    if b.kandidaten and not w:                   # Einträge nur mit Nummer, kein Name gefunden (seit 2.8-beta4)
+        aktuell, original = b.aktuelle_titel(), {z[3]: z[1] for z in b.zeilen}
+        n = sum(1 for k in b.kandidaten if aktuell.get(k, "") in ("", original.get(k)))
+        if n:
+            erg.append(("ohne_namen", ngettext("{n} entry only with a number, no name found",
+                                               "{n} entries only with a number, no name found", n).format(n=n)))
     return erg
 
 

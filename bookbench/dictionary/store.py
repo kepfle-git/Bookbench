@@ -248,7 +248,11 @@ class Woerterbuch(Basis):
         return {"titel": q("SELECT COUNT(*) FROM titles"), "weiterleitungen": q("SELECT COUNT(*) FROM redirects"),
                 "buecher": q("SELECT COUNT(DISTINCT book) FROM mentions"),
                 "begriffe": q("SELECT COUNT(DISTINCT title) FROM mentions"),
-                "artikel": q("SELECT COUNT(*) FROM articles"), "eintraege": q("SELECT COUNT(*) FROM entries"),
+                # seit 2.8-beta4: geladene Artikel der gefundenen Begriffe (vorher alle je geladenen - „1200 von 91“)
+                "artikel": q("SELECT COUNT(DISTINCT title) FROM mentions WHERE title IN (SELECT title FROM articles)"),
+                "eintraege": q("SELECT COUNT(*) FROM entries"),
+                "ohne_eintrag": q("SELECT COUNT(DISTINCT m.title) FROM mentions m JOIN articles a ON a.title=m.title "
+                                  "WHERE length(a.text) > 40 AND m.title NOT IN (SELECT title FROM entries)"),
                 "geprueft": q("SELECT COUNT(*) FROM checked WHERE kind='check'"),
                 "geprueft_ok": q("SELECT COUNT(*) FROM checked WHERE kind='check' AND status='ok'"),
                 "luecken": q("SELECT COUNT(DISTINCT name) FROM gaps"),

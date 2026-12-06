@@ -19,6 +19,9 @@ Zwei Reiter (seit 2.7-beta2):
   Anstecken   geraet_da(wurzel): Updates der Reader-Erweiterungen im Hintergrund prüfen (Einstellung
               erweiterungen_pruefen, höchstens einmal je Stunde je Gerät) → Statuszeile + Marke
 Netz immer im Hilfsthread; ist GitHubs Kontingent leer, sagt die Statuszeile bis wann (und nennt den Token).
+„Von selbst bei GitHub fragen“ (Einstellung github_auto, Schalter rechts über den Reitern, seit 2.8-beta4): aus =
+keine Prüfung beim Anstecken, Katalog nur aus dem Zwischenspeicher, README erst auf „README laden“ - GitHub nur
+auf Knopfdruck (ohne Token sind es 60 Anfragen je Stunde).
 """
 import time
 from pathlib import Path
@@ -91,6 +94,7 @@ class ErweiterungenBereich(Bereich):
             for e in kx.bestand(ko, ort):
                 self.liste.append(e)
         del alt
+        kx.orte_vergleichen(self.liste)                 # Reader ↔ Profil verschieden? (seit 2.8-beta4)
         self.fehler = {}
         vs = self.app.bereich_obj("vorschau")
         wb = getattr(vs, "werkbank", None) if vs is not None else None
@@ -119,6 +123,14 @@ class ErweiterungenBereich(Bereich):
         if self.app.e.get("erweiterungen_reiter") == 1:          # gemerkter Reiter (seit 2.8-beta2); geladen
             self.reiter.setCurrentIndex(1)                       # wird der Katalog erst beim Zeigen
         self.reiter.currentChanged.connect(self._reiter_gewechselt)
+        self.k_auto = QCheckBox(_("Ask GitHub by itself"))
+        self.k_auto.setToolTip(_("Off: Bookbench only asks GitHub when you press a button (Check for updates, "
+                                 "Reload catalog, Load README) - no check when the e-reader is connected, the "
+                                 "catalog from the last download. Without a token GitHub allows 60 requests an "
+                                 "hour."))
+        self.k_auto.setChecked(self._auto())
+        self.k_auto.toggled.connect(self._auto_setzen)
+        self.reiter.setCornerWidget(self.k_auto, Qt.TopRightCorner)
         lay = QVBoxLayout(w)
         lay.setContentsMargins(0, 6, 0, 0)
         oben = QHBoxLayout()
@@ -133,7 +145,7 @@ class ErweiterungenBereich(Bereich):
         oben.addWidget(QLabel(_("Show:")))
         self.filterwahl = QComboBox()
         for k, t in (("alle", _("All")), ("update", _("Updates available")), ("ohne", _("Without source")),
-                     ("aus", _("Switched off"))):
+                     ("aus", _("Switched off")), ("anders", _("Different at the other place"))):
             self.filterwahl.addItem(t, k)
         self.filterwahl.currentIndexChanged.connect(lambda *a: self._filter_geaendert())
         oben.addWidget(self.filterwahl)
@@ -236,10 +248,14 @@ class ErweiterungenBereich(Bereich):
 
     def beim_zeigen(self):
         self.einlesen()
+        if getattr(self, "k_auto", None) is not None:      # Einstellung kann sich geändert haben
+            self.k_auto.blockSignals(True)
+            self.k_auto.setChecked(self._auto())
+            self.k_auto.blockSignals(False)
         if getattr(self, "reiter", None) is not None and self.reiter.currentIndex() == 1:
             self._k_ziele()
             if self.katalog is None:
-                self.katalog_laden()
+                self.katalog_laden(von_selbst=True)
             else:
                 self._k_fuellen()
 
@@ -258,6 +274,8 @@ class ErweiterungenBereich(Bereich):
         if self.filter == "ohne" and (e.repo() or e.eigen):
             return False
         if self.filter == "aus" and e.an:
+            return False
+        if self.filter == "anders" and not e.anders:
             return False
         if self.suche and self.suche not in f"{e.name} {e.titel} {e.repo()}".casefold():
             return False
@@ -280,6 +298,8 @@ class ErweiterungenBereich(Bereich):
                 stand = _("Unknown source")
             if e.ort == "profil" and e.art == "patch" and e.name in self.fehler:
                 stand = "⚠ " + stand
+            if e.anders:                                 # anderer Stand am anderen Ort (seit 2.8-beta4)
+                stand += "  ·  " + self._anders_text(e)
             it = QTreeWidgetItem([e.titel if e.art == "plugin" else e.name, _(ART_TEXT[e.art]),
                                   _(stufen.get(e.stufe, e.stufe)) if e.art == "patch" else "", _(ORT_TEXT[e.ort]),
                                   "–" if e.fehlt else ("☑" if e.an else "☐"), e.repo() or "—", stand])
@@ -375,6 +395,8 @@ class ErweiterungenBereich(Bereich):
         else:
             zeilen.append(_("Source unknown: \"Source …\" links it with its GitHub repository, then Bookbench can "
                             "check for updates."))
+        if e.anders:
+            zeilen.append("≠ " + self._anders_text(e, lang=True))
         if e.ort == "profil" and e.art == "patch" and e.name in self.fehler:
             zeilen.append("⚠ " + _("Failed in the workbench: {meldung}").format(meldung=_esc(self.fehler[e.name]))
                           + " " + _("(Some patches need the e-reader and never run on the computer.)"))
@@ -545,6 +567,22 @@ class ErweiterungenBereich(Bereich):
         self._fuellen()
         self._geaendert(g)
         self.app.status.set(_("Switched.") + " " + self._meldung_neustart(g))
+
+    def _anders_text(self, e, lang=False):
+        """Hinweis auf einen anderen Stand am anderen Ort, kurz (Spalte) oder mit dem passenden Knopf (Details)."""
+        dort = _(ORT_TEXT["reader" if e.ort == "profil" else "profil"])
+        if not lang:
+            return {"neuer_dort": _("newer: {ort}"), "aelter_dort": _("older: {ort}"),
+                    "anders": _("differs: {ort}")}[e.anders].format(ort=dort)
+        hierhin = _("To the KOReader profile") if e.ort == "profil" else _("To the e-reader")   # Knopf des anderen
+        dorthin = _("To the e-reader") if e.ort == "profil" else _("To the KOReader profile")   # Knopf von hier
+        if e.anders == "neuer_dort":
+            return _("A newer version is at: {ort}. Select it there and use \"{knopf}\" to bring it here.").format(
+                ort=dort, knopf=hierhin)
+        if e.anders == "aelter_dort":
+            return _("An older version is at: {ort}. \"{knopf}\" brings this one there.").format(ort=dort,
+                                                                                                knopf=dorthin)
+        return _("It differs at: {ort}. \"{knopf}\" copies this one there.").format(ort=dort, knopf=dorthin)
 
     def kopieren(self):
         """Gewählte an den anderen Ort kopieren (meist: im Profil ausprobiert, jetzt auf den E-Reader)."""
@@ -731,6 +769,10 @@ class ErweiterungenBereich(Bereich):
         self.k_liesmich.setOpenLinks(False)          # selbst: Anker im README, relative Pfade auf GitHub (2.8-beta2)
         self.k_liesmich.anchorClicked.connect(self._k_link)
         rl.addWidget(self.k_liesmich, 2)
+        self.k_laden = QPushButton(_("Load README"))            # nur ohne „Von selbst bei GitHub fragen“
+        self.k_laden.clicked.connect(self._k_laden_knopf)
+        self.k_laden.hide()
+        rl.addWidget(self.k_laden, 0, Qt.AlignLeft)
         kn = QHBoxLayout()
         self.k_install = QPushButton(_("Install"))
         self.k_install.clicked.connect(lambda: self.k_installieren())
@@ -760,13 +802,23 @@ class ErweiterungenBereich(Bereich):
         self.app.e["katalog_nur_latein"] = bool(an)
         self._k_fuellen()
 
+    def _auto(self):
+        return bool(self.app.e.get("github_auto", True))
+
+    def _auto_setzen(self, an):
+        self.app.e["github_auto"] = bool(an)
+        self.app.status.set(_("Extensions ask GitHub by themselves again.") if an else
+                            _("Extensions only ask GitHub when you press a button."))
+        if an and self.reiter.currentIndex() == 1 and not self.katalog:
+            self.katalog_laden()
+
     def _reiter_gewechselt(self, i):
         self.app.e["erweiterungen_reiter"] = i
         if i != 1:
             return
         self._k_ziele()
         if self.katalog is None:
-            self.katalog_laden()
+            self.katalog_laden(von_selbst=True)
         else:
             self._k_fuellen()
 
@@ -783,7 +835,15 @@ class ErweiterungenBereich(Bereich):
         self.k_ziel.setEnabled(self.k_ziel.currentData() is not None)
         self.k_ziel.blockSignals(False)
 
-    def katalog_laden(self, neu=False):
+    def katalog_laden(self, neu=False, von_selbst=False):
+        if von_selbst and not self._auto():              # GitHub nur auf Knopfdruck: gespeicherten Katalog zeigen
+            liste = kc.laden(nur_zwischenspeicher=True)
+            self.katalog = liste or []
+            self._k_fuellen()
+            self.app.status.set(_("Catalog from the last download ({n} entries); Reload catalog asks GitHub.")
+                                .format(n=len(liste)) if liste else
+                                _("No catalog yet - Reload catalog loads it from GitHub."))
+            return
         if self._k_pruefer is None or neu:
             self._k_pruefer = kx.Pruefer(self._token())
         if neu:
@@ -842,7 +902,8 @@ class ErweiterungenBereich(Bereich):
         if self.katalog is None:
             return None
         sel = self.k_baum.selectedItems()
-        return self.katalog[sel[0].data(0, Qt.UserRole)] if sel else None
+        i = sel[0].data(0, Qt.UserRole) if sel else None
+        return self.katalog[i] if self.katalog and i is not None and 0 <= i < len(self.katalog) else None
 
     def _k_details(self):
         e = self._k_eintrag()
@@ -867,12 +928,24 @@ class ErweiterungenBereich(Bereich):
         self.k_kopf.setText("<br>".join(zeilen))
         self.k_patches.setVisible(e.art == "patches")
         inhalt = self._k_inhalt.get(e.repo)
-        if inhalt is None:
+        self.k_laden.setVisible(inhalt is None and not self._auto())
+        if inhalt is None and not self._auto():
+            self.k_liesmich.setPlainText(_("Load README asks GitHub for the description and the patches of this "
+                                           "entry."))
+        elif inhalt is None:
             self.k_liesmich.setPlainText(_("Loading …"))
             self._k_inhalt_holen(e)
         else:
             self._k_inhalt_zeigen(e, inhalt)
         self._k_knoepfe()
+
+    def _k_laden_knopf(self):
+        e = self._k_eintrag()
+        if e is None:
+            return
+        self.k_laden.hide()
+        self.k_liesmich.setPlainText(_("Loading …"))
+        self._k_inhalt_holen(e)
 
     def _k_inhalt_holen(self, e):
         p = self._k_pruefer or kx.Pruefer(self._token())
@@ -1051,7 +1124,7 @@ class ErweiterungenBereich(Bereich):
     def geraet_da(self, wurzel, info=None):
         """E-Reader angesteckt/gewählt: Liste neu, Updates im Hintergrund prüfen (höchstens stündlich je Gerät)."""
         self.einlesen()
-        if not self.app.e.get("erweiterungen_pruefen", True):
+        if not self.app.e.get("erweiterungen_pruefen", True) or not self._auto():
             return
         from bookbench.core import sync
         schl = sync.schluessel(info or {}, wurzel)

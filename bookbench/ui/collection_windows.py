@@ -101,6 +101,7 @@ class GeschichteFenster(QDialog):
         self.toc = QListWidget()
         self.toc.setSelectionMode(QAbstractItemView.ContiguousSelection)
         self.toc.itemSelectionChanged.connect(self._eintrag)
+        self.toc.itemDoubleClicked.connect(self._doppelklick)          # eine Geschichte: Doppelklick reicht
         teil.addWidget(self.toc)
         teil.setSizes([340, 540])
         lay.addWidget(teil, 1)
@@ -110,8 +111,8 @@ class GeschichteFenster(QDialog):
         self.titel.setPlaceholderText(_("as in the table of contents"))
         z.addWidget(self.titel, 1)
         lay.addLayout(z)
-        lay.addWidget(_hinweis(_("The story runs to the next entry of the same or a higher level. Select several "
-                                 "entries in a row for a story with parts. KOReader shows it in the collection with "
+        lay.addWidget(_hinweis(_("The story runs to the next entry of the same or a higher level. A double-click adds "
+                                 "that entry right away. Select several entries in a row for a story with parts. KOReader shows it in the collection with "
                                  "the patch 2-bookbench-collections.")))
         self.knoepfe = _knoepfe(self, _("Add story"))
         lay.addWidget(self.knoepfe)
@@ -152,6 +153,15 @@ class GeschichteFenster(QDialog):
             self._titel_auto = gew[0][1]
             self.titel.setText(self._titel_auto)
         self._knopf()
+
+    def _doppelklick(self, it):
+        """Doppelklick (seit 2.8-beta4): genau dieser Eintrag ist die Geschichte, gleich hinzufügen. Für eine
+        Geschichte aus mehreren Einträgen weiter markieren und „Geschichte hinzufügen“."""
+        self.toc.clearSelection()
+        it.setSelected(True)
+        self._eintrag()
+        if self.gewaehlt_toc():
+            self.accept()
 
     def _knopf(self):
         self.knoepfe.button(QDialogButtonBox.Ok).setEnabled(bool(self.gewaehlt_toc()))

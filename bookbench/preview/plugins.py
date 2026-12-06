@@ -665,6 +665,7 @@ HERO_VORGABEN = {
              "show_genres": True, "show_folder": True, "font_size": 14, "alignment": "left", "max_rows": 2},
 }
 HERO_UNTERTITEL = "[if:subtitle]%subtitle[/if]"
+HERO_UNTERTITEL_KLEIN = "[size=-6]" + HERO_UNTERTITEL     # Titelzeile: eigene, kleinere Zeile (Patch, 2.8-beta4)
 
 
 def _hero_roh(werte):

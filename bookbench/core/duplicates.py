@@ -3,8 +3,8 @@
 duplicates.py - Duplikate in der geöffneten Bibliothek finden (seit 2.4-beta5), Logik ohne Oberfläche.
 
 Zwei Bücher gelten als dasselbe Buch, wenn eines davon zutrifft (wie beim Hinzufügen, core/book_import.duplikat):
-  uuid    gleiche Calibre-UUID
-  isbn    gleiche ISBN
+  uuid    gleiche Calibre-UUID (seit 2.8-beta4 nur bei ähnlichem Titel)
+  isbn    gleiche ISBN (ebenso)
   titel   gleicher Titel und gleicher erster Autor (ohne Artikel, Satzzeichen, Groß/klein)
   datei   gleicher Inhalt (gleiche Größe und SHA-1) - echte Kopien, auch unter anderem Namen
 Zusammenhängende Paare bilden eine Gruppe (A = B über die ISBN, B = C über den Titel → eine Gruppe A, B, C).
@@ -79,9 +79,23 @@ def gruppen(buecher, pruefsummen=True, fortschritt=None):
             else:
                 gesehen[k] = i
 
+    def nach_aehnlich(schluessel_fn, grund):
+        """Gleiche Kennung zählt nur bei ähnlichem Titel (seit 2.8-beta4: manche Verlage geben vielen Büchern
+        dieselbe UUID bzw. ISBN mit)."""
+        je = {}
+        for i, b in enumerate(buecher):
+            k = schluessel_fn(b)
+            if k:
+                je.setdefault(k, []).append(i)
+        for ii in je.values():
+            for x, i in enumerate(ii):
+                for j in ii[x + 1:]:
+                    if bi._aehnlich(bi._norm(buecher[i].titel), bi._norm(buecher[j].titel)):
+                        verbinden(i, j, grund)
+
     lesbar = lambda fn: (lambda b: None if b.fehler else fn(b))          # noqa: E731
-    nach(lesbar(lambda b: getattr(b, "uuid", "") or None), "uuid")
-    nach(lesbar(lambda b: (getattr(b, "isbn", "") or "").replace("-", "") or None), "isbn")
+    nach_aehnlich(lesbar(lambda b: getattr(b, "uuid", "") or None), "uuid")
+    nach_aehnlich(lesbar(lambda b: (getattr(b, "isbn", "") or "").replace("-", "") or None), "isbn")
     nach(lesbar(lambda b: (bi._norm(b.titel), bi._autor(b)) if bi._norm(b.titel) else None), "titel")
     if pruefsummen:                                   # nur Dateien gleicher Größe lesen
         groessen = {}

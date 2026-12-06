@@ -3,11 +3,14 @@
 area_stats.py - Bereich Lesestatistik (seit 2.6-beta1): Lesezeit, Seiten, fertige Bücher und Tempo je Monat bzw.
 Jahr aus KOReaders Lesestatistik, nur lesend. Logik: core/reading_stats.py.
 
-  oben        Zeitraum (letzte 12 Monate, ein Jahr, alle Jahre) und was die Balken zeigen
+  oben        Zeitraum (letzte 30 Tage, letzte 12 Monate, ein Monat, ein Jahr, alle Jahre) mit ‹ › für voriges/
+              nächstes Jahr bzw. Monat, was die Balken zeigen, bei einem Monat Balken oder Kalender (seit 2.8-beta4)
   Kennzahlen  Lesezeit, Seiten, fertige Bücher, Tempo, Lesetage, Ø je Lesetag, längste Folge, aktuelle Folge
   Diagramm    Balken je Monat (bei „alle Jahre“ je Jahr), selbst gezeichnet (QtCharts gehört nicht zu
               PySide6-Essentials); Klick wählt einen Balken, Kennzahlen und Tabelle zeigen dann nur ihn,
-              erneuter Klick (oder Esc) nimmt die Wahl zurück
+              erneuter Klick (oder Esc) nimmt die Wahl zurück; Doppelklick geht eine Stufe feiner (Jahr → Monate,
+              Monat → Tage; seit 2.8-beta4)
+  Kalender    Monat als Kalenderblatt, Tage nach dem gewählten Wert eingefärbt; Klick wählt einen Tag
   Tabelle     je Buch im gewählten Bereich: Lesezeit, Seiten, Tempo, Lesetage, zuletzt, Lesestand, Restzeit;
               Doppelklick öffnet das Buch wie in der Bibliothek (wenn es zur geöffneten Bibliothek gehört)
   Daten       Reader geöffnet: frisch aus statistics.sqlite3; Bibliothek auf dem Rechner: Stand vom letzten
@@ -16,7 +19,8 @@ Jahr aus KOReaders Lesestatistik, nur lesend. Logik: core/reading_stats.py.
 from PySide6.QtCore import QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QAction, QColor, QFont, QKeySequence, QPainter, QPen
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
-                               QSizePolicy, QToolTip, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+                               QSizePolicy, QToolButton, QToolTip, QTreeWidget, QTreeWidgetItem, QVBoxLayout,
+                               QWidget)
 
 from bookbench.core import reading
 from bookbench.core import reading_stats as rs
@@ -39,9 +43,20 @@ class _Zeile(QTreeWidgetItem):
         return a < b
 
 
+def _tipp(b):
+    """Tooltip zu einem Balken bzw. Kalendertag."""
+    kopf = b.text if len(b.kennung) == 4 else rs.monat_text(b.kennung) if len(b.kennung) == 7 else b.kennung
+    return (f"<b>{kopf}</b><br>"
+            + _("Reading time: {wert}").format(wert=reading.zeit_text(b.zeit) or "0") + "<br>"
+            + _("Pages: {wert}").format(wert=b.seiten) + "<br>"
+            + _("Books finished: {wert}").format(wert=b.fertig) + "<br>"
+            + _("Pages per hour: {wert}").format(wert=rs.zahl_text("tempo", b.wert("tempo"))))
+
+
 class Diagramm(QWidget):
-    """Balkendiagramm; gewaehlt(int oder -1) beim Klick."""
+    """Balkendiagramm; gewaehlt(int oder -1) beim Klick, doppelt(int) beim Doppelklick."""
     gewaehlt = Signal(int)
+    doppelt = Signal(int)
 
     def __init__(self):
         super().__init__()
@@ -88,13 +103,13 @@ class Diagramm(QWidget):
         hoechst = max(werte or [0]) or 1
         schritt = self._schritt(hoechst, self.art)
         oben_wert = schritt * (int(hoechst / schritt) + (0 if hoechst % schritt == 0 else 1))
-        achse_breite = max(fm.horizontalAdvance(rs.zahl_text(self.art, oben_wert, achse=True)),
-                           fm.horizontalAdvance("0")) + 10
+        n_linien = int(round(oben_wert / schritt))
+        achse_breite = max([fm.horizontalAdvance(rs.zahl_text(self.art, schritt * i, achse=True))
+                            for i in range(1, n_linien + 1)] + [fm.horizontalAdvance("0")]) + 10
         links, rechts, oben, unten = achse_breite, 8, fm.height() + 4, fm.height() + 8
         flaeche = QRectF(links, oben, max(10, w - links - rechts), max(10, h - oben - unten))
         # Gitter und Achse
         p.setPen(QPen(QColor(f["rahmen"]), 1))
-        n_linien = int(round(oben_wert / schritt))
         for i in range(n_linien + 1):
             y = flaeche.bottom() - flaeche.height() * i / max(1, n_linien)
             p.setPen(QPen(QColor(f["rahmen"]), 1, Qt.SolidLine if i == 0 else Qt.DotLine))
@@ -122,10 +137,13 @@ class Diagramm(QWidget):
                 p.setPen(Qt.NoPen)
                 p.setBrush(farbe)
                 p.drawRoundedRect(r.adjusted(0, 0, 0, 1), 2, 2)
-            if v and fm.horizontalAdvance(rs.zahl_text(self.art, v)) <= feld - 2:
+            wert_text = rs.zahl_text(self.art, v)
+            if fm.horizontalAdvance(wert_text) > feld - 2:                 # schmal: „1:57 h“ (seit 2.8-beta4)
+                wert_text = rs.zahl_text(self.art, v, kurz=True)
+            if v and fm.horizontalAdvance(wert_text) <= feld + 6:
                 p.setPen(QColor(f["fg"]) if i == self.wahl or self.wahl < 0 else QColor(f["hinweis"]))
-                p.drawText(QRectF(flaeche.left() + feld * i, r.top() - fm.height() - 1, feld, fm.height()),
-                           Qt.AlignHCenter | Qt.AlignBottom, rs.zahl_text(self.art, v))
+                p.drawText(QRectF(flaeche.left() + feld * i - 4, r.top() - fm.height() - 1, feld + 8, fm.height()),
+                           Qt.AlignHCenter | Qt.AlignBottom, wert_text)
             p.setPen(QColor(f["fg"]) if i == self.wahl else QColor(f["hinweis"]))
             if fm.horizontalAdvance(b.text) <= feld + 4 or i % 2 == 0:
                 p.drawText(QRectF(flaeche.left() + feld * i - 6, flaeche.bottom() + 3, feld + 12, fm.height()),
@@ -139,18 +157,66 @@ class Diagramm(QWidget):
             i = self._index(ev.position())
             self.gewaehlt.emit(-1 if i == self.wahl else i)
 
+    def mouseDoubleClickEvent(self, ev):
+        if ev.button() == Qt.LeftButton:
+            i = self._index(ev.position())
+            if i >= 0:
+                self.doppelt.emit(i)
+
     def mouseMoveEvent(self, ev):
         i = self._index(ev.position())
         if 0 <= i < len(self.balken):
-            b = self.balken[i]
-            text = (f"<b>{b.text if len(b.kennung) == 4 else b.kennung}</b><br>"
-                    + _("Reading time: {wert}").format(wert=reading.zeit_text(b.zeit) or "0") + "<br>"
-                    + _("Pages: {wert}").format(wert=b.seiten) + "<br>"
-                    + _("Books finished: {wert}").format(wert=b.fertig) + "<br>"
-                    + _("Pages per hour: {wert}").format(wert=rs.zahl_text("tempo", b.wert("tempo"))))
-            QToolTip.showText(ev.globalPosition().toPoint(), text, self)
+            QToolTip.showText(ev.globalPosition().toPoint(), _tipp(self.balken[i]), self)
         else:
             QToolTip.hideText()
+
+
+class Kalender(Diagramm):
+    """Ein Monat als Kalenderblatt (Montag zuerst); die Balken sind seine Tage, die Farbe zeigt den Wert."""
+
+    def paintEvent(self, ev):
+        from datetime import date
+        f = theme.farben()
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        self._rechtecke = []
+        if not self.balken:
+            return
+        fm = p.fontMetrics()
+        klein = QFont(self.font())
+        klein.setPointSizeF(max(7.0, klein.pointSizeF() * 0.85))
+        versatz = date.fromisoformat(self.balken[0].kennung).weekday()
+        zeilen = (versatz + len(self.balken) + 6) // 7
+        kopf = fm.height() + 6
+        w, h = self.width(), self.height() - kopf
+        zw, zh = min(w / 7, 140.0), max(24.0, h / zeilen)
+        links = (w - zw * 7) / 2
+        p.setPen(QColor(f["hinweis"]))
+        for i, tag in enumerate(rs.WOCHENTAGE):
+            p.drawText(QRectF(links + zw * i, 0, zw, kopf), Qt.AlignCenter, _(tag))
+        werte = [b.wert(self.art) for b in self.balken]
+        hoechst = max(werte) or 1
+        akzent, heute = QColor(f["akzent"]), date.today().isoformat()
+        for i, (b, v) in enumerate(zip(self.balken, werte)):
+            pos = versatz + i
+            r = QRectF(links + zw * (pos % 7) + 2, kopf + zh * (pos // 7) + 2, zw - 4, zh - 4)
+            self._rechtecke.append(r)
+            farbe = QColor(akzent)
+            gewaehlt = i == self.wahl
+            farbe.setAlphaF((0.15 + 0.85 * v / hoechst if v else 0.0) * (0.35 if self.wahl >= 0 and not gewaehlt
+                                                                          else 1))
+            stift = QPen(QColor(f["sel"] if gewaehlt else f["fg"] if b.kennung == heute else f["rahmen"]),
+                         2.5 if gewaehlt or b.kennung == heute else 1)
+            p.setPen(stift)
+            p.setBrush(farbe if v else Qt.NoBrush)
+            p.drawRoundedRect(r, 4, 4)
+            dunkel = v and v / hoechst > 0.55 and (gewaehlt or self.wahl < 0)
+            p.setPen(QColor("#ffffff") if dunkel else QColor(f["fg"]))
+            p.setFont(self.font())
+            p.drawText(r.adjusted(5, 2, -4, -2), Qt.AlignLeft | Qt.AlignTop, b.text)
+            if v and r.height() >= fm.height() * 2:
+                p.setFont(klein)
+                p.drawText(r.adjusted(4, 2, -5, -3), Qt.AlignRight | Qt.AlignBottom, rs.zahl_text(self.art, v))
 
 
 class StatistikBereich(Bereich):
@@ -161,6 +227,7 @@ class StatistikBereich(Bereich):
     def __init__(self, app):
         super().__init__(app)
         self.zeitraum, self.art, self.wahl = "12m", "zeit", -1
+        self.ansicht = "balken"            # bei einem Monat: "balken" oder "kalender" (seit 2.8-beta4)
         self.stat = None                   # rs.Statistik oder None (nichts bekannt)
         self.zuordnung = {}                # Buchschlüssel der Statistik -> Buch der geöffneten Bibliothek
         self._geladen_fuer = None          # (ordner, Bücherzahl) der geladenen Statistik
@@ -178,7 +245,15 @@ class StatistikBereich(Bereich):
         self.zeitwahl = QComboBox()
         self.zeitwahl.setSizeAdjustPolicy(QComboBox.AdjustToContents)
         self.zeitwahl.currentIndexChanged.connect(self._zeitraum_gewaehlt)
+        self.zurueck, self.vor = QToolButton(), QToolButton()
+        for knopf, text, tipp, schritt in ((self.zurueck, "‹", _("Previous"), -1), (self.vor, "›", _("Next"), 1)):
+            knopf.setText(text)
+            knopf.setToolTip(tipp)
+            knopf.setAutoRaise(True)
+            knopf.clicked.connect(lambda __=False, s=schritt: self._blaettern(s))
+        oben.addWidget(self.zurueck)
         oben.addWidget(self.zeitwahl)
+        oben.addWidget(self.vor)
         oben.addSpacing(14)
         oben.addWidget(QLabel(_("Bars show:")))
         self.artwahl = QComboBox()
@@ -188,6 +263,16 @@ class StatistikBereich(Bereich):
         self.artwahl.setCurrentIndex(max(0, self.artwahl.findData(self.art)))
         self.artwahl.currentIndexChanged.connect(self._art_gewaehlt)
         oben.addWidget(self.artwahl)
+        self.ansicht_titel = QLabel(_("Show as:"))
+        self.ansichtwahl = QComboBox()
+        self.ansichtwahl.setSizeAdjustPolicy(QComboBox.AdjustToContents)
+        self.ansichtwahl.addItem(_("Bars"), "balken")
+        self.ansichtwahl.addItem(_("Calendar"), "kalender")
+        self.ansichtwahl.setCurrentIndex(max(0, self.ansichtwahl.findData(self.ansicht)))
+        self.ansichtwahl.currentIndexChanged.connect(self._ansicht_gewaehlt)
+        oben.addSpacing(14)
+        oben.addWidget(self.ansicht_titel)
+        oben.addWidget(self.ansichtwahl)
         oben.addStretch(1)
         self.herkunft = QLabel("")
         self.herkunft.setProperty("rolle", "hinweis")
@@ -228,8 +313,11 @@ class StatistikBereich(Bereich):
         self.auswahl_text.setProperty("rolle", "hinweis")
         il.addWidget(self.auswahl_text)
         self.diagramm = Diagramm()
-        self.diagramm.gewaehlt.connect(self._balken_gewaehlt)
-        il.addWidget(self.diagramm, 2)
+        self.kalender = Kalender()
+        for d in (self.diagramm, self.kalender):
+            d.gewaehlt.connect(self._balken_gewaehlt)
+            d.doppelt.connect(self._aufklappen)
+            il.addWidget(d, 2)
 
         t = self.tabelle = QTreeWidget()
         t.setRootIsDecorated(False)
@@ -376,7 +464,7 @@ class StatistikBereich(Bereich):
         # Zeiträume
         self.zeitwahl.blockSignals(True)
         self.zeitwahl.clear()
-        for k, text in rs.zeitraeume(stat, fertige):
+        for k, text in rs.zeitraeume(stat, fertige, self.zeitraum):
             self.zeitwahl.addItem(text, k)
         i = self.zeitwahl.findData(self.zeitraum)
         if i < 0:
@@ -386,15 +474,22 @@ class StatistikBereich(Bereich):
         self.balken = rs.balken(stat, self.zeitraum, fertige)
         if self.wahl >= len(self.balken):
             self.wahl = -1
-        self.diagramm.setzen(self.balken, self.art, self.wahl)
+        self._ansicht_zeigen()
+        blaettern = rs.nachbar(self.zeitraum, 1) is not None
+        self.zurueck.setVisible(blaettern)
+        self.vor.setVisible(blaettern)
+        self.vor.setEnabled(blaettern and rs.grenzen(rs.nachbar(self.zeitraum, 1))[0] <= rs.grenzen("30t")[1])
+        stufe = len(self.balken[0].kennung) if self.balken else 0
         if self.wahl >= 0:
             b = self.balken[self.wahl]
             von, bis = b.von, b.bis
-            self.auswahl_text.setText(_("Selected: {wahl} - click the bar again or press Esc for the whole period.")
-                                      .format(wahl=b.kennung))
+            self.auswahl_text.setText(_("Selected: {wahl} - click again or press Esc for the whole period.")
+                                      .format(wahl=rs.monat_text(b.kennung) if stufe == 7 else b.kennung))
         else:
             von, bis = rs.grenzen(self.zeitraum)
-            self.auswahl_text.setText(_("Click a bar to see only that month or year."))
+            self.auswahl_text.setText({4: _("Click a bar to see only that year, double-click for its months."),
+                                       7: _("Click a bar to see only that month, double-click for its days.")}
+                                      .get(stufe, _("Click a day to see only that day.")))
         tage = rs.auswahl(stat, von, bis)
         kz = rs.kennzahlen(tage, fertige, von, bis, alle_tage=stat.tage)
         tag_text = lambda n: ngettext("{n} day", "{n} days", n).format(n=n)     # noqa: E731
@@ -447,7 +542,36 @@ class StatistikBereich(Bereich):
 
     def _art_gewaehlt(self, *a):
         self.art = self.artwahl.currentData() or "zeit"
-        self.diagramm.setzen(self.balken, self.art, self.wahl)
+        self._ansicht_zeigen()
+
+    def _ansicht_zeigen(self):
+        """Balken oder Kalender; den Kalender gibt es nur für einen Monat."""
+        monat = self.zeitraum.startswith("monat:")
+        self.ansicht_titel.setVisible(monat)
+        self.ansichtwahl.setVisible(monat)
+        kal = monat and self.ansicht == "kalender"
+        self.kalender.setVisible(kal)
+        self.diagramm.setVisible(not kal)
+        (self.kalender if kal else self.diagramm).setzen(self.balken, self.art, self.wahl)
+
+    def _ansicht_gewaehlt(self, *a):
+        self.ansicht = self.ansichtwahl.currentData() or "balken"
+        self._ansicht_zeigen()
+
+    def _zeitraum_setzen(self, zeitraum):
+        self.zeitraum, self.wahl = zeitraum, -1
+        self._fuellen()
+
+    def _blaettern(self, schritt):
+        neu = rs.nachbar(self.zeitraum, schritt)
+        if neu:
+            self._zeitraum_setzen(neu)
+
+    def _aufklappen(self, i):
+        """Doppelklick auf einen Balken: eine Stufe feiner (Jahr → Monate, Monat → Tage)."""
+        neu = rs.drunter(self.balken[i]) if 0 <= i < len(self.balken) else None
+        if neu:
+            self._zeitraum_setzen(neu)
 
     def _balken_gewaehlt(self, i):
         if self.seite is None or (i == self.wahl):

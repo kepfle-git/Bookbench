@@ -21,7 +21,7 @@ from bookbench.core import listing
 from bookbench.core import markers as km
 from bookbench.i18n import N_, _, ngettext
 from bookbench.i18n import text as i18n_text
-from bookbench.ui import cover_view
+from bookbench.ui import cover_view, dialogs
 from bookbench.ui import theme
 from bookbench.ui.area import Bereich
 from bookbench.ui.booklist import BuchListe
@@ -376,11 +376,23 @@ class KapitelBereich(Bereich):
                                                       "{n} chapter names applied, not yet saved.", len(b.neu))
                             .format(n=len(b.neu)))
 
-    def alle_uebernehmen(self):
+    def alle_uebernehmen(self, entwuerfe=None):
+        """Vorschläge aller unbedenklichen Bücher übernehmen; Bücher in Bearbeitung (roter Punkt: eigene Änderungen,
+        noch nicht übernommen) nach Rückfrage mit (seit 2.8-beta4; Befund: blieben stillschweigend liegen).
+        entwuerfe: True/False statt der Frage (Tests)."""
         self._bearbeitung_beenden()
+        in_arbeit = [b for b in self.app.buecher if b.entwurf is not None or b.tiefen_entwurf is not None]
+        if in_arbeit and entwuerfe is None:
+            namen = "\n".join("  " + b.name for b in in_arbeit[:8]) + ("\n  …" if len(in_arbeit) > 8 else "")
+            entwuerfe = dialogs.frage(self.app, _("Apply all"), ngettext(
+                "{n} book is being edited (red dot): your changes there are not applied yet. Apply them too?",
+                "{n} books are being edited (red dot): your changes there are not applied yet. Apply them too?",
+                len(in_arbeit)).format(n=len(in_arbeit)) + "\n\n" + namen)
+        arbeit_ids = {id(b) for b in in_arbeit}
         n = 0
         for b in self.app.buecher:
-            if b.vorschlag and b.entwurf is None and b.tiefen_entwurf is None and not b.warnung() and not b.neu:
+            if (id(b) in arbeit_ids and entwuerfe) or (b.vorschlag and id(b) not in arbeit_ids and not b.warnung()
+                                                 and not b.neu):
                 self._kapitel_uebernehmen(b)
                 n += 1
         kd.json_speichern(kd.ENTSCHEIDUNGEN, self.app.entscheidungen)

@@ -267,6 +267,8 @@ class App(BuchBefehle, QMainWindow):
         act.setShortcut(QKeySequence("Ctrl+Return"))
         act.setShortcutContext(Qt.WidgetShortcut)           # die Taste fängt der QShortcut im Fenster
         eintrag(_("Apply all chapter suggestions"), lambda: self.kapitel.alle_uebernehmen(), (K,))
+        eintrag(_("Apply all books being edited"), lambda: self.entwuerfe_uebernehmen(), (B,))
+        eintrag(_("Apply all books being edited"), lambda: self.entwuerfe_uebernehmen(("meta", "klappentext")), (M,))
         b.addSeparator()
         eintrag(_("Chapters: restore suggestions"), lambda: self._kapitel_aktion("vorschlaege"), (K,))
         eintrag(_("Chapters: restore original"), lambda: self._kapitel_aktion("original"), (K,))
@@ -624,6 +626,11 @@ class App(BuchBefehle, QMainWindow):
         danach, self.nach_laden = getattr(self, "nach_laden", None), None
         if danach is not None:                 # z. B. Vergleich nach dem Abgleich (ui/device_sync)
             threads.im_hauptthread(danach)
+        else:                                  # Bibliothek/Reader neu eingelesen: Abgleich auffrischen (2.8-beta4)
+            kobo = self.bereich_obj("kobo")
+            if kobo is not None and hasattr(kobo, "abgleich_nach_speichern") and self.ordner:
+                ordner = self.ordner
+                threads.im_hauptthread(lambda: kobo.abgleich_nach_speichern(ordner, leise=True))
         vorab, self.nach_vom_reader = getattr(self, "nach_vom_reader", None), None
         self.status.set((vorab + " " if vorab else "")
                         + (ngettext("{n} book added.", "{n} books added.", len(neu_hinzu)).format(n=len(neu_hinzu)) + " "
@@ -664,6 +671,8 @@ class App(BuchBefehle, QMainWindow):
 
     def speichern(self):
         self.kapitel._bearbeitung_beenden()
+        if self.e.get("speichern_uebernimmt", True) and any(b.stand() == "rot" for b in self.buecher):
+            self.entwuerfe_uebernehmen(fragen=False)      # seit 2.8-beta4: rot wird gleich mitgespeichert
         faellig = [b for b in self.buecher if b.neu or b.klappentext_neu is not None or b.reihe_neu is not None
                    or b.tiefen_neu is not None or b.cover_neu is not None or b.meta_neu is not None]
         rot = sum(1 for b in self.buecher if b.stand() == "rot")
@@ -703,7 +712,7 @@ class App(BuchBefehle, QMainWindow):
         self._alles_neu_zeichnen()
         kobo = self.bereich_obj("kobo")
         if ok and hasattr(kobo, "vermerken"):
-            kobo.vermerken(self.ordner)
+            kobo.vermerken(self.ordner, gespeichert=True)
         if fehler:
             dialogs.fehler(self, _("Save"), _("Not saved:") + "\n\n" + "\n".join(fehler))
         self.status.set(ngettext("{n} book saved, backups in {ordner}.", "{n} books saved, backups in {ordner}.", ok)

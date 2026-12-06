@@ -238,6 +238,10 @@ class BookshelfSeite(SymbolSeite):
                               "2-bookbench-subtitle, page Patches)."),
             }.get(kennung, _("Tokens like in Bookshelf's line editor, [if:token]…[/if] shows a part only if the token "
                              "has a value. Empty = the line is left out."))
+            if kennung in ("title", "author", "metadata"):
+                text += "\n" + _("[size=-6] (or +2, or 12) starts a smaller (larger) line below, not bold - "
+                                  "Bookshelf alone ignores size tags here, the Bookbench patch 2-bookbench-subtitle "
+                                  "does it. \"Subtitle\" in the Title line adds it that way.")
             if mit_text and "%subtitle" in self._hero_text_lesen() and not self._untertitel_patch():
                 text += "\n" + _("⚠ %subtitle needs the patch 2-bookbench-subtitle in the profile (page Patches).")
             self.hero_hinweis.setText(text)
@@ -266,9 +270,13 @@ class BookshelfSeite(SymbolSeite):
         self.hero_text.setFocus()
 
     def _hero_untertitel(self):
-        """Untertitel in die Zeile setzen (Metadata: ersetzt die Reihe; sonst ans Ende)."""
+        """Untertitel in die Zeile setzen (Metadata: ersetzt die Reihe; Titel: als kleinere Zeile darunter über
+        [size=-6], seit 2.8-beta4 vom Bookbench-Patch umgesetzt; sonst ans Ende)."""
         if self.hero_kennung == "metadata":
             text = kpl.HERO_UNTERTITEL
+        elif self.hero_kennung == "title":
+            alt = self._hero_text_lesen()
+            text = alt if kpl.HERO_UNTERTITEL in alt else (alt + kpl.HERO_UNTERTITEL_KLEIN).strip()
         else:
             text = (self._hero_text_lesen() + " " + kpl.HERO_UNTERTITEL).strip()
         self.hero_text.setPlainText(text)

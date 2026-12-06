@@ -9,6 +9,10 @@ so they show without calibre's metadata.calibre on the device:
   [if:subtitle] conditions), listed in Bookshelf's token picker under "bookbench".
 - Bookshelf and Bookends: %calibre{name} also finds custom columns stored in the
   EPUB (for example %calibre{subtitle}); a value in the EPUB wins over metadata.calibre.
+- Bookshelf hero card: [size=-4] (or +2, or 12) in the Title, Author or Metadata line
+  starts a new, smaller (or larger) line below - Bookshelf itself ignores size tags
+  there. Example Title line: %title[size=-6][if:subtitle]%subtitle[/if]
+  The sized part is not bold. Several [size=…] give several lines.
 
 Subtitle = calibre column #subtitle, otherwise the EPUB 3 subtitle (dc:title with
 title-type "subtitle"). Calibre writes custom columns into the OPF when it sends or
@@ -22,7 +26,7 @@ stay empty, nothing breaks.
 local userpatch = require("userpatch")
 local logger = require("logger")
 
-local Bookbench = { version = 1 }
+local Bookbench = { version = 2 }
 
 -- ---------------------------------------------------------------- reading the OPF
 local function readOpf(filepath)
@@ -328,6 +332,127 @@ local function wrapOnce(tbl, name, make)
     tbl["__bookbench_" .. name] = true
 end
 
+-- ---------------------------------------------------------------- hero card: [size=…] lines
+-- Bookshelf strips [size=N] in hero regions (a region has one face and size). Before the
+-- right column is built, a [size=…] in the Title/Author/Metadata template becomes a marker
+-- (\1spec\2) that survives token expansion and the tag stripping; while the column is built,
+-- Bookshelf's local buildLine is swapped for one that cuts the text at the markers and
+-- stacks the parts, each with its own size. Only the call is changed, nothing is kept.
+local SIZE_REGIONS = { "title", "author", "metadata" }
+local MARK = "\1([^\2]*)\2"
+
+local function sizedTemplate(tpl)
+    if type(tpl) ~= "string" or not tpl:find("[size", 1, true) then return nil end
+    -- the newline keeps Bookshelf's title balancing (it skips text with a newline) from
+    -- spreading the title over the sized part; the parts are cut apart again anyway
+    local out = tpl:gsub("%[size=([^%]]*)%]", "\n\1%1\2"):gsub("%[/size%]", "")
+    return out
+end
+Bookbench.sizedTemplate = sizedTemplate
+
+-- regions with marked templates (copies), or nil when no region has a size tag
+local function markRegions(regions)
+    if type(regions) ~= "table" then return nil end
+    local copy
+    for _i, name in ipairs(SIZE_REGIONS) do
+        local r = regions[name]
+        local tpl = type(r) == "table" and sizedTemplate(r.template)
+        if tpl then
+            if not copy then
+                copy = {}
+                for k, v in pairs(regions) do copy[k] = v end
+            end
+            local rc = {}
+            for k, v in pairs(r) do rc[k] = v end
+            rc.template = tpl
+            copy[name] = rc
+        end
+    end
+    return copy
+end
+
+local function sizeFor(spec, base)
+    base = tonumber(base) or 14
+    local sign, num = tostring(spec):match("^%s*([+-]?)%s*(%d+)%s*$")
+    num = tonumber(num)
+    if not num then return base end
+    if sign == "-" then return math.max(6, base - num) end
+    if sign == "+" then return base + num end
+    return math.max(6, num)
+end
+Bookbench.sizeFor = sizeFor
+
+-- text -> { {spec=nil, text=main}, {spec="-4", text=...}, ... } (empty parts dropped)
+local function splitMarked(text)
+    local parts, pos, spec = {}, 1, nil
+    while true do
+        local s, e, nxt = text:find(MARK, pos)
+        local piece = text:sub(pos, (s or 0) - 1)
+        if not s then piece = text:sub(pos) end
+        piece = piece:gsub("^%s+", ""):gsub("%s+$", "")
+        if spec then piece = piece:gsub("%s*\n%s*", " ") end
+        if piece ~= "" then parts[#parts + 1] = { spec = spec, text = piece } end
+        if not s then break end
+        spec, pos = nxt, e + 1
+    end
+    return parts
+end
+Bookbench.splitMarked = splitMarked
+
+local function upvalueIndex(fn, wanted)
+    if not (debug and debug.getupvalue) then return nil end
+    for i = 1, 200 do
+        local name = debug.getupvalue(fn, i)
+        if name == nil then return nil end
+        if name == wanted then return i end
+    end
+end
+
+local function stackedBuildLine(orig)
+    return function(text, region, width, book, max_height, single_line)
+        if type(text) ~= "string" or not text:find("\1", 1, true) or single_line then
+            if type(text) == "string" then text = text:gsub(MARK, " ") end
+            return orig(text, region, width, book, max_height, single_line)
+        end
+        local parts = splitMarked(text)
+        if #parts == 0 then return orig("", region, width, book, max_height, single_line) end
+        local VerticalGroup = require("ui/widget/verticalgroup")
+        local group = VerticalGroup:new{ align = "left" }
+        for i, part in ipairs(parts) do
+            local r = region
+            if part.spec then
+                r = {}
+                for k, v in pairs(region) do r[k] = v end
+                r.font_size = sizeFor(part.spec, region.font_size)
+                r.bold = false
+                r.line_height = nil
+            end
+            group[#group + 1] = orig(part.text, r, width, book, i == 1 and max_height or nil)
+        end
+        return #group == 1 and group[1] or group
+    end
+end
+
+local function hookHeroCard(HeroCard)
+    wrapOnce(HeroCard, "_buildRightColumn", function(orig)
+        return function(self, book, regions, ...)
+            local marked = markRegions(regions)
+            local idx = marked and upvalueIndex(orig, "buildLine")
+            if not idx then return orig(self, book, regions, ...) end
+            local _n, bl = debug.getupvalue(orig, idx)
+            debug.setupvalue(orig, idx, stackedBuildLine(bl))
+            local res = { pcall(orig, self, book, marked, ...) }
+            debug.setupvalue(orig, idx, bl)
+            if not res[1] then                      -- fall back to Bookshelf's own drawing
+                logger.warn("bookbench-subtitle: hero [size] failed:", res[2])
+                return orig(self, book, regions, ...)
+            end
+            return unpack(res, 2)
+        end
+    end)
+end
+Bookbench.hookHeroCard = hookHeroCard
+
 -- ---------------------------------------------------------------- Bookshelf
 userpatch.registerPatchPluginFunc("bookshelf", function(Bookshelf)
     local ok, err = pcall(function()
@@ -343,6 +468,8 @@ userpatch.registerPatchPluginFunc("bookshelf", function(Bookshelf)
             })
             if not done then logger.warn("bookbench-subtitle: %subtitle not registered:", why) end
         end
+        local HeroCard = module("lib/bookshelf_hero_card")
+        if HeroCard then hookHeroCard(HeroCard) end
         local Repo = module("lib/bookshelf_book_repository")
         if Repo then
             for _i, name in ipairs({ "buildBookMeta", "buildBook" }) do

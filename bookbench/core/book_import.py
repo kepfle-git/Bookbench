@@ -131,17 +131,33 @@ def _autor(b):
     return _norm(a.split("&")[0])
 
 
-def duplikat(b, vorhandene):
-    """(vorhandenes Buch, Grund "uuid"/"isbn"/"titel") oder (None, "")."""
+def _aehnlich(t1, t2):
+    """Normierte Titel gleich, einer im anderen enthalten oder sehr ähnlich (Tippfehler, Untertitel)."""
+    import difflib
+    if not t1 or not t2:
+        return True                                   # ohne Titel entscheidet die Kennung allein
+    if t1 == t2 or min(len(t1), len(t2)) >= 4 and (t1 in t2 or t2 in t1):
+        return True
+    return difflib.SequenceMatcher(None, t1, t2).ratio() >= 0.75
+
+
+def duplikat(b, vorhandene, werte=None):
+    """(vorhandenes Buch, Grund "uuid"/"isbn"/"titel") oder (None, "").
+    Calibre-ID und ISBN zählen seit 2.8-beta4 nur bei ähnlichem Titel: manche Verlage geben vielen Büchern dieselbe
+    UUID bzw. ISBN mit (Befund: völlig verschiedene Titel als Duplikat). werte: in der Prüfliste geänderte Angaben
+    (titel, autoren, isbn) statt der aus der Datei."""
+    werte = werte or {}
+    titel, isbn = werte.get("titel", b.titel), werte.get("isbn", b.isbn)
+    t = _norm(titel)
     if b.uuid:
         for v in vorhandene:
-            if v.uuid and v.uuid == b.uuid:
+            if v.uuid and v.uuid == b.uuid and _aehnlich(t, _norm(v.titel)):
                 return v, "uuid"
-    if b.isbn:
+    if isbn:
         for v in vorhandene:
-            if v.isbn and v.isbn == b.isbn:
+            if v.isbn and v.isbn == isbn and _aehnlich(t, _norm(v.titel)):
                 return v, "isbn"
-    t, a = _norm(b.titel), _autor(b)
+    a = _norm(werte["autoren"].split("&")[0]) if werte.get("autoren") else _autor(b)
     if t:
         for v in vorhandene:
             if _norm(v.titel) == t and _autor(v) == a:
@@ -314,7 +330,51 @@ def vom_reader(reader, ziel, fortschritt=None, abbrechen=None):
             kopiert += 1
         except OSError as ex:
             fehler.append((rel, str(ex)))
+    # Calibres metadata.calibre mitnehmen (seit 2.8-beta4): lpath ist relativ zum Hauptordner des Readers, die
+    # Bibliothek hat dieselbe Struktur - so findet sie Reihen/Klappentexte, die nur bei Calibre stehen, weiter.
+    for name in ("metadata.calibre", ".metadata.calibre"):
+        q, z = reader / name, ziel / name
+        if not q.is_file() or abbrechen and abbrechen():
+            continue
+        try:
+            if not z.is_file() or z.read_bytes() != q.read_bytes():
+                tmp = z.with_name(z.name + ".tmp")
+                shutil.copy2(q, tmp)
+                os.replace(tmp, z)
+        except OSError as ex:
+            fehler.append((name, str(ex)))
     return kopiert, uebersprungen, fehler
+
+
+def koreader_uebernehmen(reader, ziel, sicherungsordner, anzahl=5, rels=None):
+    """In KOReader bearbeitete Buchinfos (<Buch>.sdr/custom_metadata.lua: Titel, Autoren, Reihe/Nummer, Sprache,
+    Schlagwörter) in die Kopien der Bibliothek schreiben (seit 2.8-beta4). Die .sdr bleiben auf dem Reader - ohne
+    das hätte die neue Bibliothek nur die Werte aus der Datei (Befund: Reihen fehlten). Nur Felder, die von der
+    Datei abweichen. Rückgabe: (geänderte Bücher, fehler [(rel, text)])."""
+    from bookbench.core import metadata
+    reader, ziel = Path(reader), Path(ziel)
+    n, fehler = 0, []
+    for rel in rels if rels is not None else reader_buecher(reader):
+        w = metadata.koreader_werte(reader / rel)
+        if not w or not (ziel / rel).is_file():
+            continue
+        b = kd.buch_laden(ziel / rel)
+        if b.fehler:
+            continue
+        if w.get("reihe") and (w["reihe"], w.get("nummer", "")) != tuple(b.reihe_datei):
+            b.reihe_neu = (w["reihe"], w.get("nummer", ""))
+        meta = {f: v for f, v in w.items() if f not in ("reihe", "nummer") and f in b.meta
+                and not metadata.gleich(f, b.meta.get(f, ""), v)}
+        if meta:
+            b.meta_neu = meta
+        if b.reihe_neu is None and b.meta_neu is None:
+            continue
+        try:
+            kd.speichern(b, sicherungsordner, anzahl)
+            n += 1
+        except Exception as ex:                     # ein kaputtes Buch hält die anderen nicht auf
+            fehler.append((rel, str(ex)))
+    return n, fehler
 
 
 def reader_eintrag(info):

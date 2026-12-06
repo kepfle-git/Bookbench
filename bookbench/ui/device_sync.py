@@ -82,7 +82,7 @@ class AbgleichTeil:
         self.ab_k_vergleichen.clicked.connect(lambda: self.abgleich_vergleichen())
         kopf.addWidget(self.ab_k_vergleichen)
         self.ab_k_los = QPushButton("")
-        self.ab_k_los.clicked.connect(self.abgleichen)
+        self.ab_k_los.clicked.connect(lambda: self.abgleichen())      # nicht clicked(bool) als zu_tun
         kopf.addWidget(self.ab_k_los)
         lay.addLayout(kopf)
         self.ab_baum = QTreeWidget()
@@ -286,7 +286,8 @@ class AbgleichTeil:
         self.abgleich_zeigen()
         self.app._zaehler()
         if self.ab_bib is not None:
-            self.abgleich_vergleichen(melden=True)
+            if self.app.e.get("abgleich_anstecken", "vergleichen") != "aus":    # seit 2.8-beta4 abschaltbar
+                self.abgleich_vergleichen(melden=True)
             self.lesestand_holen()
 
     def lesestand_holen(self):
@@ -337,16 +338,21 @@ class AbgleichTeil:
         self.lesestand_holen()
         return True
 
-    def abgleich_vergleichen(self, melden=False):
+    def abgleich_vergleichen(self, melden=False, leise=False):
+        """leise (seit 2.8-beta4, Auffrischen von selbst): Statuszeile nicht überschreiben."""
         if not self.wurzel or self.ab_bib is None or self._ab_laeuft:
             return
         self._ab_laeuft = True
         self._ab_melden = melden
+        self._ab_leise = leise
+        self._ab_start = time.time()
         self.abgleich_zeigen()
         bib, reader = self.ab_bib, self.wurzel
 
         def arbeit():
             def schritt(i, n, rel):
+                if leise:
+                    return
                 text = _("Comparing books with the e-reader … {i}/{n}").format(i=i, n=n)
                 threads.im_hauptthread(lambda: self.app.status.set(text))
             try:
@@ -365,6 +371,18 @@ class AbgleichTeil:
         self.abgleich_zeigen()
         self.app._zaehler()
         vorab, self._ab_vorab = self._ab_vorab, ""
+        gespeichert = getattr(self, "_ab_gespeichert", None)      # Zeit eines Speicherns, das abgleichen soll
+        if gespeichert is not None and not fehler:
+            if getattr(self, "_ab_start", 0) < gespeichert:      # Vergleich lief schon vor dem Speichern: noch einmal
+                self.abgleich_vergleichen(melden=True)
+                return
+            self._ab_gespeichert = None
+            self._ab_melden = True
+        if getattr(self, "_ab_leise", False) and not vorab and not getattr(self, "_ab_melden", False):
+            return
+        if not fehler and getattr(self, "_ab_melden", False) and self.app.e.get("abgleich_anstecken") == "sicher" \
+                and self._sicher_abgleichen():
+            return
         if fehler:
             self.app.status.set(_("Comparing failed: {fehler}").format(fehler=fehler))
         else:
@@ -399,22 +417,81 @@ class AbgleichTeil:
         offen = sum(1 for e in self.ab_eintraege if e.zustand != "konflikt")
         return [m for m in (("konflikt", konflikt), ("abgleich", offen)) if m[1]]
 
-    def abgleich_nach_speichern(self, pfad):
-        """Die Oberfläche hat unter pfad gespeichert: liegt das in der verknüpften Bibliothek, neu vergleichen."""
+    def abgleich_nach_speichern(self, pfad, leise=False, gespeichert=False):
+        """Die Oberfläche hat unter pfad gespeichert (oder den Ordner neu eingelesen, z. B. nach Löschen oder
+        Hinzufügen): liegt das in der verknüpften Bibliothek oder - seit 2.8-beta4 - auf dem E-Reader, neu
+        vergleichen (Befund: Unterschiede erst nach Klick auf Vergleichen). gespeichert (Strg+S, seit 2.8-beta4):
+        bei „Ungefährliches gleich abgleichen“ danach gleich abgleichen - auch wenn gerade ein Vergleich läuft."""
+        if self.ab_bib is None or not self.wurzel:
+            return
         try:
-            if self.ab_bib is not None and self.wurzel and Path(pfad).resolve() == self.ab_bib.resolve():
-                self.abgleich_vergleichen()
-        except OSError:
-            pass
+            p = Path(pfad).resolve()
+            betrifft = p == self.ab_bib.resolve() or p.is_relative_to(Path(self.wurzel).resolve())
+        except (OSError, ValueError):
+            return
+        if not betrifft:
+            return
+        if gespeichert and self.app.e.get("abgleich_anstecken") == "sicher":
+            self._ab_gespeichert = time.time()
+            if self._ab_laeuft:
+                return                                 # _ab_verglichen vergleicht dann noch einmal
+            self.abgleich_vergleichen(melden=True)
+            return
+        if self._ab_laeuft or self.app._arbeit:
+            return
+        self.abgleich_vergleichen(leise=leise)
+
+    def abgleich_auffrischen(self):
+        """Bereich E-Reader wird gezeigt (seit 2.8-beta4): ist der letzte Vergleich älter als eine Minute, neu
+        vergleichen - Änderungen außerhalb von Bookbench (KOReader, Dateimanager) fallen sonst nicht auf.
+        Nicht bei der Einstellung „beim Anstecken nichts tun“."""
+        if self.ab_bib is None or not self.wurzel or self._ab_laeuft or self.app._arbeit \
+                or self.app.e.get("abgleich_anstecken", "vergleichen") == "aus":
+            return
+        if self.ab_stand is None or time.time() - self.ab_stand > 60:
+            self.abgleich_vergleichen(leise=True)
 
     # ================================================================ Abgleichen
-    def abgleichen(self):
+    def _sicher_abgleichen(self):
+        """Beim Anstecken (Einstellung abgleich_anstecken = "sicher", seit 2.8-beta4): einseitige Änderungen gleich
+        abgleichen, mit der vorgeschlagenen Aktion, ohne Rückfrage. Löschen und Konflikte bleiben in der Liste,
+        ebenso Bücher mit ungespeicherten Änderungen. True, wenn ein Abgleich läuft."""
+        self._ab_melden = False
+        if not self._sicher_liste():
+            return False
+        if self.app._arbeit or self._ab_laeuft:    # z. B. liest gerade die Bücher des Readers ein: später
+            self._sicher_warten(60)
+            return False
+        return self.abgleichen(self._sicher_liste(), still=True)
+
+    def _sicher_liste(self):
+        return [e for e in self.ab_eintraege if e.zustand in sync.SICHER and e.an and e.aktion != "nichts"]
+
+    def _sicher_warten(self, rest):
+        """Warten, bis nichts mehr läuft; dann die AKTUELLE Liste nehmen (Befund: nach dem Einlesen der Reader-
+        Bücher wird neu verglichen - die alten Einträge gab es dann nicht mehr, der Abgleich fiel still aus)."""
+        from PySide6.QtCore import QTimer
+
+        def nochmal():
+            if not self.wurzel or self.ab_bib is None:
+                return                                 # abgezogen
+            if self.app._arbeit or self._ab_laeuft:
+                if rest > 1:
+                    self._sicher_warten(rest - 1)
+                return
+            zu_tun = self._sicher_liste()
+            if zu_tun:
+                self.abgleichen(zu_tun, still=True)
+        QTimer.singleShot(1000, nochmal)
+
+    def abgleichen(self, zu_tun=None, still=False):
+        """Angehakte Einträge abgleichen; still: ohne Rückfrage, gesperrte (ungespeichert) still auslassen."""
         if not self._bereit() or self.ab_bib is None:
-            return
-        zu_tun = self._ab_zu_tun()
+            return False
+        zu_tun = self._ab_zu_tun() if not isinstance(zu_tun, list) else zu_tun     # Qt reicht sonst bool durch
         if not zu_tun:
             self.app.status.set(_("Nothing checked to sync."))
-            return
+            return False
         a = self.app
         offen_hier = a.ordner and Path(a.ordner).resolve() == self.ab_bib.resolve()
         if offen_hier:                                   # Bücher mit ungespeicherten Änderungen nicht überschreiben
@@ -422,13 +499,17 @@ class AbgleichTeil:
             gesperrt = [e for e in zu_tun if e.aktion in ("zum_rechner", "loeschen_rechner") and e.sammlung is None
                         and (b := nach_pfad.get(str((self.ab_bib / e.rel).resolve()))) is not None
                         and b.stand() in ("rot", "gelb")]
-            if gesperrt:
+            if gesperrt and still:
+                zu_tun = [e for e in zu_tun if e not in gesperrt]
+                if not zu_tun:
+                    return False
+            elif gesperrt:
                 dialogs.warnung(a, self.name(), ngettext(
                     "{n} book has unsaved changes in the library and would be overwritten or deleted. Save or "
                     "discard first:", "{n} books have unsaved changes in the library and would be overwritten or "
                     "deleted. Save or discard first:", len(gesperrt)).format(n=len(gesperrt)),
                     "\n".join(e.rel for e in gesperrt))
-                return
+                return False
         loeschen = [e for e in zu_tun if e.aktion.startswith("loeschen")]
         text = ngettext("Sync {n} book? Files that are overwritten or deleted are backed up first.",
                         "Sync {n} books? Files that are overwritten or deleted are backed up first.",
@@ -436,8 +517,8 @@ class AbgleichTeil:
         if loeschen:
             text += "\n\n" + ngettext("{n} of them is deleted:", "{n} of them are deleted:", len(loeschen)).format(
                 n=len(loeschen)) + "\n" + "\n".join(self._ab_name(e) for e in loeschen[:10]) + ("\n…" if len(loeschen) > 10 else "")
-        if not dialogs.frage(a, self.name(), text, standard=not loeschen):
-            return
+        if not still and not dialogs.frage(a, self.name(), text, standard=not loeschen):
+            return False
         bib, reader = self.ab_bib, self.wurzel
         rechner_seite = any(e.aktion in ("zum_rechner", "loeschen_rechner") for e in zu_tun)
         reader_seite = any(e.aktion in ("zum_reader", "loeschen_reader") for e in zu_tun)
@@ -452,7 +533,9 @@ class AbgleichTeil:
             if fehler:
                 details = "\n".join(f"{r}: {t}" for r, t in fehler)
                 threads.im_hauptthread(lambda: dialogs.fehler(a, self.name(), _("Not synced:"), details))
-            self._ab_vorab = ngettext("{n} book synced.", "{n} books synced.", len(erledigt)).format(n=len(erledigt))
+            self._ab_vorab = (ngettext("Connected: {n} book synced right away.", "Connected: {n} books synced right "
+                                       "away.", len(erledigt)) if still else
+                              ngettext("{n} book synced.", "{n} books synced.", len(erledigt))).format(n=len(erledigt))
             return self._ab_vorab + (" " + _("Backups in {ordner}.").format(ordner=ordner) if erledigt else "")
 
         def nachher():
@@ -467,3 +550,4 @@ class AbgleichTeil:
                 a.nach_laden = None
             self.abgleich_vergleichen()
         a.hintergrund(self.name(), arbeit, nachher)
+        return True

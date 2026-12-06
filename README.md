@@ -32,6 +32,8 @@ KOReader (tested on a Kobo Libra Colour - reports from other devices are very we
 
 ### Library and e-reader
 
+![E-reader: sync with the computer, backups, dictionaries](docs/screenshots/sync.png)
+
 - **Library on your computer**: add books, organise them in folders like on your reader
 - **Sync** with the e-reader: new, changed, renamed and deleted books; conflicts are shown and wait for you
 - **Book series**: overview with missing numbers and reading progress

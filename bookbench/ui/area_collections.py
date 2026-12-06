@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGridLayou
                                QListWidget, QListWidgetItem, QMenu, QPlainTextEdit, QPushButton, QTreeWidget,
                                QTreeWidgetItem, QVBoxLayout, QWidget)
 
+from bookbench.core import covers as kc
 from bookbench.core import book_collections as kco
 from bookbench.core import library as kd
 from bookbench.core import listing
@@ -355,6 +356,15 @@ class SammlungenBereich(Bereich):
             return
         m = dict(s.get("meta") or {})
         if daten:
+            # seit 2.8: nur JPEG/PNG ablegen - KOReader zeigt nicht jedes Format, und cover_name kennt nur diese
+            # beiden Endungen (ein WebP-Cover vom Buch landete sonst als .jpg)
+            info = kc.bild_info(daten)
+            if not info or info[2] not in ("jpeg", "png"):
+                try:
+                    daten = kc.vorbereiten(kc.lesbar_machen(daten) or b"", "jpeg", 0, 90)
+                except Exception:
+                    self.app.status.set(_("Not a readable image (JPEG, PNG, GIF, WebP, AVIF)."))
+                    return
             name = kco.cover_name(s["name"], daten)
             ordner = kco.cover_ordner(self.ort, self.wurzel)
             try:

@@ -19,7 +19,7 @@ from bookbench.i18n import _
 from bookbench.ui import dialogs, theme
 from bookbench.ui.cover_panel import info_text
 
-BILDER = (".jpg", ".jpeg", ".png")
+BILDER = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp")   # andere als JPEG/PNG werden umgewandelt
 
 
 class _Flaeche(QWidget):
@@ -164,7 +164,7 @@ class SammlungCover(QWidget):
         if self.bereich._sammlung() is None:
             return
         p = pfad or dialogs.datei_oeffnen(self.app, _("Cover of the collection"), "",
-                                          [(_("Images"), "*.jpg *.jpeg *.png")])
+                                          [(_("Images"), "*.jpg *.jpeg *.png *.webp *.gif *.avif *.bmp")])
         if not p:
             return
         try:
@@ -172,8 +172,8 @@ class SammlungCover(QWidget):
         except OSError as ex:
             dialogs.fehler(self.app, self.bereich.name(), _("The file could not be read."), str(ex))
             return
-        if not kc.bild_info(daten):
-            self.app.status.set(_("Not a readable image (JPEG or PNG)."))
+        if not kc.lesbar_machen(daten):
+            self.app.status.set(_("Not a readable image (JPEG, PNG, GIF, WebP, AVIF)."))
             return
         self.bereich.cover_setzen(daten)
 

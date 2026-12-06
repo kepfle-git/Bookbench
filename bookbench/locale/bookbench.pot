@@ -51,7 +51,7 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: app.py:250 area_collections.py:184
+#: app.py:250 area_collections.py:185
 msgid "Add books …"
 msgstr ""
 
@@ -75,7 +75,7 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: app.py:266 area_chapters.py:151 area_collections.py:246 area_collections.py:294 area_dictionary.py:542 area_dictionary.py:573
+#: app.py:266 area_chapters.py:151 area_collections.py:247 area_collections.py:295 area_dictionary.py:542 area_dictionary.py:573
 msgid "Apply"
 msgstr ""
 
@@ -900,219 +900,223 @@ msgstr ""
 msgid "original restored, not yet applied."
 msgstr ""
 
-#: area_collections.py:35 plugins.py:748 plugins.py:825
+#: area_collections.py:36 plugins.py:748 plugins.py:825
 msgid "Favorites"
 msgstr ""
 
-#: area_collections.py:57 help_topics.py:659 plugins.py:648
+#: area_collections.py:58 help_topics.py:659 plugins.py:648
 msgid "Collections"
 msgstr ""
 
-#: area_collections.py:92
+#: area_collections.py:93
 msgid "The collections could not be saved."
 msgstr ""
 
-#: area_collections.py:110
+#: area_collections.py:111
 msgid "Collections:"
 msgstr ""
 
-#: area_collections.py:117 area_collections.py:697 workbench_bookshelf.py:583 workbench_bookshelf.py:716
+#: area_collections.py:118 area_collections.py:707 workbench_bookshelf.py:583 workbench_bookshelf.py:716
 msgid "Rename …"
 msgstr ""
 
-#: area_collections.py:119 area_collections.py:698 area_extensions.py:694 settings.py:552 settings.py:747 workbench_bookends.py:340
+#: area_collections.py:120 area_collections.py:708 area_extensions.py:694 settings.py:552 settings.py:747 workbench_bookends.py:340
 msgid "Delete"
 msgstr ""
 
-#: area_collections.py:140
+#: area_collections.py:141
 msgid "Install patch"
 msgstr ""
 
-#: area_collections.py:141
+#: area_collections.py:142
 msgid ""
 "Copy 2-bookbench-collections.lua into koreader/patches on the e-reader "
 "(replaces 2-bookbench-stories.lua)"
 msgstr ""
 
-#: area_collections.py:158 area_stats.py:31 device_sync.py:38 import_window.py:32 listing.py:61 metadata.py:44
+#: area_collections.py:159 area_stats.py:31 device_sync.py:38 import_window.py:32 listing.py:61 metadata.py:44
 msgid "Title"
 msgstr ""
 
-#: area_collections.py:158 device_sync.py:38 import_window.py:32 listing.py:61 metadata.py:45 plugins.py:648
+#: area_collections.py:159 device_sync.py:38 import_window.py:32 listing.py:61 metadata.py:45 plugins.py:648
 msgid "Series"
 msgstr ""
 
-#: area_collections.py:158 area_series.py:26 import_window.py:32 listing.py:61
+#: area_collections.py:159 area_series.py:26 import_window.py:32 listing.py:61
 msgid "No."
 msgstr ""
 
-#: area_collections.py:158 area_series.py:27 area_stats.py:33 duplicates_window.py:55 listing.py:65
+#: area_collections.py:159 area_series.py:27 area_stats.py:33 duplicates_window.py:55 listing.py:65
 msgid "Read status"
 msgstr ""
 
-#: area_collections.py:180 area_collections.py:886
+#: area_collections.py:181 area_collections.py:896
 msgid "Move up"
 msgstr ""
 
-#: area_collections.py:182 area_collections.py:887
+#: area_collections.py:183 area_collections.py:897
 msgid "Move down"
 msgstr ""
 
-#: area_collections.py:186 area_collections.py:888 area_dictionary.py:551 area_metadata.py:53 workbench_bookshelf.py:392 workbench_bookshelf.py:583
+#: area_collections.py:187 area_collections.py:898 area_dictionary.py:551 area_metadata.py:53 workbench_bookshelf.py:392 workbench_bookshelf.py:583
 msgid "Remove"
 msgstr ""
 
-#: area_collections.py:188
+#: area_collections.py:189
 msgid "Add story …"
 msgstr ""
 
-#: area_collections.py:189
+#: area_collections.py:190
 msgid "A story inside an anthology (an entry of its table of contents)"
 msgstr ""
 
-#: area_collections.py:191
+#: area_collections.py:192
 msgid "Sort by series number"
 msgstr ""
 
-#: area_collections.py:226 bulk_edit.py:79 bulk_edit.py:123 import_window.py:31 settings.py:1097
+#: area_collections.py:227 bulk_edit.py:79 bulk_edit.py:123 import_window.py:31 settings.py:1097
 msgid "Series:"
 msgstr ""
 
-#: area_collections.py:229
+#: area_collections.py:230
 msgid "(none) - e.g. Horus Heresy Omnibus"
 msgstr ""
 
-#: area_collections.py:232 import_window.py:31
+#: area_collections.py:233 import_window.py:31
 msgid "Number:"
 msgstr ""
 
-#: area_collections.py:237
+#: area_collections.py:238
 msgid "Blurb:"
 msgstr ""
 
-#: area_collections.py:240
+#: area_collections.py:241
 msgid "Shown in KOReader under “About this collection” (patch needed)"
 msgstr ""
 
-#: area_collections.py:247
+#: area_collections.py:248
 msgid "Save series, number and blurb of this collection"
 msgstr ""
 
-#: area_collections.py:350
+#: area_collections.py:351
 msgid "Collection “{name}” saved."
 msgstr ""
 
-#: area_collections.py:364 collection_cover.py:191
+#: area_collections.py:366 collection_cover.py:176
+msgid "Not a readable image (JPEG, PNG, GIF, WebP, AVIF)."
+msgstr ""
+
+#: area_collections.py:374 collection_cover.py:191
 msgid "The cover could not be saved."
 msgstr ""
 
-#: area_collections.py:382
+#: area_collections.py:392
 msgid "No book of this collection is in the opened folder."
 msgstr ""
 
-#: area_collections.py:385
+#: area_collections.py:395
 msgid "Cover from which book?"
 msgstr ""
 
-#: area_collections.py:391
+#: area_collections.py:401
 msgid "This book has no cover."
 msgstr ""
 
-#: area_collections.py:396 area_collections.py:692 area_collections.py:906
+#: area_collections.py:406 area_collections.py:702 area_collections.py:916
 msgid "New collection …"
 msgstr ""
 
-#: area_collections.py:397
+#: area_collections.py:407
 msgid "A new, empty collection"
 msgstr ""
 
-#: area_collections.py:458
+#: area_collections.py:468
 msgid ""
 "Collections live in a library on this computer (File > New library from "
 "e-reader, or Add books) or directly on the e-reader. Open one of them."
 msgstr ""
 
-#: area_collections.py:460
+#: area_collections.py:470
 msgid "Open a library or the e-reader."
 msgstr ""
 
-#: area_collections.py:462
+#: area_collections.py:472
 msgid ""
 "Saved in the library on this computer; the sync in the E-reader area takes "
 "them to the e-reader."
 msgstr ""
 
-#: area_collections.py:464
+#: area_collections.py:474
 msgid ""
 "Saved directly on the e-reader (KOReader's collection.lua, backed up before "
 "each change). KOReader reads it on its next start."
 msgstr ""
 
-#: area_collections.py:467
+#: area_collections.py:477
 msgid "The collections could not be read: {fehler}"
 msgstr ""
 
-#: area_collections.py:470
+#: area_collections.py:480
 msgid ""
 "⚠ Stories, series and covers of collections need the patch "
 "2-bookbench-collections on the e-reader (Install patch)."
 msgstr ""
 
-#: area_collections.py:473
+#: area_collections.py:483
 msgid ""
 "Stories, series and covers of collections need the patch "
 "2-bookbench-collections on the e-reader (Extensions, or open the e-reader "
 "here and install it)."
 msgstr ""
 
-#: area_collections.py:503
+#: area_collections.py:513
 msgid "story in {buch}"
 msgstr ""
 
-#: area_collections.py:504
+#: area_collections.py:514
 msgid "“{toc}” in the table of contents of {buch}"
 msgstr ""
 
-#: area_collections.py:505 area_collections.py:520
+#: area_collections.py:515 area_collections.py:530
 msgid "This file is not in the opened folder: {pfad}"
 msgstr ""
 
-#: area_collections.py:523
+#: area_collections.py:533
 msgid "Outside the e-reader's main storage (e.g. SD card): {pfad}"
 msgstr ""
 
-#: area_collections.py:552 area_collections.py:593 reading.py:273
+#: area_collections.py:562 area_collections.py:603 reading.py:273
 msgid "finished"
 msgstr ""
 
-#: area_collections.py:576
+#: area_collections.py:586
 msgid "The patch could not be copied."
 msgstr ""
 
-#: area_collections.py:578
+#: area_collections.py:588
 msgid ""
 "Patch 2-bookbench-collections copied to the e-reader; restart KOReader."
 msgstr ""
 
-#: area_collections.py:629
+#: area_collections.py:639
 msgid ""
 "Collections need a library on this computer or the e-reader (open one "
 "first)."
 msgstr ""
 
-#: area_collections.py:638 area_collections.py:666 area_dictionary.py:316 settings.py:1084
+#: area_collections.py:648 area_collections.py:676 area_dictionary.py:316 settings.py:1084
 msgid "Name:"
 msgstr ""
 
-#: area_collections.py:638
+#: area_collections.py:648
 msgid "New collection"
 msgstr ""
 
-#: area_collections.py:649
+#: area_collections.py:659
 msgid "Collection “{name}” created."
 msgstr ""
 
-#: area_collections.py:657
+#: area_collections.py:667
 msgid ""
 "Series, number or blurb of {n} collection are not applied ({namen}). Close "
 "anyway?"
@@ -1122,57 +1126,57 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_collections.py:666
+#: area_collections.py:676
 msgid "Rename collection"
 msgstr ""
 
-#: area_collections.py:682
+#: area_collections.py:692
 msgid "Delete the collection “{name}”? The books stay where they are."
 msgstr ""
 
-#: area_collections.py:756
+#: area_collections.py:766
 msgid "{n} entry removed from the collection (the book stays)."
 msgid_plural "{n} entries removed from the collection (the books stay)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_collections.py:801
+#: area_collections.py:811
 msgid "Add books to “{name}”"
 msgstr ""
 
-#: area_collections.py:821
+#: area_collections.py:831
 msgid "{n} book added to “{name}”."
 msgid_plural "{n} books added to “{name}”."
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_collections.py:823
+#: area_collections.py:833
 msgid "Already in “{name}”."
 msgstr ""
 
-#: area_collections.py:844
+#: area_collections.py:854
 msgid "Story “{titel}” added."
 msgstr ""
 
-#: area_collections.py:880 area_library.py:351 area_series.py:478
+#: area_collections.py:890 area_library.py:351 area_series.py:478
 msgid "Open in {ziel}"
 msgstr ""
 
-#: area_collections.py:881 area_library.py:352 area_series.py:479
+#: area_collections.py:891 area_library.py:352 area_series.py:479
 msgid "Start in the KOReader window"
 msgstr ""
 
-#: area_collections.py:883 area_series.py:485 duplicates_window.py:69
+#: area_collections.py:893 area_series.py:485 duplicates_window.py:69
 msgid "Show in Library"
 msgstr ""
 
-#: area_collections.py:896
+#: area_collections.py:906
 msgid "Add to collection"
 msgid_plural "Add {n} books to collection"
 msgstr[0] ""
 msgstr[1] ""
 
-#: area_collections.py:900
+#: area_collections.py:910
 msgid "Collections need a library on this computer or the e-reader."
 msgstr ""
 
@@ -4865,10 +4869,6 @@ msgstr ""
 
 #: collection_cover.py:173
 msgid "The file could not be read."
-msgstr ""
-
-#: collection_cover.py:176
-msgid "Not a readable image (JPEG or PNG)."
 msgstr ""
 
 #: collection_cover.py:184 cover_panel.py:408

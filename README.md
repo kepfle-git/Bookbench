@@ -4,6 +4,8 @@ A desktop workbench for your KOReader books: fix chapter names, metadata, covers
 library on your computer in sync with your e-reader, and set up KOReader at your desk instead of on
 the device.
 
+![Bookbench library](docs/screenshots/library.png)
+
 I built it for my Kobo Libra Colour, because I got tired of numbered chapters, missing blurbs and
 doing everything in Calibre first. By now it does most of what I used Calibre for, plus a few things
 that only make sense with KOReader.
@@ -15,9 +17,15 @@ KOReader (tested on a Kobo Libra Colour - reports from other devices are very we
 
 ### Fix your books
 
+![Metadata with cover and blurb](docs/screenshots/metadata.png)
+
 - **Table of contents**: names for chapters that only have numbers, suggested from the book text; rename entries and change their levels
 - **Metadata**: title, subtitle, authors with sort names, series (also with numbers like 1.5), publisher, date, language, ISBN, tags and your own fields; edit many books at once
 - **Covers and blurbs**: look them up at Google Books, Open Library and Apple Books (optionally Claude with your own key), compare the results, save them into the EPUB; drop a picture onto the cover
+![Chapter names suggested from the book text](docs/screenshots/chapters.png)
+
+![Look up metadata: compare the hits field by field](docs/screenshots/metadata_search.png)
+
 - **EPUB check**: finds common problems and repairs them at the click of a button
 - **Cleaner**: removes advertising lines at the end of chapters (e.g. download-site links)
 - **Rename** books and folders by a scheme, on the computer and directly on the e-reader
@@ -33,13 +41,23 @@ KOReader (tested on a Kobo Libra Colour - reports from other devices are very we
 - **Backups** of your KOReader settings, also from one device type to another
 - **Calibre import**: one-time import from a Calibre library (metadata.db) if you want to move away from it
 
+![Collections with series, cover, blurb and stories from anthologies](docs/screenshots/collections.png)
+
+![Reading statistics as a calendar](docs/screenshots/stats.png)
+
 ### Set up KOReader
+
+![KOReader workbench: a Bookends change shows up in the page right away](docs/screenshots/workbench.gif)
 
 - **KOReader workbench** (Linux): the desktop KOReader runs in the background with the settings of your e-reader and shows the page, the start screen or the sleep screen as a live picture
 - **Bookends and Bookshelf**: settings pages for both plugins, every change shows up in the picture right away
 - **Grimdark theme** for Bookshelf (because I read too much Warhammer 40k)
 - **Extensions**: your installed patches and plugins with update check, on the reader and in the KOReader profile; browse the contrib list and GitHub for new ones
 - **Dictionaries**: StarDict dictionaries for KOReader, edit entries, build them from any MediaWiki, find terms in your books that are still missing
+
+![Bookshelf with the grimdark theme in the workbench](docs/screenshots/grimdark.png)
+
+![Extensions: catalog of KOReader plugins and patches](docs/screenshots/extensions.png)
 
 ### KOReader patches
 

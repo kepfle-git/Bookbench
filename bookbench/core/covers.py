@@ -7,8 +7,7 @@ Keine Oberfläche; Lesen und Schreiben im EPUB steckt in kobo_daten.
   vorbereiten(daten, format, …)   Bild ins Zielformat bringen, ggf. verkleinern (Pillow)
   nachschlagen(titel, autor, isbn, quellen)
                                   Kandidaten von Open Library, Google Books und Apple Books (iTunes-Suche, seit
-                                  2.8-beta4; die Google-Bildersuche geht nicht: Google verlangt JavaScript),
-                                  dazu Lexicanum, wenn Seitennamen übergeben werden (2.8-beta4, zum Ausprobieren)
+                                  2.8-beta4; die Google-Bildersuche geht nicht: Google verlangt JavaScript)
 
 Format im EPUB: Ein vorhandenes Cover wird im selben Format und unter demselben Namen
 ersetzt (JPEG bleibt JPEG). So bleiben Manifest und eine Titelseite, die das Bild zeigt,
@@ -26,8 +25,6 @@ OL_COVERS = "https://covers.openlibrary.org"
 OL = "https://openlibrary.org"
 GOOGLE = "https://www.googleapis.com/books/v1/volumes"
 APPLE = "https://itunes.apple.com"
-LEXICANUM_API = "https://wh40k.lexicanum.com/mediawiki/api.php"
-_KEIN_COVER = ("icon", "symbol", "logo", "aquila", "stub", "flag", "banner")
 MEDIENTYP = {"jpeg": "image/jpeg", "png": "image/png", "gif": "image/gif", "webp": "image/webp"}
 ENDUNG = {"jpeg": "jpg", "png": "png", "gif": "gif", "webp": "webp"}
 MIN_HOEHE = 300            # kleinere Kandidaten sind Vorschaubildchen, nicht brauchbar
@@ -266,58 +263,13 @@ def _apple_urls(titel, autor, isbn, basis):
     return urls
 
 
-def _lexicanum_urls(seiten, api, hoechstens=3):
-    """Cover aus Lexicanum-Artikeln (MediaWiki-API): erst das Seitenbild (pageimages), sonst die ersten Bilder des
-    Artikels, die nicht nach Symbol/Wappen aussehen. seiten: Artikelnamen in Vorzugsreihenfolge."""
-    if not seiten:
-        return []
-
-    def frage(p):
-        return _json(f"{api}?" + urllib.parse.urlencode({**p, "format": "json", "formatversion": "2"}))
-    urls = []
-    try:
-        d = frage({"action": "query", "titles": "|".join(seiten[:20]), "prop": "pageimages|images",
-                   "piprop": "original", "imlimit": "max", "redirects": "1"})
-        q = d.get("query") or {}
-        namen = {x.get("from"): x.get("to") for x in (q.get("normalized") or []) + (q.get("redirects") or [])}
-        seiten_d = {s.get("title"): s for s in q.get("pages") or [] if not s.get("missing")}
-        dateien = []
-        for name in seiten:
-            n = name.replace("_", " ")
-            while n in namen and namen[n] != n:
-                n = namen[n]
-            s = seiten_d.get(n)
-            if not s:
-                continue
-            if (s.get("original") or {}).get("source"):
-                urls.append(s["original"]["source"])
-            for bild in s.get("images") or []:
-                titel_b = bild.get("title", "")
-                if titel_b.lower().endswith((".jpg", ".jpeg", ".png", ".webp")) and \
-                        not any(w in titel_b.lower() for w in _KEIN_COVER):
-                    dateien.append(titel_b)
-        if len(urls) < hoechstens and dateien:
-            d = frage({"action": "query", "titles": "|".join(dict.fromkeys(dateien[:10])), "prop": "imageinfo",
-                       "iiprop": "url"})
-            reihe = {s.get("title"): ((s.get("imageinfo") or [{}])[0]).get("url") for s in
-                     (d.get("query") or {}).get("pages") or []}
-            urls += [reihe[f] for f in dict.fromkeys(dateien) if reihe.get(f)]
-    except Exception:
-        pass
-    return list(dict.fromkeys(urls))[:hoechstens]
-
-
-def nachschlagen(titel, autor="", isbn="", quellen=("openlibrary", "google", "apple"), hoechstens=8,
-                 lexicanum=None):
-    """Kandidaten [{url, quelle, daten, w, h, format}], größte zuerst, ohne doppelte Bilder. lexicanum:
-    Artikelnamen (aus dem Lexicanum-Profil, ui/cover_panel.lexicanum_seiten) - dann auch dort nachsehen."""
+def nachschlagen(titel, autor="", isbn="", quellen=("openlibrary", "google", "apple"), hoechstens=8):
+    """Kandidaten [{url, quelle, daten, w, h, format}], größte zuerst, ohne doppelte Bilder."""
     urls = []
     if "openlibrary" in quellen:
         urls += [(u, "Open Library") for u in _ol_urls(titel, autor, isbn, OL_COVERS, OL)]
     if "google" in quellen:
         urls += [(u, "Google Books") for u in _google_urls(titel, autor, isbn, GOOGLE)]
-    if lexicanum:
-        urls += [(u, "Lexicanum") for u in _lexicanum_urls(lexicanum, LEXICANUM_API)]
     if "apple" in quellen:
         urls += [(u, "Apple Books") for u in _apple_urls(titel, autor, isbn, APPLE)]
         if isbn and not any(q == "Apple Books" for __, q in urls):       # ISBN unbekannt: über den Titel

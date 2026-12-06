@@ -1308,7 +1308,6 @@ Also needed: the package **anthropic** (pip install anthropic). What is sent: [[
 - **Open Library** (default: on): often large scans, sometimes of another edition.
 - **Google Books** (default: on): the publisher's image, usually smaller. Google's grey "image not available" is recognised and left out.
 - **Apple Books** (default: on): Apple's book store (iTunes search), often the publisher's cover in a large size.
-- **Lexicanum (trial)** (default: on): only for books the blurb source profile Lexicanum matches ([[klappentexte_profile]]); the picture of the book's article, found with the profile's Lexicanum page templates (Title (Novel), Title (Omnibus) …). Lexicanum is behind a bot protection that may refuse the request; then nothing comes from there.
 
 **Which images count**
 - **Smallest height** (default: 300 px): smaller images are left out (preview thumbnails, placeholders).

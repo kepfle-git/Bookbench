@@ -309,23 +309,6 @@ class CoverTafel(QWidget):
         if self.einsetzen(b, daten, Path(p).name):
             self.app.status.set(f"{b.name}: " + _("new cover applied, not yet saved (Ctrl+S)."))
 
-    def lexicanum_seiten(self, b):
-        """Artikelnamen für die Lexicanum-Cover (seit 2.8-beta4, zum Ausprobieren): nur wenn eingeschaltet und das
-        Klappentext-Profil „Lexicanum“ zum Buch passt (Verlag, Reihe, Autor) - seine Lexicanum-Seitenvorlagen."""
-        if not self.app.e.get("cover_lexicanum", True):
-            return None
-        from urllib.parse import unquote
-        from bookbench.core import blurbs
-        from bookbench.core import settings as kei
-        p = next((x for x in kei.klappentext_profile(self.app.e) if x.get("id") == "lexicanum"
-                  and x.get("aktiv", True)), None)
-        meta = getattr(b, "meta", None) or {}
-        if p is None or not blurbs.profile_matches(p, meta.get("verlag", ""), b.reihe, b.autor):
-            return None
-        seiten = [unquote(u[len(blurbs.LEXICANUM):]) for u in blurbs.candidates(p, b.titel, b.autor, b.reihe)
-                  if u.startswith(blurbs.LEXICANUM)]
-        return seiten or None
-
     def _quellen(self):
         kc.MIN_HOEHE = int(self.app.e.get("cover_min_hoehe") or 300)
         return [q for q in ("openlibrary", "google", "apple") if self.app.e.get(f"cover_{q}", True)]
@@ -342,10 +325,9 @@ class CoverTafel(QWidget):
             return
         ergebnis = {}
         quellen, anzahl = self._quellen(), int(self.app.e.get("cover_anzahl") or 8)
-        lex = self.lexicanum_seiten(b)
 
         def arbeit():
-            ergebnis["k"] = kc.nachschlagen(b.titel, b.autor, b.isbn, quellen, anzahl, lex)
+            ergebnis["k"] = kc.nachschlagen(b.titel, b.autor, b.isbn, quellen, anzahl)
             return ngettext("{n} cover found.", "{n} covers found.", len(ergebnis["k"])).format(n=len(ergebnis["k"]))
 
         def nachher():
@@ -380,7 +362,6 @@ class CoverTafel(QWidget):
                 "save with Ctrl+S.\n\nStart?", len(offen)).format(n=len(offen))):
             return
         gefunden, quellen = {}, self._quellen()
-        lex = {b.schluessel: self.lexicanum_seiten(b) for b in offen}
         from bookbench.ui import threads
 
         def arbeit():
@@ -388,8 +369,7 @@ class CoverTafel(QWidget):
                 text = _("Looking up covers ({i}/{n}): {name} …").format(i=i, n=len(offen), name=b.name)
                 threads.im_hauptthread(lambda t=text: self.app.status.set(t))
                 try:
-                    k = kc.nachschlagen(b.titel, b.autor, b.isbn, quellen, hoechstens=3,
-                                        lexicanum=lex.get(b.schluessel))
+                    k = kc.nachschlagen(b.titel, b.autor, b.isbn, quellen, hoechstens=3)
                 except Exception:
                     k = []
                 if k:

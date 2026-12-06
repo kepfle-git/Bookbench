@@ -69,7 +69,7 @@ class EinstellungsDialog(QDialog):
                "navi_ausgeklappt", "start_ordner", "start_bereich", "sicherungsordner", "sicherungen_anzahl",
                "max_sub", "caps", "api_key", "modell", "kt_kosten", "kostenlos", "google_key", "kt_min", "kt_max",
                "cover_max_hoehe", "cover_qualitaet", "cover_klein", "cover_openlibrary", "cover_google",
-               "cover_apple", "cover_lexicanum",
+               "cover_apple",
                "cover_min_hoehe", "cover_anzahl", "kobo_sicherungen_anzahl", "woerterbuch_quelle",
                "auswerfen_erinnern", "kobo_suche_sekunden", "kobo_oeffnen", "abgleich_anstecken", "speichern_uebernimmt", "koreader_pfad", "update_pruefen",
                "update_vorab", "calibre_an", "buch_oeffnen", "ordnerschema", "einlese_cache", "meta_datum",
@@ -719,10 +719,6 @@ class EinstellungsDialog(QDialog):
                                                         "if there is one (Online services)."), self._w("cover_google"))
         f.schalter("cover_apple", _("Apple Books"), _("Free, no key (iTunes search). Often the publisher's cover in "
                                                       "a large size."), self._w("cover_apple"))
-        f.schalter("cover_lexicanum", _("Lexicanum (trial)"),
-                   _("Only for books the blurb source profile Lexicanum matches (Black Library, Horus Heresy …): the "
-                     "picture of the book's article, found with the profile's page templates. Lexicanum is behind "
-                     "a bot protection that may refuse the request."), self._w("cover_lexicanum"))
         f.abschnitt(_("Which images count"))
         f.zahl("cover_min_hoehe", _("Smallest height (px):"),
                _("Smaller images are left out (preview thumbnails)."), self._w("cover_min_hoehe"), 50, 2000, 10)

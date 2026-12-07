@@ -101,9 +101,10 @@ def repo_aus_url(text):
         return t.removesuffix(".git"), "", ""
     u = urllib.parse.urlsplit(t if "://" in t else "https://" + t)
     teile = [p for p in u.path.split("/") if p]
-    if u.netloc.endswith("raw.githubusercontent.com") and len(teile) >= 3:
+    host = (u.hostname or "").lower()           # genau der Host bzw. eine Subdomain (nicht evilgithub.com; seit 2.8.2)
+    if host == "raw.githubusercontent.com" and len(teile) >= 3:
         return f"{teile[0]}/{teile[1]}", "/".join(teile[3:]), teile[2]
-    if u.netloc.endswith("github.com") and len(teile) >= 2:
+    if host in ("github.com", "www.github.com") and len(teile) >= 2:
         repo = f"{teile[0]}/{teile[1].removesuffix('.git')}"
         if len(teile) >= 4 and teile[2] in ("blob", "tree"):
             return repo, "/".join(teile[4:]), teile[3]

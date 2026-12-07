@@ -325,9 +325,11 @@ def anlegen(ordner, art, profil):
 
 
 # ================================================================ StarDict ohne Datenbank
-_STRUKTUR = re.compile(r"^<div><i>([^<]*)</i></div><p>(.*?)</p>((?:<p><b>.*?\.</b> .*?</p>)*)"
+# [^<]* statt .*? (seit 2.8.2, CodeQL): .*? in der Wiederholung konnte bei präparierten Einträgen exponentiell
+# zurückrudern. Gleiches Ergebnis, weil struktur_lesen Text mit „<“ ohnehin als HTML zurückweist.
+_STRUKTUR = re.compile(r"^<div><i>([^<]*)</i></div><p>([^<]*)</p>((?:<p><b>[^<]*\.</b> [^<]*</p>)*)"
                        r"(<p><small>.*</small></p>)?$", re.S)
-_ABSCHNITT = re.compile(r"<p><b>(.*?)\.</b> (.*?)</p>", re.S)
+_ABSCHNITT = re.compile(r"<p><b>([^<]*)\.</b> ([^<]*)</p>")
 
 
 def struktur_lesen(h):

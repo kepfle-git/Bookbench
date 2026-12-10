@@ -501,6 +501,8 @@ class MetadatenBereich(Bereich):
     def beim_zeigen(self):
         if self.buch is None and self.liste.liste.count():
             self.liste.waehlen(self.liste.liste.item(0).data(Qt.UserRole))
+        elif self.buch is not None and not self.mehrere:
+            self.anzeigen()                       # inzwischen anderswo geändert (z. B. im Infopanel, seit 3.0)
 
     def neu_zeichnen(self):
         if self.seite is None:

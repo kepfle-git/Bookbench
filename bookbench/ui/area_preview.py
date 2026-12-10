@@ -17,8 +17,8 @@ preview/workbench.py, hier nur die Oberfläche.
 macOS gebaut (emulator.verfuegbar()). Qt liest PNG selbst, Pillow ist dafür nicht nötig.
 Zustand (Unterseite, Buch, andere Datei, letztes Bild, Werkbank) am Bereich; übersteht den Sprachwechsel.
 """
-import subprocess
-import sys
+import html
+import re
 import time
 from datetime import datetime
 from pathlib import Path
@@ -33,10 +33,11 @@ from bookbench.core import settings as kei
 from bookbench.device import device as kg
 from bookbench.i18n import N_, _, ngettext
 from bookbench.preview import emulator as kv
+from bookbench.preview import koreader_install as kki
 from bookbench.preview import plugins as kpl
 from bookbench.preview import transfer as ktr
 from bookbench.preview import workbench as kwb
-from bookbench.ui import dialogs, theme
+from bookbench.ui import dialogs, theme, threads
 from bookbench.ui.area import Bereich
 from bookbench.ui.panes import Teiler
 from bookbench.ui.workbench_base import hinweis
@@ -51,13 +52,35 @@ TEILE = {"patches": N_("Patches"), "plugins": N_("Plugins")}       # Änderungen
 
 
 def installieren_text():
+    if kv.WINDOWS:
+        return (_("The KOReader area needs the desktop KOReader. It is only needed for this, everything else works "
+                  "without it. KOReader itself does not offer a Windows version, but there is a native port "
+                  "(no WSL, nothing else to install):") + "\n"
+                "  •  github.com/yiuf63/koreader-windows/releases\n" +
+                _("Easiest: \"Install KOReader\" below downloads it and puts it into AppData\\Local\\Programs\\KOReader. "
+                  "By hand: unpack the ZIP into Downloads, Documents or AppData\\Local\\Programs (the folder name "
+                  "must contain \"koreader\") and \"Find KOReader\" in the KOReader menu, or \"Choose KOReader …\"."))
     return (_("The KOReader area needs the desktop KOReader. It is only needed for this, everything else works without "
               "it. Install it (one of these):") + "\n"
             "  •  Arch/EndeavourOS: yay -S koreader-bin\n"
             "  •  Flatpak: flatpak install flathub rocks.koreader.KOReader\n"
             "  •  " + _("AppImage from github.com/koreader/koreader/releases into ~/Applications or ~/Downloads, "
-                       "or \"Choose KOReader …\" below") + "\n" +
+                       "or \"Choose KOReader …\" below") + "\n"
+            "  •  " + _("or \"Install KOReader\" below: Bookbench puts the AppImage into ~/Applications") + "\n" +
             _("Then \"Find KOReader\" in the KOReader menu."))
+
+
+_LINK = re.compile(r"github\.com/[\w.-]+/[\w.-]+(?:/releases)?")
+
+
+def mit_links(text):
+    """Klartext als Qt-Rich-Text: github.com/… wird anklickbar (öffnet den Browser)."""
+    teile, pos = [], 0
+    for m in _LINK.finditer(text):
+        teile += [html.escape(text[pos:m.start()]), f'<a href="https://{m.group(0)}">{html.escape(m.group(0))}</a>']
+        pos = m.end()
+    teile.append(html.escape(text[pos:]))
+    return "".join(teile).replace("\n", "<br>")
 
 
 def _datum(iso):
@@ -209,10 +232,22 @@ class VorschauBereich(Bereich):
         self.fehlt = QWidget()
         fl = QVBoxLayout(self.fehlt)
         fl.setContentsMargins(0, 4, 0, 6)
-        fl.addWidget(QLabel(installieren_text()))
+        self.fehlt_text = QLabel(mit_links(installieren_text()))
+        self.fehlt_text.setTextFormat(Qt.RichText)
+        self.fehlt_text.setOpenExternalLinks(True)
+        self.fehlt_text.setWordWrap(True)
+        fl.addWidget(self.fehlt_text)
+        knoepfe = QHBoxLayout()
+        if kki.quelle():
+            k = QPushButton(_("Install KOReader"))
+            k.setToolTip(_("Downloads the newest KOReader and puts it where Bookbench finds it"))
+            k.clicked.connect(self.koreader_installieren)
+            knoepfe.addWidget(k)
         k = QPushButton(_("Choose KOReader …"))
         k.clicked.connect(self.koreader_waehlen)
-        fl.addWidget(k, 0, Qt.AlignLeft)
+        knoepfe.addWidget(k)
+        knoepfe.addStretch(1)
+        fl.addLayout(knoepfe)
         lay.addWidget(self.fehlt)
 
         teiler = Teiler(self.app, "vorschau", 400)
@@ -486,13 +521,15 @@ class VorschauBereich(Bereich):
 
     def menue(self, leiste):
         m = leiste.addMenu(_("KOReader"))
-        for eintrag in ((_("Open in KOReader"), self.starten),
+        for eintrag in (((_("Open in KOReader"), self.starten),
                         (_("Changes from the KOReader window …"), self.fenster_aenderungen),
                         (_("Restart the workbench"), self.werkbank_starten),
                         None, (_("Take profile from the e-reader"), self.vom_kobo),
                         (_("Take profile from a backup"), self.aus_sicherung), (_("Other file …"), self.datei_waehlen),
                         None, (_("Find KOReader"), self.koreader_suchen_menue),
-                        (_("Choose KOReader …"), self.koreader_waehlen), (_("Open profile folder"), self.profil_oeffnen)):
+                        (_("Choose KOReader …"), self.koreader_waehlen))
+                       + (((_("Install or update KOReader …"), self.koreader_installieren),) if kki.quelle() else ())
+                       + ((_("Open profile folder"), self.profil_oeffnen),)):
             if eintrag is None:
                 m.addSeparator()
             else:
@@ -552,6 +589,65 @@ class VorschauBereich(Bereich):
         self.app.status.set(ngettext("{n} change from the KOReader window taken into the profile.",
                                      "{n} changes from the KOReader window taken into the profile.", n).format(n=n))
         self._profil_neu()
+
+    # ================================================================ KOReader installieren (seit 3.0-alpha1)
+    def koreader_installieren(self):
+        """Neueste Veröffentlichung nachsehen, fragen, herunterladen und hinlegen (preview/koreader_install.py)."""
+        a = self.app
+        token = (a.e.get("github_token") or "").strip()
+        erg = {}
+
+        def nachsehen():
+            erg["info"] = kki.neueste(token)
+            return ""
+
+        a.hintergrund(_("Looking for KOReader"), nachsehen, lambda: "info" in erg and self._installieren_fragen(erg["info"]))
+
+    def _installieren_fragen(self, info):
+        a = self.app
+        ordner = Path(kei.pfad()).parent   # pfad() ist ein str (Fehler bis 3.0-alpha1-dev7)
+        da = kki.installiert(ordner)
+        if da and da.get("version") == info["version"]:
+            a.status.set(_("KOReader {version} is already installed and up to date.").format(version=info["version"]))
+            if not a.e.get("koreader_pfad"):
+                a.e["koreader_pfad"] = da["pfad"]
+            self.koreader_suchen(still=True)
+            self.anzeigen()
+            return
+        ziel = kki.ziel_windows() if kv.WINDOWS else kki.ziel_linux()
+        groesse = f"{info['groesse'] / 1e6:.0f} MB" if info["groesse"] else "?"
+        text = _("Download KOReader {version} ({groesse}) from github.com/{repo} and put it into {ziel}?").format(
+            version=info["version"], groesse=groesse, repo=info["repo"], ziel=ziel)
+        if da:
+            text += "\n\n" + _("Installed now: {version}.").format(version=da.get("version") or "?")
+        if kv.WINDOWS:
+            text += "\n\n" + _("This is an unofficial port: KOReader itself has no Windows version.")
+        if not dialogs.frage(a, _("Install KOReader"), text):
+            return
+        if self.werkbank:
+            self.werkbank.beenden()                       # sonst sind die Dateien unter Windows gesperrt
+        stand = {"zuletzt": -1}
+
+        def fortschritt(geladen, gesamt):
+            prozent = int(geladen * 100 / gesamt) if gesamt else 0
+            if prozent != stand["zuletzt"]:
+                stand["zuletzt"] = prozent
+                threads.im_hauptthread(lambda p=prozent: a.status.set(
+                    _("Downloading KOReader … {prozent} %").format(prozent=p)))
+
+        def laden():
+            stand["pfad"] = kki.installieren(info, ordner, fortschritt)
+            return _("KOReader {version} installed: {pfad}").format(version=info["version"], pfad=stand["pfad"])
+
+        def fertig():
+            if "pfad" not in stand:
+                return
+            a.e["koreader_pfad"] = str(stand["pfad"])
+            self.koreader_suchen(still=True)
+            self.anzeigen()
+            self.werkbank_starten(still=True)
+
+        a.hintergrund(_("Installing KOReader"), laden, fertig)
 
     def koreader_suchen_menue(self):
         self.koreader_suchen()
@@ -652,7 +748,7 @@ class VorschauBereich(Bereich):
             hinweise.append(_("Folder: {ordner}").format(ordner=self.profil))
             self.profil_hinweis.setText("\n".join(hinweise))
         bs = self.bildschirm(st)
-        hoehe = self.app.screen().size().height() if self.app.screen() else 1080
+        hoehe = self.app.screen().availableGeometry().height() if self.app.screen() else 1080
         for name, k in self.groesse_knopf.items():
             w, h, dpi = kv.groesse(name, hoehe, bs)
             k.setText(f"{_(kv.GROESSE_TEXT[name])} ({w} × {h}, {dpi} dpi)")
@@ -934,6 +1030,18 @@ class VorschauBereich(Bereich):
                              st.get("geraet"), info)
 
     # ================================================================ Aktionen
+    def _fensterlage(self, w, h):
+        """Mitte des Bildschirms, auf dem Bookbench liegt, und nie so weit oben, dass die Titelleiste herausragt
+        (SDL setzt die Lage des Inhalts, die Titelleiste kommt darüber)."""
+        bs = self.app.screen() if hasattr(self.app, "screen") else None
+        if bs is None:
+            return None
+        g = bs.availableGeometry()
+        titel = 40
+        x = g.x() + max(0, (g.width() - w) // 2)
+        y = g.y() + max(titel, (g.height() - h + titel) // 2)
+        return x, y
+
     def _sicherung(self):
         """Im Bereich E-Reader gewählte Sicherung, sonst die neueste."""
         k = self.app.kobo
@@ -1022,7 +1130,7 @@ class VorschauBereich(Bereich):
             self.liste_fuellen(starten=True)
 
     def koreader_waehlen(self):
-        p = dialogs.datei_oeffnen(self.app, _("Choose the KOReader program or AppImage"), str(Path.home()))
+        p = dialogs.koreader_waehlen(self.app)
         if not p:
             return
         self.app.e["koreader_pfad"] = p
@@ -1032,11 +1140,7 @@ class VorschauBereich(Bereich):
 
     def profil_oeffnen(self):
         self.profil.mkdir(parents=True, exist_ok=True)
-        try:
-            subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(self.profil)],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        except OSError as e:
-            self.app.status.set(_("The folder could not be opened: {fehler}").format(fehler=e))
+        kei.ordner_zeigen(self.profil)                    # Explorer, Finder, xdg-open
 
     def laeuft(self):
         return self.prozess is not None and self.prozess.poll() is None
@@ -1063,7 +1167,7 @@ class VorschauBereich(Bereich):
         modus = self.modus()
         buch = self._gewaehltes_buch()
         bs = self.bildschirm()
-        hoehe = a.screen().size().height() if a.screen() else 1080
+        hoehe = a.screen().availableGeometry().height() if a.screen() else 1080   # ohne Taskleiste
         w, h, dpi = kv.groesse(a.e.get("vorschau_groesse") or "passend", hoehe, bs)
         sw = not bs["farbe"]
         sdr = None
@@ -1076,7 +1180,7 @@ class VorschauBereich(Bereich):
             self.prozess = fenster.starten(modus, buch if modus == "lesen" else None, w, h, dpi, sw, sdr,
                                            bibliothek=bib[0] if bib else None, buecher=bib[1] if bib else None,
                                            zuerst=buch if modus == "bibliothek" else None,
-                                           anpassen=self._entwuerfe_in_kopie)
+                                           anpassen=self._entwuerfe_in_kopie, position=self._fensterlage(w, h))
         except (RuntimeError, OSError) as e:
             a.status.set(str(e))
             return

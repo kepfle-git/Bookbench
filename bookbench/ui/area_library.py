@@ -8,7 +8,8 @@ area_library.py - Bereich Bibliothek (Qt): Tabelle aller Bücher mit Suche, Filt
   Spalten            Reihenfolge, Ein-/Ausblenden, Breiten und Sortierung über QHeaderView, gemerkt in
                      den Einstellungen: "spalten" {kennung: px, "#0": px Statusspalte, nur wenn gezogen},
                      "spalten_reihe" [sichtbare Kennungen] (None = Standard), "status_spalte", "sortierung"
-  BibliothekBereich  Bereich (ui/area.py)
+  BibliothekBereich  Bereich (ui/area.py); rechts daneben das Infopanel (ui/info_panel.py, seit 3.0-alpha1) im
+                     Teiler "bibliothek_info", ein/aus über Einstellung infopanel.an (Ansicht-Menü, Spaltenkopf)
 
 Spalten ziehen und verschieben kann der
 QHeaderView selbst; es bleibt nur, die Statusspalte vorn festzuhalten und alles zu merken.
@@ -192,7 +193,16 @@ class BibliothekBereich(Bereich):
         weg.setShortcutContext(Qt.WidgetShortcut)
         weg.triggered.connect(lambda: self.app.buecher_loeschen(self.ausgewaehlt()))
         t.addAction(weg)
-        lay.addWidget(t, 1)
+        from bookbench.core import info_panel as ip
+        from bookbench.ui import info_panel as kip
+        from bookbench.ui.panes import Teiler
+        self.teiler = Teiler(self.app, "bibliothek_info", 300, fest="rechts")
+        self.teiler.addWidget(t)
+        self.panel = kip.InfoPanel(self.app)
+        self.teiler.addWidget(self.panel)
+        self.teiler.setStretchFactor(0, 1)
+        self.panel.setVisible(ip.konfig(self.app.e)["an"])
+        lay.addWidget(self.teiler, 1)
         self.seite = w
         self._intern = True
         self.modell.neu()
@@ -205,6 +215,7 @@ class BibliothekBereich(Bereich):
         k.sectionMoved.connect(self._verschoben)
         k.sectionResized.connect(self._breite_gezogen)
         t.selectionModel().currentRowChanged.connect(self._auswahl)
+        t.selectionModel().selectionChanged.connect(lambda *a: self._panel_zeigen())
         self._intern = False
         self._eingepasst = bool(self.app.e.get("spalten"))
         self._zaehler()
@@ -289,9 +300,31 @@ class BibliothekBereich(Bereich):
         if b is not None:
             self.auswaehlen(b, still=True)
         self._zaehler()
+        self._panel_zeigen()
 
     def buch_geaendert(self, b):
         self.modell.buch_geaendert(b)
+        if self.seite is not None:
+            self.panel.aktualisieren(b)
+
+    # ================================================================ Infopanel (seit 3.0-alpha1)
+    def panel_an(self):
+        from bookbench.core import info_panel as ip
+        return ip.konfig(self.app.e)["an"]
+
+    def panel_umschalten(self):
+        from bookbench.core import info_panel as ip
+        k = ip.konfig(self.app.e)
+        k["an"] = not k["an"]
+        self.app.e["infopanel"] = k
+        if self.seite is not None:
+            self.panel.setVisible(k["an"])
+            self._panel_zeigen()
+
+    def _panel_zeigen(self):
+        if self.seite is None or self.panel.isHidden():      # isHidden: auch, solange die Seite noch nicht gezeigt ist
+            return
+        self.panel.zeigen(self.ausgewaehlt())
 
     def _zaehler(self):
         n, gesamt = len(self.modell.zeilen), len(self.app.buecher)
@@ -567,6 +600,11 @@ class BibliothekBereich(Bereich):
             a.setCheckable(True)
             a.setChecked(c in reihe)
             a.setEnabled(not (c in reihe and len(reihe) == 1))
+        m.addSeparator()
+        a = m.addAction(_("Info panel"), self.panel_umschalten)
+        a.setCheckable(True)
+        a.setChecked(self.panel_an())
+        m.addAction(_("Info panel settings …"), lambda: self.app.einstellungen("infopanel"))
         m.addSeparator()
         m.addAction(_("Fit columns to the window"), self.einpassen)
         m.addAction(_("Reset columns"), self.zuruecksetzen)

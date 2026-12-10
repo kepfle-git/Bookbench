@@ -6,7 +6,7 @@ und ui/workbench_bookshelf.py.
 
 Beide Plugins sind Fremd-Plugins (AndyHazz/bookends.koplugin, AndyHazz/bookshelf.koplugin, AGPL);
 Bookbench liest und schreibt nur ihre Dateien, nichts aus ihrem Quelltext ist übernommen. Formate
-nachgesehen in Bookends 5.31 und Bookshelf 6.6 (24.11.2026); beide ändern sich schnell, deshalb wird
+nachgesehen in Bookends 5.31 und Bookshelf 6.6 (24.11.2026), Bookshelf zuletzt 6.8.0 (07.12.2026); beide ändern sich schnell, deshalb wird
 alles Unbekannte beim Schreiben unverändert mitgenommen.
 
 Bookends
@@ -369,7 +369,8 @@ def _schrift_wurzeln(profil, art):
     """[(Ordner im Profil, Präfix auf dem Gerät)]: KOReaders fonts/ heißt auf dem Gerät "./fonts" (FontList
     sucht relativ zum KOReader-Ordner), die Schriftordner des Geräts (EXT_FONT_DIR) "<Laufwerk>/<ordner>"."""
     from bookbench.device import device as kg
-    basis = Path(profil) / "share" / "fonts"
+    from bookbench.preview import emulator as kv
+    basis = kv.schriften_ordner(profil)
     art = art if art in kg.ARTEN else "kobo"
     erg = [(basis / "koreader", "./fonts")]
     for i, rel in enumerate(kg.ARTEN[art]["schriften"]):
@@ -435,6 +436,97 @@ def vorlage_fuer_werkbank(daten, profil, art):
         elif isinstance(faces, list):
             p["line_font_face"] = [schrift_lokal(v, profil, art) for v in faces]
     return kopie
+
+
+# Schriften, die Bookshelf selbst mitbringt (bundled; als bloßer Dateiname gespeichert, KOReader findet sie im
+# Schriftordner, in den Bookshelf sie beim Start kopiert) - seit 3.0-alpha1 im Hero-Editor wählbar
+BOOKSHELF_SCHRIFTEN = (("Inter-ExtraBold.ttf", "Inter ExtraBold"), ("Caveat-Regular.ttf", "Caveat"),
+                       ("RobotoCondensed-Regular.ttf", "Roboto Condensed"))
+
+
+def hero_schriften(profil, art):
+    """[(wert, name)] für die Schrift einer Hero-Zeile: Bookshelfs eigene, dann die des Profils (Gerätepfade wie in
+    Bookends; KOReaders Familien kennt Bookshelf hier nicht)."""
+    eigene = [(w, f"{n} (Bookshelf)") for w, n in BOOKSHELF_SCHRIFTEN]
+    return eigene + [(w, n) for w, n in bookends_schriften(profil, art) if not w.startswith("@family:")]
+
+
+def _schriftdateien(profil, art, plugin_ordner=None):
+    dateien = []
+    wurzeln = [o for o, __ in _schrift_wurzeln(profil, art)]
+    if plugin_ordner:
+        wurzeln.append(Path(plugin_ordner) / "fonts")       # Bookshelfs eigene, die es in den Schriftordner kopiert
+    for ordner in wurzeln:
+        if ordner.is_dir():
+            dateien += [p for p in ordner.rglob("*") if p.suffix.lower() in SCHRIFTDATEIEN]
+    return dateien
+
+
+def kursiv_vorhanden(wert, profil, art, plugin_ordner=None):
+    """Findet Bookshelf zur Schrift einer Hero-Zeile eine Kursiv-Datei? Wie BFont.variantOf: erst über den Namen
+    (Regular -> Italic, …-Italic, … Italic, …Italic), dann über die Schriftdaten (gleiche Familie, kursiv; braucht
+    Pillow). Ohne Schrift (Vorgabe = Oberflächenschrift) gilt ja."""
+    if not wert:
+        return True
+    base = Path(str(wert)).stem
+    wunsch = set()
+    if re.search("regular", base, re.I):
+        wunsch.add(re.sub("regular", "Italic", base, flags=re.I).lower())
+    wunsch |= {(base + "-Italic").lower(), (base + " Italic").lower(), (base + "Italic").lower()}
+    dateien = _schriftdateien(profil, art, plugin_ordner)
+    if any(d.stem.lower() in wunsch for d in dateien):
+        return True
+    try:
+        from PIL import ImageFont
+    except ImportError:
+        return False
+    eigene = schrift_lokal(wert, profil, art)
+    quelle = Path(eigene) if Path(str(eigene)).is_absolute() and Path(eigene).is_file() else \
+        next((d for d in dateien if d.name == Path(str(wert)).name), None)
+    if quelle is None:
+        return False
+    try:
+        familie = ImageFont.truetype(str(quelle), 10).getname()[0]
+    except (OSError, ValueError):
+        return False
+    for d in dateien:
+        if d == quelle:
+            continue
+        try:
+            fam, schnitt = ImageFont.truetype(str(d), 10).getname()
+        except (OSError, ValueError):
+            continue
+        s = (schnitt or "").lower()
+        if fam == familie and ("italic" in s or "oblique" in s) and "bold" not in s:
+            return True
+    return False
+
+
+# Stil-Tags, die Bookshelf in Hero-Zeilen verwirft (stripStyleTags in bookshelf_hero_card.lua): [b] [i] [u] immer,
+# [size=…] auch - außer Bookbenchs Patch 2-bookbench-subtitle setzt es in Titel/Autor/Metadaten um (seit 2.8-beta4)
+HERO_GROESSE_MIT_PATCH = ("title", "author", "metadata")
+
+
+def hero_token_erlaubt(token, kennung, patch_da):
+    t = token.strip().lower()
+    if re.match(r"\[/?[biu]\]", t):
+        return False
+    if t.startswith("[size") or t.startswith("[/size"):
+        return bool(patch_da and kennung in HERO_GROESSE_MIT_PATCH)
+    return True
+
+
+def hero_fuer_werkbank(regions, profil, art):
+    """hero_regions mit Schriftpfaden, die der Desktop-KOReader findet, oder None, wenn nichts umzustellen ist."""
+    if not isinstance(regions, dict):
+        return None
+    kopie, geaendert = copy.deepcopy(regions), False
+    for zeile in kopie.values():
+        if isinstance(zeile, dict) and isinstance(zeile.get("font_face"), str):
+            lokal = schrift_lokal(zeile["font_face"], profil, art)
+            if lokal != zeile["font_face"]:
+                zeile["font_face"], geaendert = lokal, True
+    return kopie if geaendert else None
 
 
 def format_einfuegen(text, anfang, ende, tag, farbe=None):
@@ -554,8 +646,9 @@ def bookshelf_datei(ko):
 
 
 # Gepflegte Auswahl (Schlüssel, Gruppe, Text, Art, Vorgabe, Auswahl). Art: "an" (an/aus), "zahl"
-# (leer = Vorgabe), "wahl". Vorgaben aus Bookshelf 6.6 (Store.read/isTrue/nilOrTrue); fehlt ein
-# Schlüssel in der Datei, gilt die Vorgabe. Alles andere steht unter "Alle Schlüssel".
+# (leer = Vorgabe), "wahl". Vorgaben aus Bookshelf 6.6, nachgezogen auf 6.8.0 (07.12.2026: anti_ghosting statt
+# shelf_full_refresh, chip_rows, chip_round_corners, manga_detect); fehlt ein Schlüssel in der Datei, gilt die
+# Vorgabe (bei anti_ghosting abgeleitet, bookshelf_vorgabe). Alles andere steht unter "Alle Schlüssel".
 BOOKSHELF_GRUPPEN = (("leisten", N_("Footer and buttons")), ("anordnung", N_("Columns and rows")),
                      ("schrift", N_("Font sizes (%)")), ("cover", N_("Covers and spines")), ("anzeige", N_("Display")))
 BOOKSHELF_WERTE = (
@@ -567,6 +660,8 @@ BOOKSHELF_WERTE = (
      (("left", N_("Left")), ("right", N_("Right")), ("off", N_("Off")))),
     ("chip_flex_widths", "leisten", N_("Shelf buttons as wide as their text"), "an", False, None),
     ("chip_uppercase_labels", "leisten", N_("Shelf buttons in capitals"), "an", True, None),
+    ("chip_round_corners", "leisten", N_("Rounded corners of the shelf menu"), "an", False, None),
+    ("chip_rows", "leisten", N_("Rows of the shelf menu (1-3; empty = 1)"), "zahl", None, None),
     ("font_scale", "schrift", N_("General"), "zahl", 100, None),
     ("start_menu_font_scale", "schrift", N_("Start menu"), "zahl", 100, None),
     ("cover_badge_font_scale", "schrift", N_("Badges on covers"), "zahl", 100, None),
@@ -582,8 +677,19 @@ BOOKSHELF_WERTE = (
     ("hide_single_book_stacks", "cover", N_("No stack for a single book"), "an", False, None),
     ("open_cover_effect", "cover", N_("Effect when opening a book"), "an", True, None),
     ("color_panel_dithering", "anzeige", N_("Dithering on colour screens"), "an", True, None),
-    ("shelf_full_refresh", "anzeige", N_("Full refresh when turning shelf pages"), "an", False, None),
+    ("anti_ghosting", "anzeige", N_("Against ghosting (e-ink)"), "wahl", "off",
+     (("off", N_("Off")), ("auto", N_("Auto (full refresh when turning shelf pages)")),
+      ("ghostbusters", N_("Ghostbusters (also flashes every changed spot)")))),
+    ("manga_detect", "anzeige", N_("Recognise manga (right to left, mirrored)"), "an", True, None),
 )
+
+
+def bookshelf_vorgabe(schl, vorgabe, werte):
+    """Vorgabe eines Schlüssels, der in der Datei fehlt: anti_ghosting folgt wie in Bookshelf (bookshelf_anti_ghost.lua)
+    dem alten shelf_full_refresh (an = Auto)."""
+    if schl == "anti_ghosting":
+        return "auto" if (werte or {}).get("shelf_full_refresh") is True else "off"
+    return vorgabe
 # Reiter der Bookshelf-Seite (seit 2.2) und welche Gruppe der festen Auswahl wohin gehört
 BOOKSHELF_REITER_GRUPPE = {"leisten": "navigation", "anordnung": "anordnung", "schrift": "anordnung",
                            "cover": "anordnung", "anzeige": "anordnung"}
@@ -1090,7 +1196,8 @@ def symbolschrift(profil, befund=None):
     """Pfad der Nerd-Font-Symbolschrift (nerdfonts/symbols.ttf), mit der KOReader diese Zeichen zeichnet:
     im Profil (Schriften vom E-Reader), sonst neben dem Desktop-KOReader. None, wenn keine da ist."""
     kandidaten = []
-    fonts = Path(profil) / "share" / "fonts"
+    from bookbench.preview import emulator as kv
+    fonts = kv.schriften_ordner(profil)
     if fonts.is_dir():
         kandidaten += sorted(fonts.rglob("nerdfonts/symbols.ttf"))
     if befund and befund.get("art") in ("programm", "appimage") and befund.get("pfad"):

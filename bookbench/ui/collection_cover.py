@@ -17,7 +17,7 @@ from PySide6.QtWidgets import QDialog, QGridLayout, QLabel, QMenu, QPushButton, 
 from bookbench.core import covers as kc
 from bookbench.i18n import _
 from bookbench.ui import dialogs, theme
-from bookbench.ui.cover_panel import info_text
+from bookbench.ui.cover_panel import ablage_annehmbar, ablage_laden, info_text
 
 BILDER = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp")   # andere als JPEG/PNG werden umgewandelt
 
@@ -40,14 +40,19 @@ class _Flaeche(QWidget):
             self.tafel.gross()
 
     def dragEnterEvent(self, ev):
-        urls = ev.mimeData().urls()
-        if urls and urls[0].toLocalFile().lower().endswith(BILDER) and self.tafel.bereich._sammlung() is not None:
+        md = ev.mimeData()
+        if self.tafel.bereich._sammlung() is None or self.tafel.bereich.ort is None:
+            return
+        lokal = [u.toLocalFile() for u in md.urls() if u.isLocalFile()]
+        if (lokal and lokal[0].lower().endswith(BILDER)) or (not lokal and ablage_annehmbar(md)):
             ev.acceptProposedAction()
 
+    def dragMoveEvent(self, ev):
+        ev.acceptProposedAction()
+
     def dropEvent(self, ev):
-        urls = ev.mimeData().urls()
-        if urls:
-            self.tafel.aus_datei(urls[0].toLocalFile())
+        self.tafel.abgelegt(ev.mimeData())               # seit 3.0-alpha1-dev8 auch Bilder aus dem Browser
+        ev.acceptProposedAction()
 
     def paintEvent(self, ev):
         f = theme.farben()
@@ -176,6 +181,19 @@ class SammlungCover(QWidget):
             self.app.status.set(_("Not a readable image (JPEG, PNG, GIF, WebP, AVIF)."))
             return
         self.bereich.cover_setzen(daten)
+
+    def abgelegt(self, md):
+        s = self.bereich._sammlung()
+        if s is None:
+            return
+
+        def fertig(daten, quelle):
+            if not kc.lesbar_machen(daten):
+                self.app.status.set(_("Not a readable image (JPEG, PNG, GIF, WebP, AVIF)."))
+                return
+            if self.bereich._sammlung() is s:            # inzwischen keine andere Sammlung gewählt
+                self.bereich.cover_setzen(daten)
+        ablage_laden(self.app, md, s["name"], fertig, self.aus_datei)
 
     def exportieren(self):
         if not self.pfad:

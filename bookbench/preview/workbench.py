@@ -15,7 +15,7 @@ der Lesestand und Verlauf):
   <profil>/werkbank/befehle      Befehle an KOReader: <Nummer>.cmd, eine Zeile
   <profil>/werkbank/bilder       Bilder (PNG), Name = Nummer des Befehls
   <profil>/werkbank/koreader.log KOReaders Ausgabe
-  Schriften (XDG_DATA_HOME) kommen direkt aus <profil>/share (nur gelesen).
+  Schriften (XDG_DATA_HOME, unter Windows HOME) kommen direkt aus <profil>/share (nur gelesen).
 
 Plugins: nur die aus PLUGINS (Bookends, Bookshelf); andere eigene Plugins können ein Vollbild über
 alles legen (beim Nutzer „silverfish“) und bleiben in der Werkbank draußen. KOReaders eingebaute
@@ -54,12 +54,13 @@ Antworten auf stdout: "BOOKBENCH-WB ready <modus>", "BOOKBENCH-WB done <nummer> 
 """
 import os
 import queue
+import re
 import shutil
-import signal
 import stat
 import subprocess
 import threading
 import time
+import zipfile
 from pathlib import Path
 
 from bookbench.preview import emulator as kv
@@ -125,6 +126,7 @@ local function run(cmd)
         UIManager:forceRePaint()
         local tmp = arg .. ".tmp"
         shot(tmp)
+        os.remove(arg)           -- rename does not replace an existing file on Windows
         os.rename(tmp, arg)
         return "ok"
     elseif verb == "next" or verb == "prev" then
@@ -277,8 +279,54 @@ def kopiename(buch):
     return name + ".epub" if name.lower().endswith(".kepub") else name
 
 
+UMWEG_ORDNER = "BB"                               # Unterordner für epub_unterordner()
+_ROOTFILE = re.compile(rb'(<rootfile\b[^>]*?\bfull-path\s*=\s*)(["\'])([^"\']*)\2', re.I)
+
+
+def epub_unterordner(pfad):
+    """Umweg für den Windows-Port von KOReader (seit 3.0-alpha1-dev8): crengine nimmt unter Windows "\\" als
+    Pfadtrenner, wenn ein Pfad keinen enthält (lvstream.cpp, LVDetectPathDelimiter/LVExtractPath: nur #ifdef
+    _LINUX gibt "/"). Liegt nav.xhtml/toc.ncx ganz oben in der EPUB (Calibre-Bücher: alles flach), wird die
+    Codebasis ".\\/" und jeder Inhaltsverzeichnis-Link "\\\\datei.html" - er passt zu keiner Datei, alle Einträge
+    stehen auf Seite 0, Bookends' %chap_… zeigen Unsinn. Deshalb in der Wegwerf-Kopie alles außer mimetype und
+    META-INF in einen Unterordner schieben und container.xml anpassen; relative Verweise bleiben gültig, die
+    Buchdaten (.sdr) auch (KOReader adressiert Stellen über DocFragment-Nummern, nicht über Dateinamen).
+    Gibt True zurück, wenn umgebaut wurde. Nur für EPUBs mit der OPF ganz oben und ohne encryption.xml."""
+    pfad = Path(pfad)
+    try:
+        with zipfile.ZipFile(pfad) as z:
+            namen = z.namelist()
+            if "META-INF/container.xml" not in namen or "META-INF/encryption.xml" in namen:
+                return False
+            container = z.read("META-INF/container.xml")
+            m = _ROOTFILE.search(container)
+            if not m or b"/" in m.group(3).strip(b"/"):
+                return False
+            neu = pfad.with_name(pfad.name + ".neu")
+            with zipfile.ZipFile(neu, "w") as aus:
+                if "mimetype" in namen:
+                    aus.writestr(z.getinfo("mimetype"), z.read("mimetype"), compress_type=zipfile.ZIP_STORED)
+                for info in z.infolist():
+                    if info.filename == "mimetype" or info.is_dir():
+                        continue
+                    daten = z.read(info)
+                    if info.filename == "META-INF/container.xml":
+                        daten = _ROOTFILE.sub(lambda r: r.group(1) + r.group(2) + UMWEG_ORDNER.encode() + b"/"
+                                              + r.group(3).strip(b"/") + r.group(2), daten, count=1)
+                        name = info.filename
+                    elif info.filename.startswith("META-INF/"):
+                        name = info.filename
+                    else:
+                        name = f"{UMWEG_ORDNER}/{info.filename}"
+                    aus.writestr(zipfile.ZipInfo(name, info.date_time), daten, compress_type=zipfile.ZIP_DEFLATED)
+    except (OSError, zipfile.BadZipFile, KeyError):
+        return False
+    os.replace(neu, pfad)
+    return True
+
+
 FENSTER = "fenster"                              # Wegwerf-Kopie für "In KOReader öffnen" (seit 1.4-beta6)
-ZWISCHENSPEICHER = "werkbank-cache"              # Cover-Zwischenspeicher über Neustarts hinweg
+ZWISCHENSPEICHER = "werkbank-cache"              # bis 3.0-alpha1-dev7 Ablage des Zwischenspeichers (nur noch übernommen)
 # KOReaders/CoverBrowsers Buchinfo-Datenbank (Cover, Metadaten; Bookshelf liest sie) und Bookshelfs eigener
 # Zwischenspeicher. Ohne sie musste jeder Start der Werkbank die Cover neu auslesen (Befund beta5).
 BEHALTEN = ("settings/bookinfo_cache.sqlite3", "cache")
@@ -288,24 +336,69 @@ def arbeitsordner(profil, ordner=ORDNER):
     return Path(profil) / ordner
 
 
-def _zwischenspeicher_sichern(arbeit, ziel):
-    for rel in BEHALTEN:
-        q = Path(arbeit) / "koreader" / rel
-        if q.exists():
-            z = Path(ziel) / rel
-            kv._leeren(z)
-            z.parent.mkdir(parents=True, exist_ok=True)
-            (shutil.copytree if q.is_dir() else shutil.copy2)(q, z)
+def _gleich(q, z):
+    """Gleiche Datei? Größe und Änderungszeit (auf die Nanosekunde) genügen: copy2 übernimmt die Zeit, und
+    alles, was Bookbench oder KOReader in der Kopie verändert, bekommt eine neue. Wo das Dateisystem gröber
+    rechnet, wird eben öfter kopiert - nie zu wenig."""
+    try:
+        a, b = q.stat(), z.stat()
+    except OSError:
+        return False
+    return a.st_size == b.st_size and a.st_mtime_ns == b.st_mtime_ns
 
 
-def _zwischenspeicher_holen(quelle, ko):
-    for rel in BEHALTEN:
-        q = Path(quelle) / rel
-        if q.exists():
-            z = Path(ko) / rel
-            kv._leeren(z)
-            z.parent.mkdir(parents=True, exist_ok=True)
-            (shutil.copytree if q.is_dir() else shutil.copy2)(q, z)
+def spiegeln(quelle, ziel, weglassen=(), behalten=()):
+    """Bringt ziel auf den Stand von quelle, kopiert aber nur, was sich geändert hat (seit 3.0-alpha1-dev8:
+    vorher bei jedem Start das ganze Profil - unter Windows mit Defender-Prüfung jeder Datei spürbar langsam).
+    weglassen: relative Pfade, die im Ziel nicht vorkommen sollen (z. B. nicht erlaubte Plugins).
+    behalten: relative Pfade, die im Ziel bleiben, wie sie sind; fehlen sie, werden sie einmal kopiert.
+    Gibt die Zahl der kopierten Dateien zurück."""
+    quelle, ziel = Path(quelle), Path(ziel)
+    weglassen = {Path(w).as_posix() for w in weglassen}
+    behalten = {Path(w).as_posix() for w in behalten}
+    kopiert = 0
+
+    def raus(rel):
+        return any(rel == w or rel.startswith(w + "/") for w in weglassen)
+
+    def bleibt(rel):
+        return any(rel == w or rel.startswith(w + "/") for w in behalten)
+
+    def gang(q, z, rel):
+        nonlocal kopiert
+        z.mkdir(parents=True, exist_ok=True)
+        namen = set()
+        for e in q.iterdir():
+            r = f"{rel}{e.name}"
+            if raus(r):
+                continue
+            namen.add(e.name)
+            ze = z / e.name
+            if bleibt(r) and (ze.exists() or ze.is_symlink()):
+                continue
+            if e.is_symlink():
+                if not (ze.is_symlink() and os.readlink(ze) == os.readlink(e)):
+                    kv._leeren(ze) if (ze.exists() or ze.is_symlink()) else None
+                    os.symlink(os.readlink(e), ze, target_is_directory=e.is_dir())
+                    kopiert += 1
+            elif e.is_dir():
+                if ze.is_symlink() or (ze.exists() and not ze.is_dir()):
+                    ze.unlink()
+                gang(e, ze, r + "/")
+            elif not (ze.is_file() and not ze.is_symlink() and _gleich(e, ze)):
+                if ze.is_dir() and not ze.is_symlink():
+                    shutil.rmtree(ze)
+                shutil.copy2(e, ze)
+                kopiert += 1
+        for e in list(z.iterdir()):
+            if e.name not in namen and not bleibt(f"{rel}{e.name}"):
+                if e.is_dir() and not e.is_symlink():
+                    shutil.rmtree(e)
+                else:
+                    e.unlink()
+
+    gang(quelle, ziel, "")
+    return kopiert
 
 
 def arbeitsprofil(profil, modus="lesen", plugins=PLUGINS, bibliothek=None, ordner=ORDNER, patch=True):
@@ -313,27 +406,32 @@ def arbeitsprofil(profil, modus="lesen", plugins=PLUGINS, bibliothek=None, ordne
     Startbildschirm (sonst Blindtext-Bücher). Im Lesemodus liegt die .sdr neben dem Buch ("doc"),
     beim Startbildschirm zentral im KO_HOME ("dir"), damit nichts neben die echten Bücher geschrieben wird.
     plugins=None: alle Plugins des Profils (Fenster). patch=False: ohne Werkbank-Patch (Fenster).
-    Der Cover-Zwischenspeicher der letzten Kopie wird aufgehoben und wieder eingesetzt."""
+    Die Kopie bleibt zwischen den Starts liegen und wird nur abgeglichen (spiegeln); der Cover-Zwischenspeicher
+    (BEHALTEN) bleibt dabei unangetastet."""
     profil = Path(profil)
     arbeit = arbeitsordner(profil, ordner)
-    speicher = profil / ZWISCHENSPEICHER
-    if arbeit.is_dir():
-        try:
-            _zwischenspeicher_sichern(arbeit, speicher)
-        except OSError:
-            pass
-    kv._leeren(arbeit)
+    quelle = kv._ko(profil)
     ko = arbeit / "koreader"
-    shutil.copytree(kv._ko(profil), ko, symlinks=True)
-    try:
-        _zwischenspeicher_holen(speicher, ko)
-    except OSError:
-        pass
+    arbeit.mkdir(parents=True, exist_ok=True)
+    for e in list(arbeit.iterdir()):                   # alles außer der KOReader-Kopie ist Wegwerfware
+        if e.name != "koreader":
+            kv._leeren(e)
+    speicher = profil / ZWISCHENSPEICHER               # bis dev7 lag der Zwischenspeicher hier: einmal übernehmen
+    if not ko.is_dir() and speicher.is_dir():
+        for rel in BEHALTEN:
+            q = speicher / rel
+            if q.exists():
+                (ko / rel).parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    (shutil.copytree if q.is_dir() else shutil.copy2)(q, ko / rel)
+                except OSError:
+                    pass
     erlaubt = set(plugins) if plugins is not None else None
-    if erlaubt is not None and (ko / "plugins").is_dir():
-        for p in (ko / "plugins").iterdir():
-            if p.name.removesuffix(".koplugin") not in erlaubt:
-                kv._leeren(p)
+    weg = []
+    if erlaubt is not None and (quelle / "plugins").is_dir():
+        weg = [f"plugins/{p.name}" for p in (quelle / "plugins").iterdir()
+               if p.name.removesuffix(".koplugin") not in erlaubt]
+    spiegeln(quelle, ko, weglassen=weg, behalten=BEHALTEN)
     (ko / "patches").mkdir(parents=True, exist_ok=True)
     for alt in (ko / "patches").glob("*bookbench-probe*"):
         alt.unlink()
@@ -433,9 +531,11 @@ class Werkbank:
         return self.prozess is not None and self.prozess.poll() is None
 
     def starten(self, modus, buch, w, h, dpi, sw=False, sdr=None, bibliothek=None, plugins=PLUGINS, anpassen=None,
-                buecher=None, zuerst=None):
+                buecher=None, zuerst=None, position=None):
         """modus "lesen": buch (Pfad) oder None für das Blindtext-Buch; "bibliothek": Startbildschirm.
-        anpassen(ko): Entwürfe in die Wegwerf-Kopie schreiben, bevor KOReader startet."""
+        anpassen(ko): Entwürfe in die Wegwerf-Kopie schreiben, bevor KOReader startet.
+        position (x, y): Lage des Fensters (KOREADER_WINDOW_POS_X/Y, ffi/SDL3.lua); sonst entscheidet SDL - unter
+        Windows landete das Fenster damit oben links mit der Titelleiste außerhalb (Befund 3.0-alpha1-dev8)."""
         if not self.befund:
             raise RuntimeError(_("Desktop KOReader not found."))
         if not (kv._ko(self.profil) / "settings.reader.lua").is_file():
@@ -448,6 +548,8 @@ class Werkbank:
             if buch:
                 kopie = arbeit / "buecher" / kopiename(buch)
                 shutil.copy2(buch, kopie)
+                if kv.WINDOWS and kopie.suffix.lower() == ".epub":
+                    epub_unterordner(kopie)
                 kv._sdr_kopieren(sdr, arbeit / "buecher" / kv._sdr_name(kopie))
                 if kopie.name != Path(buch).name:          # x.kepub -> x.kepub.epub: Buchdaten heißen nach der Endung
                     d = arbeit / "buecher" / kv._sdr_name(kopie)
@@ -466,7 +568,10 @@ class Werkbank:
             from bookbench.preview import transfer
             transfer.start_merken(arbeit)
         variablen = kv.umgebung(arbeit, w, h, dpi, sw)
-        variablen["XDG_DATA_HOME"] = str(self.profil / "share")
+        variablen.update(kv.daten_umgebung(self.profil / "share"))
+        if position:
+            variablen.update({"KOREADER_WINDOW_POS_X": str(int(position[0])),
+                              "KOREADER_WINDOW_POS_Y": str(int(position[1]))})
         if not self.fenster:
             variablen.update({"BOOKBENCH_WB": str(arbeit / "befehle"),
                               "BOOKBENCH_WB_MODE": "library" if modus == "bibliothek" else "read",
@@ -486,7 +591,7 @@ class Werkbank:
             try:
                 self.prozess = subprocess.Popen(befehl, env=dict(os.environ, **variablen), cwd=arbeit, stdout=log,
                                                 stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                                                start_new_session=True)
+                                                **kv.prozess_optionen())
             except OSError as e:
                 self.prozess = None
                 raise RuntimeError(_("KOReader could not be started: {fehler}").format(fehler=e))
@@ -496,8 +601,8 @@ class Werkbank:
         try:
             self.prozess = subprocess.Popen(befehl, env=dict(os.environ, **variablen), cwd=arbeit,
                                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                            stdin=subprocess.DEVNULL, text=True, errors="replace", bufsize=1,
-                                            start_new_session=True)
+                                            stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace",
+                                            bufsize=1, **kv.prozess_optionen())
         except OSError as e:
             self.prozess = None
             raise RuntimeError(_("KOReader could not be started: {fehler}").format(fehler=e))
@@ -628,10 +733,7 @@ class Werkbank:
             self._nr += 1
             p.wait(timeout=warten)
         except (OSError, subprocess.TimeoutExpired):
-            try:
-                os.killpg(p.pid, signal.SIGKILL)
-            except OSError:
-                p.kill()
+            kv.prozess_beenden(p)
             try:
                 p.wait(timeout=2)
             except subprocess.TimeoutExpired:

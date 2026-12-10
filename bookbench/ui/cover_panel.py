@@ -65,6 +65,65 @@ def _bild_links(md):
     return list(dict.fromkeys(x for x in links if x.startswith(("http://", "https://"))))
 
 
+def ablage_annehmbar(md):
+    """Kann ein hineingezogenes Objekt ein Bild sein (Datei, Bilddaten, Link aus dem Browser)?"""
+    return md.hasImage() or md.hasUrls() or bool(_bild_links(md))
+
+
+def _png(bild):
+    from PySide6.QtCore import QBuffer, QByteArray
+    if bild is None or bild.isNull():
+        return None
+    roh = QByteArray()
+    puffer = QBuffer(roh)
+    puffer.open(QBuffer.WriteOnly)
+    bild.save(puffer, "PNG")
+    return bytes(roh)
+
+
+def ablage_laden(app, md, name, fertig, datei):
+    """Holt das Bild aus einem Ablegen (seit 2.8.1 in der Metadaten-Tafel, seit 3.0-alpha1-dev8 geteilt mit der
+    Sammlungs-Tafel): Datei vom Rechner → datei(pfad); sonst Bild-Links der Reihe nach im Hintergrund laden (Fehler
+    wie 403 → nächste Adresse), zuletzt die mitgezogenen Bilddaten → fertig(daten, quelle). name: für die
+    Statuszeile."""
+    lokal = [u.toLocalFile() for u in md.urls() if u.isLocalFile()]
+    if lokal:
+        return datei(lokal[0])
+    netz = _bild_links(md)
+    bild = _png(md.imageData()) if md.hasImage() else None     # gleich kopieren: md lebt nur während des Ablegens
+    if not netz:
+        if bild:
+            fertig(bild, _("dropped picture"))
+        else:
+            app.status.set(f"{name}: " + _("not a readable image (JPEG, PNG, GIF or WebP)."))
+        return
+    ergebnis = {}
+
+    def arbeit():
+        for url in netz[:4]:
+            try:
+                daten = kc.holen_wie_browser(url)
+            except Exception as e:
+                ergebnis["fehler"] = str(e)
+                continue
+            if daten and kc.lesbar_machen(daten) is not None:     # auch AVIF/HEIC (Umwandlung beim Einsetzen)
+                ergebnis["daten"], ergebnis["url"] = daten, url
+                return _("Picture loaded.")
+        return ""
+
+    def nachher():
+        if ergebnis.get("daten"):
+            fertig(ergebnis["daten"], ergebnis["url"])
+        elif bild:
+            fertig(bild, _("dropped picture"))
+        else:
+            grund = (" (" + ergebnis["fehler"] + ")") if ergebnis.get("fehler") else ""
+            app.status.set(f"{name}: " + _("the picture could not be loaded from the browser{grund}. "
+                                           "Save it and drop the file, or copy the picture's address "
+                                           "and drop that.").format(grund=grund))
+    app.hintergrund(_("Loading the picture"), arbeit, nachher=nachher)
+
+
 class _Flaeche(QWidget):
     """Zeichnet das Cover der Datei und ggf. das neue, eingepasst in die Fläche."""
 
@@ -82,7 +141,7 @@ class _Flaeche(QWidget):
 
     def dragEnterEvent(self, ev):
         md = ev.mimeData()
-        if self.tafel.bereich.buch is not None and (md.hasImage() or md.hasUrls() or _bild_links(md)):
+        if self.tafel.bereich.buch is not None and ablage_annehmbar(md):
             ev.acceptProposedAction()
 
     def dragMoveEvent(self, ev):
@@ -270,59 +329,15 @@ class CoverTafel(QWidget):
 
     def abgelegt(self, md):
         """Hineingezogenes Bild (seit 2.8-beta4): Datei vom Rechner, Bild aus dem Browser (Bilddaten) oder Bild-Link
-        (wird geladen)."""
+        (wird geladen); das Laden selbst macht ablage_laden() (geteilt mit der Sammlungs-Tafel)."""
         b = self._buch_noetig()
         if not b:
             return
-        lokal = [u.toLocalFile() for u in md.urls() if u.isLocalFile()]
-        if lokal:
-            return self.aus_datei(lokal[0])
-        netz = _bild_links(md)
-        bild = md.imageData() if md.hasImage() else None     # gleich kopieren: md lebt nur während des Ablegens
-        if netz:
-            ergebnis = {}
 
-            def arbeit():
-                # der Reihe nach probieren; Fehler (403 o. Ä.) nicht als Abbruch, sondern weiter zur nächsten Adresse
-                for url in netz[:4]:
-                    try:
-                        daten = kc.holen_wie_browser(url)
-                    except Exception as e:
-                        ergebnis["fehler"] = str(e)
-                        continue
-                    if daten and kc.lesbar_machen(daten) is not None:     # auch AVIF/HEIC (Umwandlung in einsetzen)
-                        ergebnis["daten"], ergebnis["url"] = daten, url
-                        return _("Picture loaded.")
-                return ""
-
-            def nachher():
-                daten = ergebnis.get("daten")
-                if daten:
-                    if self.einsetzen(b, daten, ergebnis["url"]):
-                        self.app.status.set(f"{b.name}: " + _("new cover applied, not yet saved (Ctrl+S)."))
-                elif bild is not None:
-                    self._bilddaten(b, bild)
-                else:
-                    grund = (" (" + ergebnis["fehler"] + ")") if ergebnis.get("fehler") else ""
-                    self.app.status.set(f"{b.name}: " + _("the picture could not be loaded from the browser{grund}. "
-                                                          "Save it and drop the file, or copy the picture's address "
-                                                          "and drop that.").format(grund=grund))
-            self.app.hintergrund(_("Loading the picture"), arbeit, nachher=nachher)
-            return
-        if bild is not None:
-            self._bilddaten(b, bild)
-
-    def _bilddaten(self, b, bild):
-        from PySide6.QtCore import QBuffer, QByteArray
-        if bild is None or bild.isNull():
-            self.app.status.set(f"{b.name}: " + _("not a readable image (JPEG, PNG, GIF or WebP)."))
-            return
-        roh = QByteArray()
-        puffer = QBuffer(roh)
-        puffer.open(QBuffer.WriteOnly)
-        bild.save(puffer, "PNG")
-        if self.einsetzen(b, bytes(roh), _("dropped picture")):
-            self.app.status.set(f"{b.name}: " + _("new cover applied, not yet saved (Ctrl+S)."))
+        def fertig(daten, quelle):
+            if self.einsetzen(b, daten, quelle):
+                self.app.status.set(f"{b.name}: " + _("new cover applied, not yet saved (Ctrl+S)."))
+        ablage_laden(self.app, md, b.name, fertig, self.aus_datei)
 
     def aus_datei(self, pfad=None):
         b = self._buch_noetig()

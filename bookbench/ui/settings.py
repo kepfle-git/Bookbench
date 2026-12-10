@@ -11,7 +11,6 @@ passenden Seite (_seite_<kennung>, Bausteine aus ui/forms.py), Hilfethema einst_
 """
 import json
 import os
-import sys
 from pathlib import Path
 
 from PySide6.QtCore import Qt
@@ -25,6 +24,7 @@ from bookbench.core import blurbs
 from bookbench.core import markers as kmk
 from bookbench.core.settings import MODELLE, STANDARD, klappentext_profile, ordner_zeigen, pfad
 from bookbench.device import models as km
+from bookbench.preview import emulator as kv
 from bookbench.i18n import N_, _, ngettext
 from bookbench.ui import dialogs
 from bookbench.ui import markers as mk
@@ -50,6 +50,7 @@ class EinstellungsDialog(QDialog):
         ("speichern", "", N_("Saving and backups"), N_("Backup folder, backups of books and of the KOReader settings")),
         ("buecher", "", N_("Books"), N_("Library and import, advert text, chapters, blurbs, covers and metadata")),
         ("bibliothek", "buecher", N_("Library and import"), N_("Folder scheme for new books, reading cache")),
+        ("infopanel", "bibliothek", N_("Info panel"), N_("What the panel next to the library shows")),
         ("cleaner", "buecher", N_("Advert text"), N_("Patterns for Remove advert text (OceanofPDF and the like)")),
         ("kapitel", "buecher", N_("Chapters"), N_("How chapter names are taken from the book text")),
         ("klappentexte", "buecher", N_("Blurbs"), N_("Order of the sources, free sources, checks")),
@@ -120,8 +121,6 @@ class EinstellungsDialog(QDialog):
 
         self.eintraege, self.seiten = {}, {}
         for name, eltern, titel, __ in self.SEITEN:
-            if name == "vorschau" and sys.platform.startswith("win"):
-                continue                               # kein Bereich KOReader unter Windows
             it = QTreeWidgetItem(self.eintraege.get(eltern) or self.baum, [_(titel)])
             it.setData(0, Qt.UserRole, name)
             self.eintraege[name] = it
@@ -165,7 +164,7 @@ class EinstellungsDialog(QDialog):
         titel = next(_(t) for k, __, t, __ in self.SEITEN if k == name)
         f.ueberschrift(titel)
         for k, eltern, t, beschreibung in self.SEITEN:
-            if eltern != name or (k == "vorschau" and sys.platform.startswith("win")):
+            if eltern != name:
                 continue
             verweis = label(_(t), "verweis")
             verweis.setCursor(Qt.PointingHandCursor)
@@ -397,6 +396,16 @@ class EinstellungsDialog(QDialog):
         from bookbench.device import device as kg
         o = self.app.ordner
         return bool(o) and not kg.ist_geraet(o)
+
+    def _seite_infopanel(self, f):
+        from bookbench.ui import info_panel as kip
+        f.ueberschrift(_("Info panel"))
+        f.text(_("The panel next to the library shows the selected book. It is built from blocks: the cover, text "
+                 "lines with placeholders, the blurb, the status symbols and separators. With several books selected "
+                 "it offers to edit them together."))
+        self.infopanel_editor = kip.InfoPanelEditor(self.app)
+        self.infopanel_editor.setMinimumHeight(460)
+        f.lay.addWidget(self.infopanel_editor)
 
     def _seite_bibliothek(self, f):
         from bookbench.core import folder_scheme as fs
@@ -864,6 +873,9 @@ class EinstellungsDialog(QDialog):
     def _seite_vorschau(self, f):
         f.ueberschrift(_("KOReader"))
         f.feld("koreader_pfad", _("Desktop KOReader (optional)"),
+               _("Empty: searched for (koreader in PATH, koreader.exe in a folder named KOReader under Downloads, "
+                 "Desktop, Documents, AppData\\Local\\Programs, Program Files or C:\\). Only fill in if it is "
+                 "somewhere else.") if kv.WINDOWS else
                _("Empty: searched for (koreader in PATH, AppImage in ~/Applications or ~/Downloads, "
                  "Flatpak). Only fill in if it is somewhere else. flatpak: always the Flatpak "
                  "rocks.koreader.KOReader, even if KOReader is also installed normally."),
@@ -1016,7 +1028,7 @@ class EinstellungsDialog(QDialog):
             self.werte.setzen(schl, o)
 
     def _koreader_waehlen(self):
-        p = dialogs.datei_oeffnen(self, _("Choose the KOReader program or AppImage"), str(Path.home()))
+        p = dialogs.koreader_waehlen(self)
         if p:
             self.werte.setzen("koreader_pfad", p)
 
@@ -1034,6 +1046,8 @@ class EinstellungsDialog(QDialog):
         if fs.pruefen(e.get("ordnerschema", "")):          # unbrauchbare Vorgabe: Standard
             e["ordnerschema"] = fs.STANDARD
         e["klappentext_profile"] = self.profile
+        if hasattr(self, "infopanel_editor"):
+            e["infopanel"] = self.infopanel_editor.konfig()
         e["meta_spalten"] = [list(x) for x in self.meta_spalten]
         e["marken_aus"] = {ort: [k for k in kmk.ORDNUNG if (ort, k) in self.marken and not self.marken[(ort, k)].isChecked()]
                            for ort, __ in kmk.ORTE}

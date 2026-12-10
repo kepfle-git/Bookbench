@@ -173,10 +173,20 @@ class BookshelfSeite(SymbolSeite):
         self.hero_groesse = zahlfeld(self._hero_uebernehmen, breite=44)
         self.hero_ausrichtung = Wahl(kpl.HERO_AUSRICHTUNG, self._hero_uebernehmen)
         lay.addWidget(zeile(_("Size"), self.hero_groesse, self.hero_ausrichtung))
-        self.hero_fett, self.hero_gross = QCheckBox(_("Bold")), QCheckBox(_("Capitals"))
-        for c in (self.hero_fett, self.hero_gross):
+        self.hero_schrift = QComboBox()
+        self.hero_schrift.setMinimumContentsLength(16)
+        self.hero_schrift.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.hero_schrift.setToolTip(_("Default: Bookshelf's UI font (or KOReader's). Bookshelf's own fonts and the "
+                                       "fonts of the profile can be chosen."))
+        self.hero_schrift.activated.connect(lambda *a: (self._kursiv_freigeben(), self._hero_uebernehmen()))
+        lay.addWidget(zeile(_("Font"), self.hero_schrift))
+        self._hero_schriften = None                        # [(wert, name)], beim ersten Füllen gelesen
+        self.hero_fett, self.hero_kursiv = QCheckBox(_("Bold")), QCheckBox(_("Italic"))
+        self.hero_kursiv.setToolTip(_("Bookshelf takes the italic file of the font (e.g. …-Italic.ttf) if there is one"))
+        self.hero_gross = QCheckBox(_("Capitals"))
+        for c in (self.hero_fett, self.hero_kursiv, self.hero_gross):
             c.toggled.connect(lambda *a: self._hero_uebernehmen())
-        lay.addWidget(zeile(self.hero_fett, self.hero_gross))
+        lay.addWidget(zeile(self.hero_fett, self.hero_kursiv, self.hero_gross))
         self.hero_tags_rahmen = QWidget()
         g = QGridLayout(self.hero_tags_rahmen)
         g.setContentsMargins(0, 0, 0, 0)
@@ -217,8 +227,11 @@ class BookshelfSeite(SymbolSeite):
             self.hero_text.setPlainText((z.get("template") or "") if mit_text else "")
             self.hero_text.setReadOnly(not mit_text)
             self.hero_text.setEnabled(mit_text)
-            for knopf in (self.hero_token, self.hero_untertitel, self.hero_fett):
+            for knopf in (self.hero_token, self.hero_untertitel, self.hero_fett, self.hero_kursiv, self.hero_schrift):
                 knopf.setEnabled(mit_text)
+            self._hero_schrift_zeigen(z.get("font_face") if mit_text else None)
+            self.hero_kursiv.setChecked(bool(z.get("italic")))
+            self._kursiv_freigeben(mit_text)
             fs = z.get("font_size", "")
             self.hero_groesse.setText("" if fs in ("", None) else str(fs))
             self.hero_ausrichtung.setzen(z.get("alignment", "left"))
@@ -258,6 +271,8 @@ class BookshelfSeite(SymbolSeite):
         gruppen = {}
         tokens = list(kpl.bookshelf_tokens(self.info["ordner"])) if self.info else []
         tokens.append(("Bookbench", "%subtitle", _("Subtitle from the EPUB (needs the Bookbench patch)")))
+        patch = self._untertitel_patch()
+        tokens = [x for x in tokens if kpl.hero_token_erlaubt(x[1], self.hero_kennung, patch)]   # was Bookshelf hier verwirft
         for gruppe, token, text in tokens:
             if gruppe not in gruppen:
                 gruppen[gruppe] = m.addMenu(gruppe)
@@ -288,6 +303,45 @@ class BookshelfSeite(SymbolSeite):
         self.hero_kennung = kpl.HERO_ZEILEN[i][0]
         self._hero_fuellen()
 
+    def _kursiv_freigeben(self, mit_text=True):
+        """Kursiv nur, wenn Bookshelf zur gewählten Schrift eine Kursiv-Datei findet (sonst ausgegraut und aus)."""
+        wert = self.hero_schrift.currentData()
+        if not hasattr(self, "_kursiv_cache"):
+            self._kursiv_cache = {}
+        if wert not in self._kursiv_cache:
+            from bookbench.preview import emulator as kv
+            art = (kv.profil_stand(self.bereich.profil)["geraet"] or {}).get("art") or "kobo"
+            self._kursiv_cache[wert] = kpl.kursiv_vorhanden(wert, self.bereich.profil, art,
+                                                            (self.info or {}).get("ordner"))
+        geht = self._kursiv_cache[wert]
+        self.hero_kursiv.setEnabled(bool(mit_text and geht))
+        self.hero_kursiv.setToolTip(_("Bookshelf takes the italic file of the font (e.g. …-Italic.ttf) if there is one")
+                                    if geht else _("This font has no italic file in the profile; put one next to it "
+                                                   "(e.g. …-Italic.ttf) to use italic."))
+        if not geht and self.hero_kursiv.isChecked():
+            alt = self.hero_kursiv.blockSignals(True)
+            self.hero_kursiv.setChecked(False)
+            self.hero_kursiv.blockSignals(alt)
+
+    def _hero_schrift_zeigen(self, wert):
+        """Klappliste Schrift füllen (einmal je Laden) und den Wert der Zeile wählen."""
+        if self._hero_schriften is None:
+            from bookbench.preview import emulator as kv
+            art = (kv.profil_stand(self.bereich.profil)["geraet"] or {}).get("art") or "kobo"
+            self._hero_schriften = kpl.hero_schriften(self.bereich.profil, art)
+        alt = self.hero_schrift.blockSignals(True)
+        self.hero_schrift.clear()
+        self.hero_schrift.addItem(_("Default"), None)
+        for w, name in self._hero_schriften:
+            self.hero_schrift.addItem(name, w)
+        if wert:
+            i = self.hero_schrift.findData(wert)
+            if i < 0:                                      # nicht im Profil (anderes Gerät): trotzdem zeigen
+                self.hero_schrift.addItem(str(wert).rsplit("/", 1)[-1] + " ⚠", wert)
+                i = self.hero_schrift.count() - 1
+            self.hero_schrift.setCurrentIndex(i)
+        self.hero_schrift.blockSignals(alt)
+
     def hero_waehlen(self, kennung):
         self.hero_kennung = kennung
         self._hero_fuellen()
@@ -306,6 +360,9 @@ class BookshelfSeite(SymbolSeite):
         if k not in kpl.HERO_OHNE_VORLAGE:
             felder["template"] = self._hero_text_lesen()
             felder["bold"] = bool(self.hero_fett.isChecked())
+            i = self.hero_schrift.currentIndex()
+            felder["font_face"] = self.hero_schrift.itemData(i) if i > 0 else None
+            felder["italic"] = True if self.hero_kursiv.isChecked() else None
             if k != "description":
                 felder["uppercase"] = bool(self.hero_gross.isChecked())
         if k == "tags":
@@ -1128,6 +1185,8 @@ class BookshelfSeite(SymbolSeite):
                 version=self.info["version"] or "?", datei=kpl.bookshelf_datei(self.ko).relative_to(self.ko)))
 
     def neu_laden(self):
+        self._hero_schriften = None
+        self._kursiv_cache = {}
         self.info = kpl.erkennen(self.bereich.profil).get(kpl.BOOKSHELF)
         if not self.info:
             return
@@ -1142,7 +1201,9 @@ class BookshelfSeite(SymbolSeite):
             return
         self._laden = True
         try:
+            alle_werte = dict(self.datei_werte or {}, **{k: v for k, v in self.aenderungen.items() if v is not None})
             for schl, __, __, art, vorgabe, wahl in kpl.BOOKSHELF_WERTE:
+                vorgabe = kpl.bookshelf_vorgabe(schl, vorgabe, alle_werte)
                 w = self._wert(schl, vorgabe)
                 f = self.felder[schl]
                 if art == "an":
@@ -1182,6 +1243,7 @@ class BookshelfSeite(SymbolSeite):
         if self._laden or self.datei_werte is None:
             return
         __, __, __, art, vorgabe, wahl = next(x for x in kpl.BOOKSHELF_WERTE if x[0] == schl)
+        vorgabe = kpl.bookshelf_vorgabe(schl, vorgabe, self.datei_werte)
         f = self.felder[schl]
         if art == "an":
             w = bool(f.isChecked())
@@ -1254,8 +1316,15 @@ class BookshelfSeite(SymbolSeite):
 
     # ------------------------------------------------------------------ Werkbank
     def in_kopie(self, ko):
-        if self.aenderungen:
-            kpl.bookshelf_schreiben(ko, self.aenderungen)
+        aenderungen = dict(self.aenderungen)
+        from bookbench.preview import emulator as kv
+        art = (kv.profil_stand(self.bereich.profil)["geraet"] or {}).get("art") or "kobo"
+        hero = aenderungen.get("hero_regions", (self.datei_werte or {}).get("hero_regions"))
+        lokal = kpl.hero_fuer_werkbank(hero, self.bereich.profil, art)    # Gerätepfade -> Schriften im Profil
+        if lokal is not None:
+            aenderungen["hero_regions"] = lokal
+        if aenderungen:
+            kpl.bookshelf_schreiben(ko, aenderungen)
 
     def ins_bild(self):
         """Bookshelf kann nicht neu laden: Werkbank neu starten (Startbildschirm), in_kopie() bringt den Entwurf mit."""

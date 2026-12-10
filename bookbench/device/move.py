@@ -11,6 +11,8 @@ USB um, während KOReader nicht läuft, und muss das deshalb selbst tun:
   <ko>/settings.reader.lua        lastfile (zuletzt geöffnet; Bookshelfs Hero-Karte)
   <ko>/settings/collection.lua    Sammlungen, dazu bookbench_stories.lua (Geschichten, core/book_collections)
   <ko>/settings/bookshelf/hardcover_links.lua    Bookshelf: Hardcover-Verknüpfung je Pfad
+  <ko>/settings/bookshelf/settings.lua           Bookshelf: tabs[…].spine_poses (Buch hingelegt/Cover nach vorne, seit
+                                                 Bookshelf 6.7) und spine_face_out.spine/.flat (älter), je Pfad
   <ko>/settings/bookshelf/book_facts.sqlite3     Bookshelf: book_facts.fp, finished_books.fp („fertig am“)
   <ko>/settings/bookinfo_cache.sqlite3           CoverBrowser/Bookshelf: Cover-Zwischenspeicher (directory, filename)
 
@@ -22,6 +24,7 @@ ab (das Buch ist dann trotzdem verschoben; KOReader findet seine .sdr ja daneben
   verweise_umhaengen(wurzel, paare, sicherung=None)                   nur die Verweise ({alt: neu} relativ)
   zuletzt(wurzel) / zuletzt_vergessen(wurzel)   letztes Umbenennen auf dem Reader (für Rückgängig)
 """
+import copy
 import json
 import os
 import sqlite3
@@ -154,9 +157,61 @@ def _bookshelf(wurzel, abs_paare, sicherung):
                     sicherung(links)
                 kpl.einstellungen_schreiben(links, setzen, [k for k in daten if k in abs_paare])
                 fertig = True
+    fertig = _regal_haltungen(kpl.bookshelf_datei(_ko(wurzel)), abs_paare, sicherung) or fertig
     return _sqlite(ordner / "book_facts.sqlite3", sicherung, [
         ("book_facts", "UPDATE OR IGNORE book_facts SET fp = ? WHERE fp = ?", lambda a, n: (n, a)),
         ("finished_books", "UPDATE finished_books SET fp = ? WHERE fp = ?", lambda a, n: (n, a))], abs_paare) or fertig
+
+
+def _umschluesseln(tabelle, abs_paare):
+    """Kopie einer {pfad: wert}-Tabelle mit neuen Pfaden, oder None, wenn kein Pfad betroffen ist."""
+    if not isinstance(tabelle, dict) or not any(k in abs_paare for k in tabelle):
+        return None
+    neu = {}
+    for k, v in tabelle.items():
+        ziel = abs_paare.get(k, k)
+        if ziel not in neu or k == ziel:
+            neu[ziel] = v
+    return neu
+
+
+def regale_umhaengen(tabs, abs_paare):
+    """tabs (Bookshelfs Regal-Liste) mit umgehängten Haltungen; None, wenn nichts zu tun ist."""
+    if not isinstance(tabs, (list, dict)):
+        return None
+    neu, geaendert = copy.deepcopy(tabs), False
+    for tab in (neu.values() if isinstance(neu, dict) else neu):
+        if not isinstance(tab, dict):
+            continue
+        posen = _umschluesseln(tab.get("spine_poses"), abs_paare)
+        if posen is not None:
+            tab["spine_poses"], geaendert = posen, True
+        sfo = tab.get("spine_face_out")
+        if isinstance(sfo, dict):
+            for art in ("spine", "flat"):
+                umgehaengt = _umschluesseln(sfo.get(art), abs_paare)
+                if umgehaengt is not None:
+                    sfo[art], geaendert = umgehaengt, True
+    return neu if geaendert else None
+
+
+def _regal_haltungen(datei, abs_paare, sicherung):
+    if not datei.is_file():
+        return False
+    try:
+        daten = lua_data.datei_lesen(datei)
+    except Exception:
+        return False
+    if not isinstance(daten, dict):
+        return False
+    neu = regale_umhaengen(daten.get("tabs"), abs_paare)
+    if neu is None:
+        return False
+    from bookbench.preview import plugins as kpl
+    if sicherung:
+        sicherung(datei)
+    kpl.einstellungen_schreiben(datei, {"tabs": neu}, [])
+    return True
 
 
 def _sqlite(datei, sicherung, befehle, abs_paare):

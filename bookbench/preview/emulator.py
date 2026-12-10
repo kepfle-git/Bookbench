@@ -4,15 +4,20 @@ emulator.py - Vorschau einer Seite vom E-Reader mit dem Desktop-KOReader ("Emula
 Keine Oberfläche.
 
 Der Desktop-KOReader ist eine optionale Abhängigkeit: Gibt es ihn nicht, fehlt nur
-diese Funktion. Unter Windows gibt es kein offizielles KOReader, dort bleibt der
-Bereich ganz weg (verfuegbar()).
+diese Funktion. Unter Windows (seit 3.0) der inoffizielle native Port (koreader.exe, z. B.
+github.com/yiuf63/koreader-windows, MinGW-Bau ohne WSL): ein Konsolenprogramm, stdout geht durch
+die Pipe; KO_HOME gilt dort wie überall, XDG_DATA_HOME aber nicht - Benutzerschriften sucht er
+unter %HOME%/AppData/Local/Microsoft/Windows/Fonts (frontend/ui/elements/font_settings.lua),
+deshalb setzt umgebung() unter Windows HOME aufs Profil und schriften_ordner() liegt dort.
 
 Die Vorschau läuft in einem eigenen Profil, damit eine normale KOReader-Installation
 auf dem Rechner unberührt bleibt:
 
   <Einstellungsordner>/vorschau/koreader   KO_HOME: Einstellungen, settings/, patches/,
                                            styletweaks/, plugins/ (nur eigene)
-  <Einstellungsordner>/vorschau/share      XDG_DATA_HOME: darin fonts/ (Schriften vom Gerät)
+  <Einstellungsordner>/vorschau/share      XDG_DATA_HOME: darin fonts/ (Schriften vom Gerät);
+                                           unter Windows HOME, Schriften in
+                                           share/AppData/Local/Microsoft/Windows/Fonts
   <Einstellungsordner>/vorschau/buecher    Kopie des gerade gezeigten Buchs mit .sdr
 
 KOReader liest KO_HOME vor allem anderen (datastorage.lua) - so funktioniert das mit
@@ -37,6 +42,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -75,9 +81,38 @@ RAUS = ("screen_dpi", "extra_plugin_paths", "lastfile", "lastdir", "home_dir")
 SICHERUNG_PFADE = ("settings.reader.lua", "defaults.custom.lua", "settings/", "styletweaks/", "patches/")
 
 
+WINDOWS = sys.platform.startswith("win")
+
+
 def verfuegbar():
-    """Kann es auf diesem System überhaupt einen Desktop-KOReader geben?"""
-    return not sys.platform.startswith("win")
+    """Kann es auf diesem System überhaupt einen Desktop-KOReader geben? Seit 3.0 überall (Windows: nativer
+    Port); bleibt als Stelle, an der sich das wieder einschränken ließe."""
+    return True
+
+
+def prozess_optionen():
+    """Zusätzliche Popen-Argumente, damit KOReader unabhängig von Bookbench läuft. Unter Windows ohne
+    Konsolenfenster (koreader.exe ist ein Konsolenprogramm; das SDL-Fenster erscheint trotzdem) und in eigener
+    Prozessgruppe; start_new_session gibt es nur unter POSIX."""
+    if WINDOWS:
+        return {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+                | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x200)}
+    return {"start_new_session": True}
+
+
+def prozess_beenden(p):
+    """Prozess (samt Gruppe unter POSIX) hart beenden; os.killpg/SIGKILL gibt es unter Windows nicht."""
+    killpg, sigkill = getattr(os, "killpg", None), getattr(signal, "SIGKILL", None)
+    try:
+        if killpg and sigkill:
+            killpg(p.pid, sigkill)
+            return
+    except OSError:
+        pass
+    try:
+        p.kill()
+    except OSError:
+        pass
 
 
 def profil_ordner(einstellungsdatei):
@@ -107,7 +142,10 @@ def koreader_finden(eigener=""):
     for name in ("koreader", "KOReader"):
         p = shutil.which(name)
         if p:
-            return {"art": "programm", "pfad": p}
+            return {"art": "programm", "pfad": _echter_pfad(p)}
+    if WINDOWS:
+        p = _windows_suchen()
+        return {"art": "programm", "pfad": p} if p else None
     mac = Path("/Applications/KOReader.app/Contents/MacOS/koreader")
     if sys.platform == "darwin" and mac.is_file():
         return {"art": "programm", "pfad": str(mac)}
@@ -123,6 +161,50 @@ def koreader_finden(eigener=""):
     if _flatpak_da():
         return {"art": "flatpak", "pfad": FLATPAK_ID}
     return None
+
+
+def _echter_pfad(p):
+    """winget legt für portable Programme nur einen Link (…\\WinGet\\Links\\koreader.exe) in den PATH; KOReader
+    sucht seine Daten (fonts/, frontend/) neben der echten Datei - also die nehmen."""
+    try:
+        return str(Path(p).resolve()) if WINDOWS else p
+    except OSError:
+        return p
+
+
+def _windows_orte():
+    """Ordner, unter denen ein entpackter oder installierter Windows-KOReader liegen kann (koreader.exe bis zu
+    drei Ebenen tief: <zip-name>\\koreader\\koreader.exe)."""
+    home = Path.home()
+    orte = [home / "Downloads", home / "Desktop", home / "Documents", home / "Applications", home]
+    for var, unter in (("LOCALAPPDATA", "Programs"), ("LOCALAPPDATA", "Microsoft/WinGet/Packages"),
+                       ("ProgramFiles", ""), ("ProgramFiles(x86)", "")):
+        if os.environ.get(var):
+            orte.append(Path(os.environ[var]) / unter)
+    orte.append(Path("C:/"))
+    return orte
+
+
+def _windows_suchen(orte=None):
+    """Neueste koreader.exe in den üblichen Orten (nur in Ordnern, deren Name „koreader“ enthält, damit die Suche
+    unter C:\\ schnell bleibt), oder None."""
+    funde = []
+    for ort in orte if orte is not None else _windows_orte():
+        try:
+            if not ort.is_dir():
+                continue
+            kandidaten = [ort / "koreader.exe"]
+            for d1 in ort.iterdir():
+                if not d1.is_dir() or "koreader" not in d1.name.lower():
+                    continue
+                kandidaten += [d1 / "koreader.exe", d1 / "koreader" / "koreader.exe"]
+                kandidaten += [d2 / "koreader.exe" for d2 in d1.iterdir() if d2.is_dir()]
+            funde += [k for k in kandidaten if k.is_file()]
+        except OSError:
+            continue
+    if not funde:
+        return None
+    return str(max(funde, key=lambda p: p.stat().st_mtime))
 
 
 # KOReader bis mindestens v2026.07.1 erkennt das Gerät an Dateien (frontend/device.lua, probeDevice,
@@ -263,8 +345,12 @@ def _ko(profil):
     return Path(profil) / "koreader"
 
 
-def _schriften(profil):
-    return Path(profil) / "share" / "fonts"
+def schriften_ordner(profil):
+    """Schriften vom E-Reader im Profil: unter Linux/macOS XDG_DATA_HOME/fonts, unter Windows der
+    Benutzer-Schriftordner unter HOME (siehe Dateikopf)."""
+    share = Path(profil) / "share"
+    return share / "AppData" / "Local" / "Microsoft" / "Windows" / "Fonts" if WINDOWS else share / "fonts"
+
 
 
 def _leeren(p):
@@ -316,7 +402,7 @@ def vom_geraet(wurzel, profil, info=None):
             geraet=kg.art_name(art), ordner=kg.ko_ordner(art)))
     ko = _ko(profil)
     _leeren(ko)
-    _leeren(_schriften(profil))
+    _leeren(schriften_ordner(profil))
     ko.mkdir(parents=True)
     for name in ("settings.reader.lua", "defaults.custom.lua"):
         if (quelle / name).is_file():
@@ -329,7 +415,7 @@ def vom_geraet(wurzel, profil, info=None):
     # Schriften: KOReaders eigener Ordner und die Schriftordner des Geräts (kg.ARTEN, z. B. /fonts
     # im Hauptverzeichnis = EXT_FONT_DIR auf Kobo und Kindle). Die mitgelieferten stehen dann
     # doppelt da - schadet nicht, die Datei ist dieselbe.
-    ziel = _schriften(profil)
+    ziel = schriften_ordner(profil)
     ziel.mkdir(parents=True, exist_ok=True)
     ordner_liste = [(quelle / "fonts", "koreader")] + [(wurzel / rel, "geraet" if i == 0 else f"geraet{i + 1}")
                                                        for i, rel in enumerate(kg.ARTEN[art]["schriften"])]
@@ -404,7 +490,7 @@ def profil_stand(profil):
         "quelle": m.get("quelle", ""), "datum": m.get("datum", ""), "geraet": m.get("geraet") or {},
         "sicherung": m.get("sicherung", ""), "plugins_von": m.get("plugins_von", ""),
         "plugins": [p.name[:-9] for p in eigene_plugins(ko / "plugins")],
-        "schriften": _zaehlen(_schriften(profil), SCHRIFT_ENDUNGEN),
+        "schriften": _zaehlen(schriften_ordner(profil), SCHRIFT_ENDUNGEN),
         "patches": _zaehlen(ko / "patches", {".lua"}) - (ko / "patches" / DESKTOP_PATCH).is_file(),
         "styletweaks": _zaehlen(ko / "styletweaks", {".css"}),
         "bookends_vorlagen": _zaehlen(ko / "settings" / "bookends_presets", {".lua"}),
@@ -486,22 +572,30 @@ def bildschirm(einstellung="auto", eigen=None, profil_geraet=None, kobo_info=Non
     return dict(km.modell(km.STANDARD), quelle="standard")
 
 
-def groesse(name, bildschirm_hoehe=1080, bs=None):
+def groesse(name, bildschirm_hoehe=None, bs=None):
     """(Breite, Höhe, DPI) des Fensters. bs: bildschirm(); ohne: Standardgerät.
     "passend": so hoch, wie der Bildschirm erlaubt; KOReader skaliert nach DPI, das
-    Seitenbild bleibt also gleich, nur gröber."""
+    Seitenbild bleibt also gleich, nur gröber. Mit bildschirm_hoehe (nutzbare Höhe) werden auch "voll" und
+    "halb" auf "passend" verkleinert, wenn sie nicht draufpassen - sonst liegt die Titelleiste unter Windows
+    außerhalb des Bildschirms und das Fenster lässt sich nicht mehr greifen (Befund 3.0-alpha1)."""
     bs = bs or km.modell(km.STANDARD)
     bw, bh, bdpi = bs["w"], bs["h"], bs["dpi"]
-    if name == "voll":
+    platz = int(bildschirm_hoehe) - 160 if bildschirm_hoehe else None
+    if name == "voll" and (platz is None or bh <= platz):
         return bw, bh, bdpi
-    if name == "halb":
+    if name == "halb" and (platz is None or bh // 2 <= platz):
         return bw // 2, bh // 2, bdpi // 2
-    h = max(min(600, bh), min(bh, int(bildschirm_hoehe) - 160))
+    h = max(min(600, bh), min(bh, platz if platz is not None else 1080 - 160))
     return round(h * bw / bh), h, round(bdpi * h / bh)
 
 
+def daten_umgebung(share):
+    """Wo KOReader die Schriften vom Gerät findet: XDG_DATA_HOME bzw. unter Windows HOME (siehe Dateikopf)."""
+    return {"HOME": str(share)} if WINDOWS else {"XDG_DATA_HOME": str(share)}
+
+
 def umgebung(profil, w, h, dpi, sw=False):
-    v = {"KO_HOME": str(_ko(profil)), "XDG_DATA_HOME": str(Path(profil) / "share"),
+    v = {"KO_HOME": str(_ko(profil)), **daten_umgebung(Path(profil) / "share"),
          "EMULATE_READER_W": str(w), "EMULATE_READER_H": str(h), "EMULATE_READER_DPI": str(dpi)}
     if sw:
         v["EMULATE_BW_SCREEN"] = "1"
@@ -546,7 +640,7 @@ def starten(befund, profil, buch, w, h, dpi, sdr=None, sw=False):
     log = open(profil / LOG, "w", encoding="utf-8", errors="replace")
     try:
         return subprocess.Popen(befehl(befund, profil, variablen, kopie), env=env, cwd=profil, stdout=log,
-                                stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
+                                stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **prozess_optionen())
     except OSError as e:
         raise RuntimeError(_("KOReader could not be started: {fehler}").format(fehler=e))
     finally:

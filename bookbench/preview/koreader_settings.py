@@ -99,7 +99,8 @@ def schriftfamilien(ordner_liste):
 def schriftordner(profil, befund=None):
     """Ordner, aus denen der Desktop-KOReader der Werkbank Schriften nimmt: die des Profils (vom
     E-Reader) und KOReaders eigene neben dem Programm."""
-    erg = [Path(profil) / "share" / "fonts"]
+    from bookbench.preview import emulator as kv
+    erg = [kv.schriften_ordner(profil)]
     if befund and befund.get("art") in ("programm", "appimage") and befund.get("pfad"):
         p = Path(befund["pfad"]).resolve()
         erg += [p.parent / "fonts", p.parent.parent / "lib" / "koreader" / "fonts"]

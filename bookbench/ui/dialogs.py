@@ -82,6 +82,16 @@ def datei_oeffnen(eltern, titel, start="", typen=None):
     return p or ""
 
 
+def koreader_waehlen(eltern):
+    """Datei des Desktop-KOReaders wählen (Einstellungen, Bereich KOReader): unter Windows koreader.exe, sonst
+    Programm oder AppImage."""
+    from bookbench.preview import emulator as kv
+    if kv.WINDOWS:
+        return datei_oeffnen(eltern, _("Choose koreader.exe"), str(Path.home()),
+                             [(_("Programs"), "*.exe"), (_("All files"), "*")])
+    return datei_oeffnen(eltern, _("Choose the KOReader program or AppImage"), str(Path.home()))
+
+
 def datei_speichern(eltern, titel, start="", typen=None):
     p, __ = QFileDialog.getSaveFileName(eltern, titel, start or str(Path.home()), _filter(typen))
     return p or ""

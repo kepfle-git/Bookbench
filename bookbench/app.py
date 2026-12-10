@@ -21,6 +21,7 @@ import argparse
 import os
 import subprocess
 import sys
+import traceback
 from pathlib import Path
 
 from bookbench.i18n import N_, _, ngettext  # noqa: E402  (zuerst: legt die Sprache fest)
@@ -318,6 +319,10 @@ class App(BuchBefehle, QMainWindow):
         act = a.addAction(_("Sidebar on/off"), lambda: self.leiste.umschalten())
         act.setShortcut(QKeySequence("Ctrl+B"))
         act.setShortcutContext(Qt.WidgetShortcut)           # die Taste fängt der QShortcut im Fenster
+        self._panel_aktion = a.addAction(_("Info panel next to the library"), lambda: self.bibliothek.panel_umschalten())
+        self._panel_aktion.setCheckable(True)
+        self._panel_aktion.setChecked(self.bibliothek.panel_an())
+        a.aboutToShow.connect(lambda: self._panel_aktion.setChecked(self.bibliothek.panel_an()))
         sp = a.addMenu(_("Library columns"))
         sp.aboutToShow.connect(lambda: self.bibliothek.menue_fuellen(sp))
         self._spalten_menue = sp.menuAction()
@@ -753,7 +758,11 @@ class App(BuchBefehle, QMainWindow):
                 if text:
                     self.status.set(text)
                 if nachher:
-                    nachher()
+                    try:
+                        nachher()
+                    except Exception as e:              # sonst schluckt Qt den Fehler und die Statuszeile hängt
+                        traceback.print_exc()
+                        self.status.set(f"{name}: " + _("error ({fehler})").format(fehler=e))
             threads.im_hauptthread(fertig)
         threads.starten(lauf)
 

@@ -41,6 +41,7 @@ KOReader (tested on a Kobo Libra Colour - reports from other devices are very we
 - **Duplicates**: same book in several files or versions
 - **Reading statistics** from KOReader: days, months, years, a calendar, per book
 - **Backups** of your KOReader settings, also from one device type to another
+- **Info panel** next to the library: cover, lines with Bookends-style tokens, blurb - laid out the way you like and editable in place
 - **Calibre import**: one-time import from a Calibre library (metadata.db) if you want to move away from it
 
 ![Collections with series, cover, blurb and stories from anthologies](docs/screenshots/collections.png)
@@ -51,7 +52,7 @@ KOReader (tested on a Kobo Libra Colour - reports from other devices are very we
 
 ![KOReader workbench: a Bookends change shows up in the page right away](docs/screenshots/workbench.gif)
 
-- **KOReader workbench** (Linux): the desktop KOReader runs in the background with the settings of your e-reader and shows the page, the start screen or the sleep screen as a live picture
+- **KOReader workbench** (Linux, macOS, Windows): the desktop KOReader runs in the background with the settings of your e-reader and shows the page, the start screen or the sleep screen as a live picture
 - **Bookends and Bookshelf**: settings pages for both plugins, every change shows up in the picture right away
 - **Grimdark theme** for Bookshelf (because I read too much Warhammer 40k)
 - **Extensions**: your installed patches and plugins with update check, on the reader and in the KOReader profile; browse the contrib list and GitHub for new ones
@@ -95,7 +96,7 @@ adds the command `bookbench` and a menu entry. Needs Python 3.9+ and Qt for Pyth
 system has it (Arch: `sudo pacman -S pyside6`), it is used - Bookbench then looks like your other KDE
 programs; otherwise install.sh installs PySide6-Essentials into the environment with pip (Debian/Ubuntu:
 `python3-venv`). `./install.sh --uninstall` removes it.
-For the KOReader workbench install the desktop KOReader (e.g. AUR `koreader-bin` or Flatpak `rocks.koreader.KOReader`).
+For the KOReader workbench install the desktop KOReader (e.g. AUR `koreader-bin` or Flatpak `rocks.koreader.KOReader`). KOReader has no official Windows version; on Windows Bookbench uses the unofficial native port from [yiuf63/koreader-windows](https://github.com/yiuf63/koreader-windows/releases) (no WSL needed). *KOReader > Install or update KOReader* downloads it for you (on Linux the AppImage).
 
 **Without installing**: `python3 start.py`; optional packages: `pip install -r requirements.txt`.
 

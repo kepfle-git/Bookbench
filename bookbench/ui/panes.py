@@ -6,7 +6,8 @@ panes.py - Teiler mit gemerkter Breite.
       QSplitter mit zwei Seiten; die Breite der festen Seite steht in der Einstellung
       "listenbreiten" {name: px} und gilt nach jedem Neuaufbau wieder. Doppelklick auf den Griff =
       Standardbreite. fest="rechts": die rechte Seite hat die gemerkte Breite (Cover-Tafel).
-      standard darf eine Funktion sein (z. B. Höhe des Formulars im Bereich Metadaten).
+      standard darf eine Funktion sein (z. B. Höhe des Formulars im Bereich Metadaten). rest: so viel bleibt der
+      anderen Seite mindestens (verschachtelte Teiler im Infopanel brauchen weniger als die üblichen 200 px).
 """
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QSplitter, QSplitterHandle
@@ -18,9 +19,9 @@ class _Griff(QSplitterHandle):
 
 
 class Teiler(QSplitter):
-    def __init__(self, app, name, standard, fest="links", ausrichtung=Qt.Horizontal, minimum=140):
+    def __init__(self, app, name, standard, fest="links", ausrichtung=Qt.Horizontal, minimum=140, rest=200):
         super().__init__(ausrichtung)
-        self.app, self.name, self.std, self.fest, self.minimum = app, name, standard, fest, minimum
+        self.app, self.name, self.std, self.fest, self.minimum, self.rest = app, name, standard, fest, minimum, rest
         self.setChildrenCollapsible(False)
         self.splitterMoved.connect(lambda *a: self._merken())
         self._gesetzt = False
@@ -42,9 +43,9 @@ class Teiler(QSplitter):
 
     def _anwenden(self):
         gesamt = self._gesamt()
-        if gesamt < self.minimum + 200 or self.count() < 2:
+        if gesamt < self.minimum + self.rest or self.count() < 2:
             return False
-        w = max(self.minimum, min(self.gemerkt(), gesamt - 200))
+        w = max(self.minimum, min(self.gemerkt(), gesamt - self.rest))
         self.setSizes([w, gesamt - w] if self.fest == "links" else [gesamt - w, w])
         return True
 

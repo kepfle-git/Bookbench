@@ -1,0 +1,72 @@
+name: Alte Artefakte löschen
+
+# Je Workflow bleibt nur das Artefakt (bzw. die Artefakte) des neuesten Laufs stehen, der welche hochgeladen hat;
+# alles Ältere wird gelöscht. Artefakte ohne zugehörigen Lauf gelten als alt. Releases und ihre Dateien bleiben
+# unberührt (das sind keine Artefakte). Läuft jede Nacht und von Hand (Actions > Alte Artefakte löschen >
+# Run workflow, mit Haken „Nur anzeigen“ zum Ausprobieren).
+
+on:
+  workflow_dispatch:
+    inputs:
+      nur_anzeigen:
+        description: "Nur anzeigen, was gelöscht würde"
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 1 * * *'     # 2:17 Uhr Winterzeit (UTC); nicht zur vollen Stunde, da sind die Runner voll
+
+permissions:
+  actions: write
+
+jobs:
+  aufraeumen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          NUR_ANZEIGEN: ${{ inputs.nur_anzeigen }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const nurAnzeigen = process.env.NUR_ANZEIGEN === 'true';
+            const artefakte = (await github.paginate(github.rest.actions.listArtifactsForRepo,
+              { owner, repo, per_page: 100 })).filter(a => !a.expired);
+            // Workflow je Lauf (zwischengespeichert); Lauf gelöscht oder unbekannt -> null
+            const workflowVon = new Map();
+            for (const a of artefakte) {
+              const lauf = a.workflow_run && a.workflow_run.id;
+              if (lauf && !workflowVon.has(lauf)) {
+                try {
+                  const r = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: lauf });
+                  workflowVon.set(lauf, r.data.workflow_id);
+                } catch (e) {
+                  workflowVon.set(lauf, null);
+                }
+              }
+            }
+            // neuester Lauf mit Artefakten je Workflow
+            const neuester = new Map();
+            for (const a of artefakte) {
+              const lauf = a.workflow_run && a.workflow_run.id;
+              const wf = lauf ? workflowVon.get(lauf) : null;
+              if (wf === null) continue;
+              const bisher = neuester.get(wf);
+              if (!bisher || a.created_at > bisher.zeit) neuester.set(wf, { lauf, zeit: a.created_at });
+            }
+            let geloescht = 0, bytes = 0;
+            for (const a of artefakte) {
+              const lauf = a.workflow_run && a.workflow_run.id;
+              const wf = lauf ? workflowVon.get(lauf) : null;
+              if (wf !== null && neuester.get(wf).lauf === lauf) {
+                core.info(`bleibt:    ${a.name} (${a.created_at})`);
+                continue;
+              }
+              core.info(`${nurAnzeigen ? 'würde löschen' : 'löscht'}: ${a.name} (${a.created_at}, ${Math.round(a.size_in_bytes / 1048576)} MB)`);
+              if (!nurAnzeigen) {
+                await github.rest.actions.deleteArtifact({ owner, repo, artifact_id: a.id });
+              }
+              geloescht += 1;
+              bytes += a.size_in_bytes;
+            }
+            core.notice(`${geloescht} Artefakt(e), ${Math.round(bytes / 1048576)} MB ${nurAnzeigen ? 'würden gelöscht' : 'gelöscht'}.`);

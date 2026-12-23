@@ -35,13 +35,14 @@ KOReader (tested on a Kobo Libra Colour - reports from other devices are very we
 ![E-reader: sync with the computer, backups, dictionaries](docs/screenshots/sync.png)
 
 - **Library on your computer**: add books, organise them in folders like on your reader
+- **PDF books** with metadata, series and cover, also in KOReader; **AZW3, AZW and MOBI** (without DRM) are converted to EPUB when you add them, the originals are kept
 - **Sync** with the e-reader: new, changed, renamed and deleted books; conflicts are shown and wait for you
 - **Book series**: overview with missing numbers and reading progress
 - **Collections**: KOReader collections with series, number, cover and blurb of their own (with a small KOReader patch); stories inside anthologies as collection entries
 - **Duplicates**: same book in several files or versions
 - **Reading statistics** from KOReader: days, months, years, a calendar, per book
 - **Backups** of your KOReader settings, also from one device type to another
-- **Info panel** next to the library: cover, lines with Bookends-style tokens, blurb - laid out the way you like and editable in place
+- **Info panel** next to the library: cover, lines with Bookends-style tokens, blurb - laid out the way you like, with several templates it can switch between, and editable in place
 - **Calibre import**: one-time import from a Calibre library (metadata.db) if you want to move away from it
 
 ![Collections with series, cover, blurb and stories from anthologies](docs/screenshots/collections.png)
@@ -102,7 +103,7 @@ For the KOReader workbench install the desktop KOReader (e.g. AUR `koreader-bin`
 
 ## First steps
 
-1. *File > Open folder …*: the books folder of your e-reader (connected over USB) or any folder with EPUBs.
+1. *File > Open folder …*: the books folder of your e-reader (connected over USB) or any folder with EPUBs or PDFs.
 2. The pictograms in the sidebar and the library show what is missing: chapter names, cover, blurb, series …
 3. Fix what you want, *Ctrl+S* saves into the EPUB.
 4. Want a library on your computer? *File > New library from e-reader …*, then the *E-reader* area keeps both in sync.

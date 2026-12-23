@@ -28,7 +28,6 @@ raw.githubusercontent.com, ohne API-Kontingent), Patch-Sammlungen (SAMMLUNGEN, D
   zaehlen_updates(liste)
 """
 import io
-import json
 import os
 import re
 import shutil
@@ -38,6 +37,7 @@ import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from bookbench.core import files
 from bookbench.core import github as gh
 from bookbench.core import lua_data
 
@@ -98,22 +98,17 @@ def _links_pfad(ko):
 
 def links_lesen(ko):
     try:
-        d = json.loads(_links_pfad(ko).read_text(encoding="utf-8"))
-        return d if isinstance(d, dict) else {}
-    except (OSError, ValueError):
+        return files.json_lesen(_links_pfad(ko), 2)
+    except OSError:
         return {}
 
 
 def links_schreiben(ko, d):
-    p = _links_pfad(ko)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_name(p.name + ".tmp")
-    tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
-    os.replace(tmp, p)
+    files.json_schreiben(_links_pfad(ko), d)
 
 
 def _speichern(e):
-    d = links_lesen(e.ko)
+    d = files.json_lesen(_links_pfad(e.ko))           # nicht lesbar: OSError statt alle Herkünfte zu verlieren
     if e.quelle:
         d[e.schluessel] = {k: v for k, v in e.quelle.items() if k != "eigen"}
     else:
@@ -399,7 +394,7 @@ class Pruefer:
         """GitHub-Suche nach einem Repo „<name>.koplugin“ (seit 2.7-beta2; fand z. B. Silverfish, das nicht in
         contrib steht): genau dieser Name, keine Forks, die meisten Sterne."""
         try:
-            d = gh.json_holen(f"search/repositories?q={name}.koplugin+in:name&per_page=20", self.token)
+            d = gh.json_holen(f"search/repositories?q={gh.quote(name)}.koplugin+in:name&per_page=20", self.token)
         except gh.GitHubFehler as f:
             if f.kontingent():
                 raise
@@ -531,7 +526,7 @@ def _sicherung_von(pfad, sicherungsordner, anzahl):
             for f in pfad.rglob("*"):
                 if f.is_file():
                     zf.write(f, f.relative_to(pfad.parent).as_posix())
-        kd.sicherung_anlegen(z, sicherungsordner, anzahl)
+        kd.sicherung_anlegen(z, sicherungsordner, anzahl, herkunft=pfad)     # z liegt jedes Mal woanders
 
 
 def kopieren(e, ko, ort, sicherungsordner=None, anzahl=5):
@@ -541,19 +536,32 @@ def kopieren(e, ko, ort, sicherungsordner=None, anzahl=5):
     ko = Path(ko)
     if e.art == "patch":
         ordner = ko / "patches"
-        for alt in (ordner / e.name, ordner / (e.name + ".disabled")):
-            if alt.is_file():
-                _sicherung_von(alt, sicherungsordner, anzahl)
-                alt.unlink()
-        ordner.mkdir(parents=True, exist_ok=True)
         ziel = ordner / e.pfad.name
-        shutil.copy2(e.pfad, ziel)
+        alte = [a for a in (ordner / e.name, ordner / (e.name + ".disabled")) if a.is_file()]
+        for alt in alte:
+            _sicherung_von(alt, sicherungsordner, anzahl)
+        files.kopieren(e.pfad, ziel)                    # erst das Neue ganz, dann das Alte weg (seit 3.2-beta4)
+        for alt in alte:
+            if alt != ziel:
+                alt.unlink()
     else:
         ziel = ko / "plugins" / e.pfad.name
-        if ziel.exists():
-            _sicherung_von(ziel, sicherungsordner, anzahl)
-            shutil.rmtree(ziel)
-        shutil.copytree(e.pfad, ziel)
+        _sicherung_von(ziel, sicherungsordner, anzahl)
+        neu_o, alt_o = ko / f".{ziel.name}.bookbench-neu", ko / f".{ziel.name}.bookbench-alt"
+        for o in (neu_o, alt_o):
+            shutil.rmtree(o, ignore_errors=True)
+        ziel.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            shutil.copytree(e.pfad, neu_o)
+            if ziel.exists():
+                os.replace(ziel, alt_o)
+            os.replace(neu_o, ziel)
+        except OSError:
+            if alt_o.exists() and not ziel.exists():
+                os.replace(alt_o, ziel)
+            shutil.rmtree(neu_o, ignore_errors=True)
+            raise
+        shutil.rmtree(alt_o, ignore_errors=True)
     neu = Erweiterung(e.art, e.name, ort, ko, ziel, an=e.an if e.art == "patch" else True, titel=e.titel,
                       beschreibung=e.beschreibung, version=e.version, quelle=dict(e.quelle), eigen=e.eigen,
                       stufe=e.stufe)
@@ -577,7 +585,7 @@ def aktualisieren(e, pruefer, sicherungsordner=None, anzahl=5):
     repo, ref = q["repo"], q.get("ref")
     _sicherung_von(e.pfad, sicherungsordner, anzahl)
     if e.art == "patch":
-        daten = gh.datei_holen(f"{gh.RAW}/{repo}/{ref}/{q['pfad']}")
+        daten = gh.datei_holen(gh.roh_url(repo, ref, q["pfad"]))
         tmp = e.pfad.with_name(e.pfad.name + ".tmp")
         tmp.write_bytes(daten)
         os.replace(tmp, e.pfad)

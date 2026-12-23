@@ -197,20 +197,23 @@ def _eintrag(pfad, stat, titel="", autor=""):
 
 
 def vom_reader(wurzel, buecher_rel=None):
+    """{rel: Eintrag}. OSError, wenn der Reader nicht ganz lesbar war oder unterwegs abgezogen wurde (seit
+    3.2-beta4) - sonst stünden danach alle übrigen Bücher als ungelesen in der Bibliothek."""
     from bookbench.core import book_import as bi
     stat = statistik(_db(wurzel))
     erg = {}
-    for rel in (buecher_rel if buecher_rel is not None else bi.reader_buecher(wurzel)):
+    for rel in (buecher_rel if buecher_rel is not None else bi.reader_buecher(wurzel, streng=True)):
         erg[rel] = _eintrag(Path(wurzel) / rel, stat)
+    for rel in list(erg)[-1:]:
+        (Path(wurzel) / rel).stat()                   # am Ende noch da?
     return erg
 
 
 def merken(bib, eintraege, reader=""):
     from bookbench.core import book_import as bi
-    daten = bi.bibliothek_lesen(bib)
-    daten["lesestand"] = {"stand": time.strftime("%Y-%m-%d %H:%M"), "reader": reader, "buecher": eintraege}
-    bi.bibliothek_schreiben(bib, daten)
-    return daten["lesestand"]
+    neu = {"stand": time.strftime("%Y-%m-%d %H:%M"), "reader": reader, "buecher": eintraege}
+    bi.bibliothek_aendern(bib, lambda d: d.update(lesestand=neu))
+    return neu
 
 
 def laden(ordner, buecher):

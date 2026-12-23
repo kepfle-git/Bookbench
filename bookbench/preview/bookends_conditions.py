@@ -4,7 +4,8 @@ bookends_conditions.py - Bedingungen in Bookends-Zeilen (seit 2.2-beta3). Keine 
 
 Bookends kennt in jeder Zeile Blöcke [if:ausdruck]dann[else]sonst[/if] (bookends_tokens.lua: processConditionals),
 beliebig verschachtelt. Ausdruck: Teile wie batt<20, wifi=on, not series, title="A Book", chap_title_1!=@title,
-calibre{mood}="cosy", verknüpft mit and/or/not und Klammern. Vergleiche: = != < > <= >=; ein Teil ohne Vergleich
+calibre{mood}="cosy", verknüpft mit and/or/not und Klammern. Felder mit # davor (eigene Felder im
+Infopanel, seit 3.1-beta1) versteht zerlegen() auch. Vergleiche: = != < > <= >=; ein Teil ohne Vergleich
 ist wahr, wenn der Wert nicht leer ist.
 
   felder(plugin_ordner)      [(feld, vergleich, beispielwert, beschreibung)] aus menu/tokens_catalogue.lua
@@ -26,7 +27,7 @@ from bookbench.core import lua_data
 
 VERGLEICHE = ("=", "!=", "<", ">", "<=", ">=")
 _TAG = re.compile(r"\[if:([^\]]*)\]|\[else\]|\[/if\]")
-_TEIL = re.compile(r'^\s*(?P<nicht>not\s+)?(?P<feld>[A-Za-z_][\w]*(?:\{[^}]*\})?)'
+_TEIL = re.compile(r'^\s*(?P<nicht>not\s+)?(?P<feld>#?[A-Za-z_][\w-]*(?:\{[^}]*\})?)'
                    r'(?:\s*(?P<vergleich><=|>=|!=|=|<|>)\s*(?P<wert>"[^"]*"|[^\s()]+))?\s*$')
 
 

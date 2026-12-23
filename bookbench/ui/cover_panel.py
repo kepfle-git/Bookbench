@@ -41,6 +41,8 @@ def info_text(info, pfad=""):
     if not info:
         return _("no cover")
     w, h, fmt, n = info
+    if fmt == "pdf":                                       # PDF ohne eigenes Cover: Seite 1 (seit 3.2-beta1)
+        return "  ·  ".join([f"{w} × {h} px", _("page 1 of the PDF")])
     return "  ·  ".join([f"{w} × {h} px", FORMATNAME.get(fmt, fmt), groesse_text(n)] + ([pfad] if pfad else []))
 
 
@@ -121,7 +123,7 @@ def ablage_laden(app, md, name, fertig, datei):
             app.status.set(f"{name}: " + _("the picture could not be loaded from the browser{grund}. "
                                            "Save it and drop the file, or copy the picture's address "
                                            "and drop that.").format(grund=grund))
-    app.hintergrund(_("Loading the picture"), arbeit, nachher=nachher)
+    app.hintergrund(_("Loading the picture"), arbeit, nachher=nachher, schreibt=False)
 
 
 class _Flaeche(QWidget):
@@ -233,7 +235,7 @@ class CoverTafel(QWidget):
     # ================================================================ Anzeige
     def datei_bytes(self, b):
         try:
-            schl = (str(b.pfad), b.pfad.stat().st_mtime)
+            schl = (str(b.pfad), b.pfad.stat().st_mtime, b.cover_info)   # PDF: eigenes Cover liegt daneben
         except OSError:
             return None
         if schl not in self._cache:
@@ -308,7 +310,7 @@ class CoverTafel(QWidget):
                                                      _("not a readable image (JPEG, PNG, GIF or WebP).")))
                 return False
             daten, info = umgewandelt, kc.bild_info(umgewandelt)
-        ziel = b.cover_info[2] if b.cover_info and b.cover_info[2] != "?" else (
+        ziel = b.cover_info[2] if b.cover_info and b.cover_info[2] not in ("?", "pdf") else (
             info[2] if info[2] in ("jpeg", "png") else "jpeg")
         try:
             neu = kc.vorbereiten(daten, ziel, int(self.app.e.get("cover_max_hoehe") or 0),
@@ -388,7 +390,7 @@ class CoverTafel(QWidget):
                 self.app.status.set(f"{b.name}: " + _("cover from {quelle} applied, not yet saved (Ctrl+S).")
                                     .format(quelle=wahl["quelle"]))
         self.app.status.set(f"{b.name}: " + _("looking for covers …"))
-        self.app.hintergrund(_("Looking up covers"), arbeit, nachher=nachher)
+        self.app.hintergrund(_("Looking up covers"), arbeit, nachher=nachher, schreibt=False)
 
     def alle_ohne(self, fragen=True):
         offen = [b for b in self.app.buecher if km.cover_fehlt(b)]
@@ -428,7 +430,7 @@ class CoverTafel(QWidget):
                 b = self.app.nach_schluessel.get(schl)
                 if b:
                     self.einsetzen(b, k["daten"], k["url"])
-        self.app.hintergrund(_("Looking up covers"), arbeit, nachher=nachher)
+        self.app.hintergrund(_("Looking up covers"), arbeit, nachher=nachher, schreibt=False)
 
     def verwerfen(self):
         b = self._buch_noetig()

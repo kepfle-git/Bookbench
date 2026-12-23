@@ -130,13 +130,16 @@ def aus_daten(d):
 def merken(bib, stat, reader=""):
     """In library.json ablegen. Eine leere Statistik ersetzt keine gemerkte (Reader ohne Statistik-Plugin)."""
     from bookbench.core import book_import as bi
-    daten = bi.bibliothek_lesen(bib)
-    if stat.leer() and (daten.get("lesestatistik") or {}).get("tage"):
-        return aus_daten(daten["lesestatistik"])
-    stat.stand, stat.reader = time.strftime("%Y-%m-%d %H:%M"), reader
-    daten["lesestatistik"] = als_daten(stat)
-    bi.bibliothek_schreiben(bib, daten)
-    return stat
+    gemerkt = []
+
+    def aendern(daten):
+        if stat.leer() and (daten.get("lesestatistik") or {}).get("tage"):
+            gemerkt.append(aus_daten(daten["lesestatistik"]))
+            return False
+        stat.stand, stat.reader = time.strftime("%Y-%m-%d %H:%M"), reader
+        daten["lesestatistik"] = als_daten(stat)
+    bi.bibliothek_aendern(bib, aendern)
+    return gemerkt[0] if gemerkt else stat
 
 
 def laden(ordner):

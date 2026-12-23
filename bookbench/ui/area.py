@@ -17,6 +17,8 @@ nicht nur in den Widgets.
     kinder()        Unterseiten [{"id", "name", "zaehler"}] (Seitenleiste)
     zustand()/wiederherstellen(z)   was über einen Neuaufbau hinaus bleiben soll
     beim_zeigen(), neu_zeichnen(), schliessen_ok(), beenden()
+    einstellungen_seite   Kennung der passenden Einstellungsseite (ui/settings.SEITEN) oder None; dann steht rechts
+                    in der Werkzeugleiste des Bereichs ein Zahnrad, das sie öffnet (seit 3.1-beta1)
 """
 
 from bookbench.i18n import _
@@ -26,6 +28,7 @@ class Bereich:
     kennung = ""
     titel = ""
     symbol = ""
+    einstellungen_seite = None
 
     def __init__(self, app):
         self.app = app

@@ -119,6 +119,7 @@ class _Tabelle(QTableView):
 
 class BibliothekBereich(Bereich):
     kennung = "bibliothek"
+    einstellungen_seite = "bibliothek"                 # Zahnrad in der Werkzeugleiste (3.1-beta1)
     titel = N_("Library")
     symbol = "bibliothek"
 
@@ -316,6 +317,7 @@ class BibliothekBereich(Bereich):
         from bookbench.core import info_panel as ip
         k = ip.konfig(self.app.e)
         k["an"] = not k["an"]
+        k.pop("bloecke", None)                             # nur Hilfsschlüssel, gespeichert werden die Vorlagen
         self.app.e["infopanel"] = k
         if self.seite is not None:
             self.panel.setVisible(k["an"])
@@ -354,9 +356,9 @@ class BibliothekBereich(Bereich):
         if b.reihe_neu is not None:
             zusatz.append(_("series applied, not yet saved"))
         elif b.reihe_quelle == "Calibre":
-            zusatz.append(_("Series from metadata.calibre, not in the EPUB - \"From Calibre\" applies it"))
+            zusatz.append(_("Series from metadata.calibre, not in the book file - \"From Calibre\" applies it"))
         elif b.reihe_quelle:
-            zusatz.append(_("Series from the {quelle} data, not in the EPUB").format(quelle=b.reihe_quelle))
+            zusatz.append(_("Series from the {quelle} data, not in the book file").format(quelle=b.reihe_quelle))
         if getattr(b, "lesen", None) is not None:
             from bookbench.core import reading
             zusatz.append(reading.beschreibung(b.lesen))

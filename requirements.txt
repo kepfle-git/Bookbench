@@ -6,8 +6,13 @@ PySide6-Essentials
 #   wordfreq          better synonyms, everyday words in the lookup history
 #   requests, mwparserfromhell   building a dictionary from a wiki
 #   anthropic         looking up blurbs and dictionary entries with Claude (needs an API key)
+#   pypdf, pypdfium2  PDF books: metadata and the cover from page 1 (since 3.3)
+#   mobi              converting AZW3/AZW/MOBI to EPUB when adding books (KindleUnpack, GPL-3.0, since 3.3)
 pillow
 wordfreq
 requests
 mwparserfromhell
 anthropic
+pypdf
+pypdfium2
+mobi

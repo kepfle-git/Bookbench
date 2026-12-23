@@ -287,13 +287,40 @@ class UpdateDialog(QDialog):
             self.app._ohne_rueckfrage = True
             self.app.close()
             return
-        try:
-            ku.linux_einspielen(ziel, erwartet=self.r["version"])
-        except ku.UpdateFehler as e:
+        if offen:
+            self.balken.setRange(0, 0)
+            self.hinweis.setText(_("Installing …"))
+            self.k_spaeter.setEnabled(False)
+        # im Hilfsthread (seit 3.2-beta4): das Nachladen fehlender Pakete kann Minuten dauern, das Fenster stand so lange
+        app, release = self.app, self.r
+        app._arbeit, app._arbeit_schreibt = _("Installing"), True
+        app.setEnabled(False)
+        app.status.set(_("Installing …"))
+
+        def lauf():
+            hinweise = []
+            try:
+                ku.linux_einspielen(ziel, erwartet=release["version"], hinweise=hinweise)
+                fehler = ""
+            except Exception as e:                       # auch „kein Platz“, „keine Rechte“
+                fehler = str(e) or e.__class__.__name__
+            threads.im_hauptthread(lambda: self._eingespielt(app, ziel, fehler, hinweise))
+        threads.starten(lauf)
+
+    def _eingespielt(self, app, ziel, fehler, hinweise):
+        app._arbeit = None
+        app.setEnabled(True)
+        if fehler:
             ziel.unlink(missing_ok=True)                 # falsche/kaputte Datei nicht beim nächsten Versuch wieder nehmen
-            dialogs.fehler(self.app, _("Updates"), str(e))
-            self.app.status.set(str(e))
-            if offen:
+            dialogs.fehler(app, _("Updates"), fehler)
+            app.status.set(fehler)
+            try:
                 self.close()
+            except RuntimeError:                         # Fenster inzwischen geschlossen
+                pass
             return
-        self.app.neu_starten()
+        if hinweise:
+            dialogs.warnung(app, _("Updates"), _(
+                "The update is installed, but additional packages are missing (needed for PDFs). Check the internet "
+                "connection and run install.sh again."), "\n".join(hinweise))
+        app.neu_starten()

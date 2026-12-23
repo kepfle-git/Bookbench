@@ -205,22 +205,27 @@ class UmbenennenFenster(QDialog):
         if self.app.offen():
             self._zaehlen()
             return
+        # der laufende Vergleich merkt sich sonst die alten Namen und vergisst das Umbenennen (seit 3.2-beta4)
+        if self.app._arbeit:
+            self.zusammenfassung.setText(_("Still running: {arbeit}.").format(arbeit=self.app._arbeit))
+            return
         vorlage = self.schema.text().strip()
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             erledigt, fehler = kr.ausfuehren(self.wurzel, self.plaene, self.app.e.get("sicherungsordner"),
                                              int(self.app.e.get("sicherungen_anzahl", 5) or 5))
             if self.reader is None and self.merken.isChecked() and vorlage != bi.schema(self.wurzel):
-                daten = bi.bibliothek_lesen(self.wurzel)
-                daten["ordnerschema"] = vorlage
-                bi.bibliothek_schreiben(self.wurzel, daten)
+                try:
+                    bi.bibliothek_aendern(self.wurzel, lambda d: d.update(ordnerschema=vorlage))
+                except OSError as e:
+                    fehler.append((bi.DATEI, str(e)))
         finally:
             QApplication.restoreOverrideCursor()
         text = ngettext("{n} book renamed.", "{n} books renamed.", len(erledigt)).format(n=len(erledigt))
         if fehler:
-            text += " " + ngettext("{n} failed: {liste}", "{n} failed: {liste}", len(fehler)).format(
-                n=len(fehler), liste="; ".join(f"{a} ({t})" for a, t in fehler[:3]))
+            text += " " + self.app.umbenennen_fehler(_("Rename by folder scheme"), fehler)
         if erledigt:
+            self.app.auf_reader_geschrieben()
             text += " " + _("Undo: Edit > Undo last renaming.")
             self.app.nach_vom_reader = text            # Meldung nach dem Einlesen (wie nach „Vom E-Reader“)
             self.app.laden(self.wurzel)

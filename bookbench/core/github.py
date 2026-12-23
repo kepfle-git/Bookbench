@@ -13,6 +13,7 @@ api.github.com, nie an Downloads. raw/codeload zählen nicht gegen das API-Konti
   blob_sha(daten)                           Git-Prüfsumme einer Datei (wie im Baum von /git/trees)
 """
 import hashlib
+import http.client
 import json
 import re
 import time
@@ -37,6 +38,16 @@ class GitHubFehler(Exception):
 
     def kontingent(self):
         return bool(self.bis)
+
+
+def quote(text):
+    """Text für eine URL (Leerzeichen, #, Umlaute …; „/“ bleibt)."""
+    return urllib.parse.quote(text, safe="/")
+
+
+def roh_url(repo, ref, pfad):
+    """Adresse einer Datei auf raw.githubusercontent.com (Patches heißen auch „2-my patch.lua“)."""
+    return f"{RAW}/{quote(repo)}/{quote(ref)}/{quote(pfad)}"
 
 
 def _api(url):
@@ -78,7 +89,7 @@ def json_holen(pfad, token="", accept="application/vnd.github+json"):
     try:
         with urllib.request.urlopen(_anfrage(url, token, accept), timeout=ZEITLIMIT) as r:
             return json.loads(r.read().decode("utf-8"))
-    except (urllib.error.URLError, OSError, ValueError) as e:
+    except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
         raise _fehler(e, url) from e
 
 
@@ -86,7 +97,7 @@ def datei_holen(url, token=""):
     try:
         with urllib.request.urlopen(_anfrage(url, token, "application/octet-stream"), timeout=ZEITLIMIT) as r:
             return r.read()
-    except (urllib.error.URLError, OSError) as e:
+    except (urllib.error.URLError, http.client.HTTPException, OSError) as e:     # HTTPException: ungültige Adresse
         raise _fehler(e, url) from e
 
 

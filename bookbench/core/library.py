@@ -2,11 +2,12 @@
 """
 library.py - Datenschicht von Bookbench (ohne Oberfläche).
 
-  Buch            ein EPUB/KEPUB: Metadaten, Inhaltsverzeichnis, Kapitelvorschläge
+  Buch            ein EPUB/KEPUB (seit 3.2-beta1 auch PDF, core/pdf_book: Metadaten über ein „virtuelles OPF“,
+                  kein Inhaltsverzeichnis): Metadaten, Inhaltsverzeichnis, Kapitelvorschläge
                   (aus tocfix), Klappentext; dazu die Änderungen in zwei Stufen:
                   entwurf  = in der Tabelle geändert, noch nicht übernommen (rot)
                   neu      = übernommen, noch nicht gespeichert (gelb)
-  buecher_finden  alle .epub/.kepub unter einem Ordner (ohne den Sicherungsordner)
+  buecher_finden  alle .epub/.kepub/.pdf unter einem Ordner (ohne den Sicherungsordner)
   buch_laden      liest ein Buch; Entscheidungen aus tocfix_entscheidungen.json gelten
   speichern       schreibt die übernommenen Änderungen, vorher Sicherung
   cover_lesen     Titelbild als Bytes (EPUB3, EPUB2, Dateiname, guide)
@@ -18,6 +19,7 @@ Die Logik selbst steckt in tocreport.py, tocfix.py und blurbs.py; früher waren 
 Kommandozeilenwerkzeuge (bis 0.19), daher teilen sie sich mit der Oberfläche die
 Entscheidungsdatei und den Klappentext-Zwischenspeicher.
 """
+import hashlib
 import html
 import json
 import os
@@ -30,7 +32,9 @@ from pathlib import Path
 
 from bookbench.core import blurbs
 from bookbench.core import covers as kc
+from bookbench.core import files
 from bookbench.core import metadata
+from bookbench.core import pdf_book
 from bookbench.core import toc_fix as tocfix
 from bookbench.core import toc_report as tocreport
 from bookbench import i18n as ks
@@ -63,12 +67,13 @@ def buecher_finden(ordner, ausnehmen=()):
     wurzel = Path(ordner)
     aus = [Path(a).resolve() for a in ausnehmen if a]
     gefunden = set()
-    for muster in ("*.epub", "*.kepub"):
-        for f in wurzel.rglob(muster):
+    for ordner_, __, dateien in os.walk(wurzel):          # Endung ohne Groß/klein: Buch.EPUB zählt auch unter Linux
+        for name in dateien:
+            if not name.lower().endswith((".epub", ".kepub", ".pdf")) or name.startswith("._"):
+                continue
+            f = Path(ordner_, name)
             r = f.resolve()
             if any(a == r or a in r.parents for a in aus):
-                continue
-            if f.name.endswith((".orig", ".tmp")):
                 continue
             gefunden.add(f)
     return sorted(gefunden, key=lambda p: str(p).casefold())
@@ -76,17 +81,13 @@ def buecher_finden(ordner, ausnehmen=()):
 
 def json_laden(pfad):
     try:
-        return json.loads(Path(pfad).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        return files.json_lesen(pfad)
+    except OSError:
         return {}
 
 
 def json_speichern(pfad, daten):
-    pfad = Path(pfad)
-    pfad.parent.mkdir(parents=True, exist_ok=True)
-    tmp = pfad.with_name(pfad.name + ".tmp")
-    tmp.write_text(json.dumps(daten, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
-    tmp.replace(pfad)
+    files.json_schreiben(pfad, daten)
 
 
 # ---------------------------------------------------------------- Text
@@ -162,6 +163,11 @@ class Buch:
         self.gespeichert = False         # seit dem Öffnen gespeichert
         self.fehler = ""
 
+    @property
+    def pdf(self):
+        """PDF statt EPUB (seit 3.2-beta1): kein Inhaltsverzeichnis, Metadaten über core/pdf_book."""
+        return pdf_book.ist_pdf(self.pfad)
+
     # Bezeichnung für Listen
     @property
     def name(self):
@@ -203,6 +209,8 @@ class Buch:
         return self._ohne_namen()[1]
 
     def kapitel_zustand(self):
+        if self.pdf:
+            return "PDF"
         if not self.zeilen:
             return _("no table of contents")
         if self.uebersprungen:
@@ -411,7 +419,7 @@ def cover_bild_pfad(z, opf, opf_pfad):
         return None
     namen = set(z.namelist())
     if p.lower().endswith((".xhtml", ".html", ".htm")) and p in namen:   # Titelseite: erstes Bild darin
-        seite = z.read(p).decode("utf-8", "replace")
+        seite = tocfix.dekodieren(z.read(p))
         m = re.search(r"""<(?:img|image)\b[^>]*?(?:src|xlink:href|href)\s*=\s*["']([^"']+)""", seite)
         if not m:
             return None
@@ -432,6 +440,8 @@ def cover_laden(pfad):
 
 def cover_lesen(pfad):
     """Bytes des Titelbilds oder None (auch bei kaputten Dateien)."""
+    if pdf_book.ist_pdf(pfad):
+        return pdf_book.cover_lesen(pfad)
     return cover_laden(pfad)[1]
 
 
@@ -594,6 +604,8 @@ def buch_laden(pfad, max_sub=1, caps=False, entscheidungen=None, zwischenspeiche
 def _buch_roh(pfad, max_sub):
     """Liest ein Buch ohne die Kapitel-Entscheidungen (so landet es im Zwischenspeicher)."""
     b = Buch(pfad)
+    if pdf_book.ist_pdf(pfad):
+        return _pdf_roh(b)
     try:
         with zipfile.ZipFile(pfad) as z:
             b.opf_pfad, opf = blurbs.read_opf(z)
@@ -624,7 +636,7 @@ def _buch_roh(pfad, max_sub):
             eintraege = []
             for art, p in tocs:
                 if p in namen:
-                    b.quellen[p] = (art, z.read(p).decode("utf-8-sig", "replace"))
+                    b.quellen[p] = (art, tocfix.dekodieren(z.read(p)))
                     eintraege += tocfix.entries_of(art, b.quellen[p][1], posixpath.dirname(p))
             neu, items, b.uebersprungen = tocfix.analyse_book(z, eintraege, b.titel, max_sub)
             try:                                          # EPUB-Prüfung (Marke "epub"); Fehler darin nie fatal
@@ -650,6 +662,51 @@ def _buch_roh(pfad, max_sub):
     except Exception as e:                                # kaputte Datei: anzeigen statt abbrechen
         b.fehler = _("not readable ({fehler})").format(fehler=e)
     return b
+
+
+def _pdf_roh(b):
+    """PDF (seit 3.2-beta1): dieselben Felder wie beim EPUB aus dem virtuellen OPF (core/pdf_book)."""
+    try:
+        opf, info = pdf_book.opf_lesen(b.pfad)
+        b.opf_pfad = ""
+        b.titel, b.autor, __, __ = blurbs.book_info(opf)
+        b.verlag, b.isbn, b.sprache = blurbs.book_extra(opf)
+        b.titel = b.titel or b.pfad.stem
+        b.reihe, b.nummer = tocreport.reihe_aus_opf(opf)
+        b.reihe_datei = (b.reihe, b.nummer)
+        b.meta = metadata.lesen(opf)
+        b.meta_defs = metadata.definitionen(opf)
+        b.meta_koreader = _koreader_ohne_eigene(b.pfad, b.meta)
+        b.uuid = opf_uuid(opf)
+        if b.nummer.endswith(".0"):
+            b.nummer = b.nummer[:-2]
+        b.klappentext = opf_beschreibung(opf)
+        b.klappentext_quelle = b.klappentext_quelle_datei = blurbs.source_aus(opf) if b.klappentext else ""
+        eigen = pdf_book.eigenes_cover(b.pfad)
+        if eigen is not None:
+            daten = eigen.read_bytes()
+            ci = kc.bild_info(daten)
+            b.cover_datei = f"{eigen.parent.name}/{eigen.name}"
+            b.cover_info = (ci[0], ci[1], ci[2], len(daten)) if ci else (0, 0, "?", len(daten))
+        else:                                             # Seite 1 ist das Cover (Größe wie gerendert, 800 breit)
+            bw, bh = info.get("groesse") or (0, 0)
+            b.cover_datei = ""
+            b.cover_info = (800, round(800 * bh / bw) if bw else 0, "pdf", 0)
+        b.seiten = info.get("seiten", 0)
+        b.verschluesselt = info.get("verschluesselt", False)
+        b.ebenen_sperre = N_("PDF: no editable table of contents")
+    except Exception as e:                                # kaputte Datei: anzeigen statt abbrechen
+        b.fehler = _("not readable ({fehler})").format(fehler=e)
+    return b
+
+
+def _koreader_ohne_eigene(pfad, meta):
+    """In KOReader geänderte Buchinfos eines PDFs - ohne Reihe/Nummer, die Bookbench selbst dort einträgt."""
+    w = metadata.koreader_werte(pfad)
+    for f in ("reihe", "nummer"):
+        if f in w and metadata.gleich(f, w[f], meta.get(f, "")):
+            w.pop(f)
+    return w
 
 
 def _entscheidungen_anwenden(b, caps, entscheidungen):
@@ -686,23 +743,44 @@ def entscheidungen_merken(buch, entscheidungen):
 
 
 # ---------------------------------------------------------------- Speichern
-def sicherung_anlegen(pfad, ordner, anzahl):
-    """<Ordner>/<Name>_JJJJMMTT_HHMMSS<Endung>; nur die neuesten `anzahl` je Datei bleiben.
+def sicherung_anlegen(pfad, ordner, anzahl, name=None, herkunft=None):
+    """<Ordner>/<Name>_JJJJMMTT_HHMMSS_<Kennung><Endung>; nur die neuesten `anzahl` je Datei bleiben.
     Endung bleibt erhalten, aber der Ordner sollte nicht auf dem Kobo liegen
-    (sonst zeigt KOReader die Sicherungen als Bücher)."""
-    ordner = Path(ordner)
+    (sonst zeigt KOReader die Sicherungen als Bücher).
+    Kennung (seit 3.2-beta4): 6 Zeichen aus dem Pfad der Datei. Ohne sie galten gleichnamige Dateien aus
+    verschiedenen Ordnern als dieselbe - sie überschrieben sich (gleiche Sekunde) und verdrängten sich aus den
+    letzten `anzahl`. Ältere Sicherungen ohne Kennung bleiben unangetastet.
+    name: anderer Name für die Sicherung; herkunft: Pfad für die Kennung, wenn pfad nur eine Arbeitskopie ist."""
+    pfad, ordner = Path(pfad), Path(ordner)
     ordner.mkdir(parents=True, exist_ok=True)
-    name = pfad.name
+    name = name or pfad.name
+    kennung = hashlib.sha1(os.path.abspath(herkunft or pfad).encode("utf-8", "surrogateescape")).hexdigest()[:6]
     stamm, endung = (name[:-len(".kepub.epub")], ".kepub.epub") if name.endswith(".kepub.epub") \
-        else (pfad.stem, pfad.suffix)
-    ziel = ordner / f"{stamm}_{time.strftime('%Y%m%d_%H%M%S')}{endung}"
-    shutil.copy2(pfad, ziel)
-    alte = sorted(ordner.glob(f"{glob_escape(stamm)}_????????_??????{endung}"))
+        else (Path(name).stem, Path(name).suffix)
+    vorne = f"{stamm}_{time.strftime('%Y%m%d_%H%M%S')}_{kennung}"
+    ziel, i = ordner / (vorne + endung), 1
+    while ziel.exists():                                  # dieselbe Datei zweimal in einer Sekunde
+        i += 1
+        ziel = ordner / f"{vorne}-{i}{endung}"
+    files.kopieren(pfad, ziel)
+    alte = sorted(ordner.glob(f"{glob_escape(stamm)}_????????_??????_{kennung}*{glob_escape(endung)}"),
+                  key=lambda p: p.name[:len(p.name) - len(endung)])
     for a in alte[:-anzahl] if anzahl > 0 else []:
         try:
             a.unlink()
         except OSError:
             pass
+    return ziel
+
+
+def sicherung_buch(pfad, ordner, anzahl, buch=True):
+    """Buch sichern, bei einem PDF auch seine Metadaten daneben (custom_metadata.lua, eigenes Cover), seit
+    3.2-beta4 unter „<Buch>.custom_metadata…“. buch=False: nur diese. Rückgabe: Sicherung des Buchs oder None."""
+    pfad = Path(pfad)
+    ziel = sicherung_anlegen(pfad, ordner, anzahl) if buch else None
+    if pdf_book.ist_pdf(pfad):
+        for q in pdf_book.buchdaten(pfad):
+            sicherung_anlegen(q, ordner, anzahl, name=f"{pfad.stem}.{q.name}")
     return ziel
 
 
@@ -712,6 +790,8 @@ def glob_escape(s):
 
 def speichern(buch, sicherungsordner, anzahl=5):
     """Übernommene Änderungen (buch.neu, buch.klappentext_neu) ins EPUB schreiben."""
+    if buch.pdf:
+        return _pdf_speichern(buch, sicherungsordner, anzahl)
     geaendert = {}
     if buch.neu or buch.tiefen_neu is not None:
         if buch.tiefen_neu is not None and buch.ebenen_sperre:
@@ -745,18 +825,7 @@ def speichern(buch, sicherungsordner, anzahl=5):
     if buch.klappentext_neu is not None or buch.reihe_neu is not None or buch.meta_neu is not None:
         with zipfile.ZipFile(buch.pfad) as z:
             opf_pfad, opf = blurbs.read_opf(z)
-        neu_opf = geaendert.get(opf_pfad, opf)
-        if buch.klappentext_neu is not None:
-            neu_opf = blurbs.with_description(neu_opf, buch.klappentext_neu, buch.klappentext_quelle) \
-                if buch.klappentext_neu.strip() else blurbs.with_source(
-                    re.sub(r"<dc:description\b[^>]*/>|<dc:description\b[^>]*>.*?</dc:description>\s*", "", neu_opf,
-                           flags=re.S), "")
-        if neu_opf is not None and buch.reihe_neu is not None:
-            neu_opf = opf_mit_reihe(neu_opf, *buch.reihe_neu)
-        if neu_opf is not None and buch.meta_neu is not None:
-            defs = metadata.calibre_definitionen(buch.calibre)
-            defs.update(buch.meta_defs_import)
-            neu_opf = metadata.schreiben(neu_opf, buch.meta, buch.meta_neu, defs)
+        neu_opf = _opf_mit_aenderungen(buch, geaendert.get(opf_pfad, opf))
         if neu_opf is None:
             raise ValueError(_("the metadata file has an unusual format"))
         geaendert[opf_pfad] = neu_opf
@@ -767,4 +836,37 @@ def speichern(buch, sicherungsordner, anzahl=5):
     tmp = buch.pfad.with_name(buch.pfad.name + ".tmp")
     tocfix.write_copy(buch.pfad, tmp, geaendert)
     os.replace(tmp, buch.pfad)
+    return sicherung
+
+
+def _opf_mit_aenderungen(buch, opf):
+    """Klappentext, Reihe und Metadaten aus buch.*_neu in ein OPF (None bei ungewöhnlichem Aufbau)."""
+    neu_opf = opf
+    if buch.klappentext_neu is not None:
+        neu_opf = blurbs.with_description(neu_opf, buch.klappentext_neu, buch.klappentext_quelle) \
+            if buch.klappentext_neu.strip() else blurbs.with_source(
+                re.sub(r"<dc:description\b[^>]*/>|<dc:description\b[^>]*>.*?</dc:description>\s*", "", neu_opf,
+                       flags=re.S), "")
+    if neu_opf is not None and buch.reihe_neu is not None:
+        neu_opf = opf_mit_reihe(neu_opf, *buch.reihe_neu)
+    if neu_opf is not None and buch.meta_neu is not None:
+        defs = metadata.calibre_definitionen(buch.calibre)
+        defs.update(buch.meta_defs_import)
+        neu_opf = metadata.schreiben(neu_opf, buch.meta, buch.meta_neu, defs)
+    return neu_opf
+
+
+def _pdf_speichern(buch, sicherungsordner, anzahl):
+    """PDF (seit 3.2-beta1): virtuelles OPF ändern, dann aufteilen (core/pdf_book). Kapitel gibt es nicht."""
+    if buch.neu or buch.tiefen_neu is not None:
+        raise ValueError(_("a PDF has no editable table of contents"))
+    if buch.klappentext_neu is None and buch.reihe_neu is None and buch.meta_neu is None and buch.cover_neu is None:
+        return None
+    opf, __ = pdf_book.opf_lesen(buch.pfad)
+    neu_opf = _opf_mit_aenderungen(buch, opf)
+    if neu_opf is None:
+        raise ValueError(_("the metadata file has an unusual format"))
+    sicherung = sicherung_buch(buch.pfad, sicherungsordner, anzahl,
+                               buch=pdf_book.pdf_aendert_sich(buch.pfad, neu_opf))
+    pdf_book.speichern(buch.pfad, neu_opf, buch.cover_neu)
     return sicherung

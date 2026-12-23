@@ -225,7 +225,7 @@ def liesmich(e, pruefer):
 
 def roh(e, pfad, pruefer):
     ref, __ = pruefer.stand_fuer(e.repo)
-    return gh.datei_holen(f"{gh.RAW}/{e.repo}/{ref}/{pfad}")
+    return gh.datei_holen(gh.roh_url(e.repo, ref, pfad))
 
 
 def hinweise(e, pfad, text, ko):

@@ -20,6 +20,7 @@ EINZUG = 22
 class Werte:
     def __init__(self):
         self.felder = {}
+        self.widgets = {}                     # Schlüssel -> Eingabe-Widget (Markierung „neu“, seit 3.1-beta1)
 
     def eintragen(self, schl, lesen, schreiben):
         self.felder[schl] = (lesen, schreiben)
@@ -131,6 +132,7 @@ class Formular(QWidget):
         cb = QCheckBox(text)
         cb.setChecked(bool(wert))
         self.werte.eintragen(schl, cb.isChecked, lambda w: cb.setChecked(bool(w)))
+        self.werte.widgets[schl] = cb
         self._rein(cb)
         if hinweis:
             self.hinweis(hinweis)
@@ -152,6 +154,7 @@ class Formular(QWidget):
         else:
             h.addStretch(1)
         self.werte.eintragen(schl, lambda: f.text().strip(), lambda w: f.setText(str(w or "")))
+        self.werte.widgets[schl] = f
         if hinweis:
             self.hinweis(hinweis)
         return f
@@ -173,6 +176,7 @@ class Formular(QWidget):
             sp.setValue(int(wert or 0))
             self.werte.eintragen(schl, sp.value, lambda w: sp.setValue(int(w or 0)))
         sp.setMinimumWidth(90)
+        self.werte.widgets[schl] = sp
         h.addWidget(sp)
         h.addStretch(1)
         if hinweis:
@@ -200,6 +204,8 @@ class Formular(QWidget):
             if neu in knoepfe:
                 knoepfe[neu].setChecked(True)
         self.werte.eintragen(schl, lesen, schreiben)
+        if knoepfe:
+            self.werte.widgets[schl] = next(iter(knoepfe.values()))
         if hinweis:
             self.hinweis(hinweis)
         gruppe.knoepfe = knoepfe

@@ -56,6 +56,7 @@ def _kurz(k):
 
 class EReaderBereich(AbgleichTeil, Bereich):
     kennung = "kobo"
+    einstellungen_seite = "kobo"                 # Zahnrad in der Werkzeugleiste (3.1-beta1)
     titel = N_("E-reader")
     symbol = "kobo"
 
@@ -548,8 +549,15 @@ class EReaderBereich(AbgleichTeil, Bereich):
         anzahl = int(self.app.e["kobo_sicherungen_anzahl"])
 
         def arbeit():
-            p = kg.sichern(wurzel, ziel, teile, info, anzahl)
-            return _("Backed up: {name} ({groesse}).").format(name=p.name, groesse=kg.groesse_text(p.stat().st_size))
+            fehler = []
+            p = kg.sichern(wurzel, ziel, teile, info, anzahl, fehler=fehler)
+            text = _("Backed up: {name} ({groesse}).").format(name=p.name, groesse=kg.groesse_text(p.stat().st_size))
+            if fehler:                                  # seit 3.2-beta4: nicht mehr als Erfolg melden
+                kurz = _("The backup is incomplete: some of the e-reader could not be read.")
+                details = "\n".join(fehler)
+                threads.im_hauptthread(lambda: dialogs.warnung(self.app, _("Back up"), kurz, details))
+                text += " " + kurz
+            return text
         self.app.hintergrund(_("Back up"), arbeit, nachher=self.anzeigen)
 
     def zurueckspielen(self):
@@ -591,9 +599,19 @@ class EReaderBereich(AbgleichTeil, Bereich):
 
         def arbeit():
             if vorhanden:
-                # +1: die gerade angelegte Sicherung darf die zurückgespielte nicht verdrängen
-                kg.sichern(wurzel, ziel, vorhanden, info, anzahl + 1, anlass="vor_zurueckspielen")
-            n = kg.zurueckspielen(pfad, wurzel, teile)
+                try:
+                    kg.sichern(wurzel, ziel, vorhanden, info, anzahl, anlass="vor_zurueckspielen", behalten=[pfad])
+                except OSError as ex:                   # ohne Sicherung des jetzigen Stands nichts überschreiben
+                    text = _("Nothing was restored, because the current state could not be backed up first: "
+                             "{fehler}").format(fehler=ex)
+                    threads.im_hauptthread(lambda: dialogs.fehler(self.app, _("Restore"), text))
+                    return text
+            try:
+                n = kg.zurueckspielen(pfad, wurzel, teile)
+            except OSError as ex:                       # seit 3.2-beta4: nicht nur in der Statuszeile
+                text = str(ex)
+                threads.im_hauptthread(lambda: dialogs.fehler(self.app, _("Restore"), text))
+                return text
             return ngettext("{n} file restored. KOReader reads it at the next start (after ejecting).",
                             "{n} files restored. KOReader reads them at the next start (after ejecting).", n).format(n=n)
         self.geschrieben = True
@@ -656,7 +674,16 @@ class EReaderBereich(AbgleichTeil, Bereich):
         ziele = [quellen[n] for n in sorted(sel)]
 
         def arbeit():
-            n = sum(kg.woerterbuch_kopieren(q, wurzel) for q in ziele)
+            n, fehler = 0, []
+            for q in ziele:
+                try:
+                    n += kg.woerterbuch_kopieren(q, wurzel)
+                except OSError as ex:                   # seit 3.2-beta4: Fenster, die übrigen laufen weiter
+                    fehler.append(str(ex))
+            if fehler:
+                details = "\n".join(fehler)
+                threads.im_hauptthread(lambda: dialogs.fehler(self.app, _("Copying dictionary"), details))
+                return fehler[0]
             return (ngettext("Dictionary copied: {namen} ({n} file).", "Dictionary copied: {namen} ({n} files).", n)
                     .format(namen=", ".join(q.name for q in ziele), n=n) + " " +
                     _("In KOReader it appears under the dictionary settings after a restart."))

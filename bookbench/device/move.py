@@ -17,8 +17,9 @@ USB um, während KOReader nicht läuft, und muss das deshalb selbst tun:
   <ko>/settings/bookinfo_cache.sqlite3           CoverBrowser/Bookshelf: Cover-Zwischenspeicher (directory, filename)
 
 Nicht nötig: die Lesestatistik (statistics.sqlite3 kennt Bücher über die Prüfsumme), <ko>/hashdocsettings (über
-die Prüfsumme). Jede geänderte Datei kommt vorher in den Sicherungsordner. Fehler bei einem Verweis brechen nichts
-ab (das Buch ist dann trotzdem verschoben; KOReader findet seine .sdr ja daneben).
+die Prüfsumme). Jede geänderte Datei kommt vorher in den Sicherungsordner; geht die Sicherung nicht, bleibt die Datei
+unverändert (seit 3.2-beta4). Fehler bei einem Verweis brechen nichts ab (das Buch ist dann trotzdem verschoben;
+KOReader findet seine .sdr ja daneben), stehen aber seit 3.2-beta4 als Teilfehler unter fehler (Kennung VERWEIS).
 
   verschieben(wurzel, paare, sicherungsordner, anzahl, ordner=None)   (erledigt, fehler); paare relativ zur Wurzel
   verweise_umhaengen(wurzel, paare, sicherung=None)                   nur die Verweise ({alt: neu} relativ)
@@ -31,10 +32,12 @@ import sqlite3
 import time
 from pathlib import Path
 
-from bookbench.core import lua_data
+from bookbench.core import files, lua_data, sidecar
 from bookbench.device import device as kg
+from bookbench.i18n import _
 
 LOG = "bookbench_rename.json"            # im Ordner settings von KOReader: letztes Umbenennen (Rückgängig)
+VERWEIS = "KOReader"                     # Kennung in fehler für Teilfehler ohne eigenes Buch (seit 3.2-beta4)
 
 
 def _ko(wurzel):
@@ -51,45 +54,66 @@ def _abs(wurzel, rel):
     return f"{laufwerk(wurzel)}/{rel}"
 
 
-def _sdr_name(rel):
-    name = Path(rel).name
-    return name.rpartition(".")[0] + ".sdr"
-
-
 # ------------------------------------------------------------------------------- Verweise
 def _docsettings(wurzel, paare):
-    """Buchdaten im zentralen Ordner <ko>/docsettings/<voller Pfad ohne / vorne>/<Name>.sdr mitnehmen."""
+    """Buchdaten im zentralen Ordner <ko>/docsettings/<voller Pfad ohne / vorne>/<Name>.sdr mitnehmen. Wie beim Buch
+    über Zwischennamen (Tausch A ↔ B), und nur die Dateien dieses Formats, wenn zwei sich den Ordner teilen (seit
+    3.2-beta4, core/sidecar)."""
     basis = _ko(wurzel) / "docsettings"
     if not basis.is_dir():
-        return
-    for alt, neu in paare.items():
-        q = basis / _abs(wurzel, alt).lstrip("/")
-        q = q.with_name(_sdr_name(alt))
-        if q.is_dir():
-            z = (basis / _abs(wurzel, neu).lstrip("/")).with_name(_sdr_name(neu))
-            if z.exists():
-                continue
+        return False
+    marke = f".bookbench-umbenennen-{os.getpid()}-{int(time.time())}"
+    haengt, unterwegs = [], []
+    for i, (alt, neu) in enumerate(paare.items()):
+        q = sidecar.ordner(basis / _abs(wurzel, alt).lstrip("/"))
+        if not q.is_dir():
+            continue
+        namen = sidecar.eigene(q, alt, sidecar.geschwister(Path(wurzel) / alt))
+        z = sidecar.ordner(basis / _abs(wurzel, neu).lstrip("/"))
+        t = q.with_name(f"{marke}-{i}.sdr")
+        try:
+            if namen and sidecar.verschieben(q, t, namen):
+                unterwegs.append((q, t, z))
+        except OSError as e:
+            haengt.append(f"{q.name}: {e}")
+    bewegt = False
+    for q, t, z in unterwegs:
+        try:
+            z.parent.mkdir(parents=True, exist_ok=True)
+            sidecar.verschieben(t, z)
+            bewegt = True
+        except OSError as e:
             try:
-                z.parent.mkdir(parents=True, exist_ok=True)
-                os.replace(q, z)
-            except OSError:
-                pass
+                sidecar.verschieben(t, q)
+                haengt.append(f"{q.name}: {e}")
+            except OSError:                            # am alten Platz liegt schon ein anderes: Lage nennen
+                haengt.append(f"{q.name}: {e} ({t.relative_to(basis).as_posix()})")
+    if haengt:                                         # seit 3.2-beta4 gemeldet statt verschluckt
+        raise OSError("; ".join(haengt))
+    return bewegt
 
 
 def _lua_datei_umhaengen(datei, umhaengen, sicherung):
     """Eine Lua-Datei lesen, umhängen(daten) -> geändert?, dann zurückschreiben (nur wenn geändert)."""
     if not datei.is_file():
         return False
-    try:
-        daten = lua_data.datei_lesen(datei)
-    except Exception:
-        return False
+    daten = _lesen(datei)
     if not umhaengen(daten):
         return False
     if sicherung:
         sicherung(datei)
-    datei.write_text("return " + lua_data.schreiben(daten) + "\n", encoding="utf-8")
+    files.text_schreiben(datei, "return " + lua_data.schreiben(daten) + "\n")
     return True
+
+
+def _lesen(datei):
+    """Lua-Datei lesen; beschädigt → OSError (seit 3.2-beta4 gemeldet, vorher galt der Verweis still als erledigt)."""
+    try:
+        return lua_data.datei_lesen(datei)
+    except (OSError, ValueError) as e:
+        if isinstance(e, ValueError) and not datei.read_bytes().strip(b"\0 \r\n\t"):
+            return {}
+        raise OSError(_("{datei} could not be read: {fehler}").format(datei=datei.name, fehler=e)) from e
 
 
 def _verlauf(wurzel, abs_paare, sicherung):
@@ -109,10 +133,8 @@ def _einstellungen(wurzel, abs_paare, sicherung):
     datei = _ko(wurzel) / "settings.reader.lua"
     if not datei.is_file():
         return False
-    try:
-        alt = lua_data.datei_lesen(datei).get("lastfile")
-    except Exception:
-        return False
+    daten = _lesen(datei)
+    alt = daten.get("lastfile") if isinstance(daten, dict) else None
     if alt not in abs_paare:
         return False
     if sicherung:
@@ -124,10 +146,7 @@ def _einstellungen(wurzel, abs_paare, sicherung):
 def _sammlungen(wurzel, paare, sicherung):
     """collection.lua und bookbench_stories.lua über core/book_collections lesen, umhängen, schreiben."""
     from bookbench.core import book_collections as kbc
-    try:
-        liste = kbc.lua_lesen(wurzel)
-    except Exception:
-        return False
+    liste = kbc.lua_lesen(wurzel)
     namen = []
     for s in liste:
         for e in s["eintraege"]:
@@ -146,10 +165,7 @@ def _bookshelf(wurzel, abs_paare, sicherung):
     ordner = _ko(wurzel) / "settings" / "bookshelf"
     links = ordner / "hardcover_links.lua"
     if links.is_file():
-        try:
-            daten = lua_data.datei_lesen(links)
-        except Exception:
-            daten = None
+        daten = _lesen(links)
         if isinstance(daten, dict):
             setzen = {abs_paare[k]: v for k, v in daten.items() if k in abs_paare and abs_paare[k] not in daten}
             if setzen:
@@ -198,10 +214,7 @@ def regale_umhaengen(tabs, abs_paare):
 def _regal_haltungen(datei, abs_paare, sicherung):
     if not datei.is_file():
         return False
-    try:
-        daten = lua_data.datei_lesen(datei)
-    except Exception:
-        return False
+    daten = _lesen(datei)
     if not isinstance(daten, dict):
         return False
     neu = regale_umhaengen(daten.get("tabs"), abs_paare)
@@ -222,27 +235,37 @@ def _sqlite(datei, sicherung, befehle, abs_paare):
     geaendert = 0
     try:
         con = sqlite3.connect(str(datei), timeout=2)
-        tabellen = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        con.close()
-    except sqlite3.Error:
-        return False
+        try:
+            tabellen = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        finally:
+            con.close()                              # sonst ließe sich der Reader unter Windows nicht auswerfen
+    except sqlite3.Error as e:
+        raise OSError(_("{datei} could not be read: {fehler}").format(datei=datei.name, fehler=e)) from e
     brauchbar = [(sql, w) for t, sql, w in befehle if t in tabellen]
     if not brauchbar:
         return False
     if sicherung:
         sicherung(datei)
     try:
+        schritte = list(abs_paare.items())
+        if set(abs_paare) & set(abs_paare.values()):     # Tausch, Nachrücken: sonst zöge A → B, B → C beide nach C
+            schritte = [(a, a + ".bookbench-tmp") for a in abs_paare] + [(a + ".bookbench-tmp", n) for a, n in schritte]
         con = sqlite3.connect(str(datei), timeout=2)
-        with con:
-            for alt, neu in abs_paare.items():
-                for sql, werte in brauchbar:
-                    try:
-                        geaendert += con.execute(sql, werte(alt, neu)).rowcount
-                    except sqlite3.Error:
-                        pass
-        con.close()
-    except sqlite3.Error:
-        pass
+        grund = None
+        try:
+            with con:
+                for alt, neu in schritte:
+                    for sql, werte in brauchbar:
+                        try:
+                            geaendert += con.execute(sql, werte(alt, neu)).rowcount
+                        except sqlite3.Error as e:         # eine Tabelle sieht anders aus: die übrigen trotzdem
+                            grund = grund or e
+        finally:
+            con.close()
+        if grund:
+            raise grund
+    except sqlite3.Error as e:
+        raise OSError(_("{datei} could not be changed: {fehler}").format(datei=datei.name, fehler=e)) from e
     return geaendert > 0
 
 
@@ -252,11 +275,16 @@ def _coverbrowser(wurzel, abs_paare, sicherung):
         return ordner + "/", name                 # BookInfoManager speichert directory mit / am Ende
     befehle = [("bookinfo", "UPDATE OR IGNORE bookinfo SET directory = ?, filename = ? "
                 "WHERE directory = ? AND filename = ?", lambda a, n: teile(n) + teile(a))]
-    return _sqlite(_ko(wurzel) / "settings" / "bookinfo_cache.sqlite3", None, befehle, abs_paare)   # nur Zwischenspeicher
+    try:
+        return _sqlite(_ko(wurzel) / "settings" / "bookinfo_cache.sqlite3", None, befehle, abs_paare)
+    except OSError:                                  # nur Zwischenspeicher: KOReader baut ihn neu auf
+        return False
 
 
-def verweise_umhaengen(wurzel, paare, sicherung=None):
-    """KOReader-Verweise für {alt: neu} (relativ zur Wurzel) nachziehen. Rückgabe: Liste der geänderten Teile."""
+def verweise_umhaengen(wurzel, paare, sicherung=None, probleme=None):
+    """KOReader-Verweise für {alt: neu} (relativ zur Wurzel) nachziehen. Rückgabe: Liste der geänderten Teile.
+    probleme (Liste, seit 3.2-beta4): bekommt (Teil, Text) für jeden Verweis, der nicht nachgezogen wurde - z. B.
+    weil seine Sicherung scheiterte (sicherung wirft dann; die Datei bleibt unverändert)."""
     if not paare:
         return []
     abs_paare = {_abs(wurzel, a): _abs(wurzel, n) for a, n in paare.items()}
@@ -270,8 +298,9 @@ def verweise_umhaengen(wurzel, paare, sicherung=None):
         try:
             if f():
                 erg.append(name)
-        except Exception:                               # ein Verweis darf das Verschieben nie scheitern lassen
-            pass
+        except Exception as e:                          # ein Verweis darf das Verschieben nie scheitern lassen
+            if probleme is not None:
+                probleme.append((name, str(e) or e.__class__.__name__))
     return erg
 
 
@@ -285,23 +314,26 @@ def verschieben(wurzel, paare, sicherungsordner=None, anzahl=5, ordner=None, mer
     wurzel = Path(wurzel)
 
     def sicherung(p):
+        # seit 3.2-beta4: ohne Sicherung keine Änderung - der Fehler bricht nur diesen Verweis ab (siehe probleme)
         if sicherungsordner:
             try:
                 kd.sicherung_anlegen(p, sicherungsordner, anzahl)
-            except OSError:
-                pass
+            except OSError as e:
+                raise OSError(_("{datei}: backup failed ({fehler}), not changed").format(
+                    datei=Path(p).name, fehler=e)) from e
     erledigt, fehler = kr.dateien_verschieben(wurzel, paare)
     if erledigt:
-        verweise_umhaengen(wurzel, dict(erledigt), sicherung)
+        probleme = []
+        verweise_umhaengen(wurzel, dict(erledigt), sicherung, probleme)
+        fehler += [(VERWEIS, _("KOReader references ({teil}) not updated: {text}").format(teil=teil, text=text))
+                   for teil, text in probleme]
         if merken:
             log = _ko(wurzel) / "settings" / LOG
             try:
-                log.parent.mkdir(parents=True, exist_ok=True)
-                log.write_text(json.dumps({"stand": time.strftime("%Y-%m-%d %H:%M"),
-                                           "paare": [list(x) for x in erledigt]}, ensure_ascii=False, indent=1),
-                               encoding="utf-8")
-            except OSError:
-                pass
+                files.json_schreiben(log, {"stand": time.strftime("%Y-%m-%d %H:%M"),
+                                           "paare": [list(x) for x in erledigt]})
+            except OSError as e:
+                fehler.append((VERWEIS, _("Undo information could not be saved: {fehler}").format(fehler=e)))
     if ordner is not None and Path(ordner).resolve() != wurzel.resolve():
         o = Path(ordner).resolve()
 
@@ -311,7 +343,7 @@ def verschieben(wurzel, paare, sicherungsordner=None, anzahl=5, ordner=None, mer
             except ValueError:
                 return r
         erledigt = [(rel(a), rel(n)) for a, n in erledigt]
-        fehler = [(rel(a), t) for a, t in fehler]
+        fehler = [(a if a == VERWEIS else rel(a), t) for a, t in fehler]
     return erledigt, fehler
 
 

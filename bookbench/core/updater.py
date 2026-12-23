@@ -20,7 +20,9 @@ Quelltext-ZIP der Veröffentlichung (zipball_url); das Release-Repo enthält nur
 
 Installation unter Linux (install.sh): ~/.local/share/bookbench/ mit programm/ (start.py,
 bookbench/ …), venv/ (Python mit den Zusatzpaketen) und installation.json. Getauscht wird nur
-programm/; venv/ und die Einstellungen (~/.config/bookbench) bleiben.
+programm/; venv/ und die Einstellungen (~/.config/bookbench) bleiben. Seit 3.2-beta1 holt linux_einspielen
+danach fehlende Zusatzpakete aus der neuen requirements.txt in die venv (pakete_nachziehen; ohne PySide6,
+das kommt bei install.sh oft vom System); klappt das nicht (offline), läuft Bookbench trotzdem.
 
 Das Release-Repo ist öffentlich und fest eingetragen (REPO); wer aus einem Fork aktualisieren
 will, ändert REPO. Ohne Anmeldung erlaubt GitHub 60 API-Abfragen pro Stunde und Adresse - für eine
@@ -431,21 +433,22 @@ def vorhandene_datei_ok(pfad, name, summen, erwartet=""):
 NUR_IM_REPO = (".github", "packaging", ".gitignore")
 
 
-def linux_einspielen(zip_pfad, programm=None, erwartet=""):
+def linux_einspielen(zip_pfad, programm=None, erwartet="", hinweise=None):
     """Tauscht programm/ gegen den Inhalt des Quelltext-ZIPs (GitHub legt alles in einen
     Ordner <besitzer>-<repo>-<commit>/). Erst wird daneben ausgepackt und geprüft (start.py,
     bookbench/, Version), dann umbenannt: programm -> programm.alt, neu -> programm; zum
     Schluss wird programm.alt gelöscht. Geht unterwegs etwas schief, bleibt das alte stehen.
-    Gibt die eingespielte Version zurück."""
+    Gibt die eingespielte Version zurück. hinweise (Liste, seit 3.2-beta4): Text, wenn Zusatzpakete (PDFs) nicht
+    nachgezogen werden konnten - das Update selbst hat dann trotzdem geklappt."""
     programm = Path(programm or PROGRAMM).resolve()
     if installationsart(programm) != "linux":
         raise UpdateFehler(_("This copy was not installed with install.sh; it is not replaced."))
     neu = programm.with_name(programm.name + ".neu")
     alt = programm.with_name(programm.name + ".alt")
-    for p in (neu, alt):
-        if p.exists():
-            shutil.rmtree(p)
     try:
+        for p in (neu, alt):
+            if p.exists():
+                shutil.rmtree(p)
         neu.mkdir()
         with zipfile.ZipFile(zip_pfad) as z:
             for zi in z.infolist():
@@ -479,15 +482,63 @@ def linux_einspielen(zip_pfad, programm=None, erwartet=""):
     except BaseException:
         shutil.rmtree(neu, ignore_errors=True)
         raise
-    os.replace(programm, alt)
     try:
-        os.replace(neu, programm)
+        os.replace(programm, alt)
+        try:
+            os.replace(neu, programm)
+        except OSError:
+            os.replace(alt, programm)                    # zurück zum alten Stand
+            raise
     except OSError as e:
-        os.replace(alt, programm)                        # zurück zum alten Stand
+        shutil.rmtree(neu, ignore_errors=True)
         raise UpdateFehler(_("Replacing the program failed ({fehler}).").format(fehler=e)) from e
     shutil.rmtree(alt, ignore_errors=True)
     _marke_nachtragen(programm, version)
+    fehler = pakete_nachziehen(programm)[1]
+    if fehler and hinweise is not None:
+        hinweise.append(fehler)
     return version
+
+
+def fehlende_pakete(programm=None, python=None):
+    """Pakete aus requirements.txt (ohne PySide6), die der Python der venv nicht importieren kann."""
+    programm = Path(programm or PROGRAMM)
+    try:
+        zeilen = (programm / "requirements.txt").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    pakete = [z.split("#")[0].strip() for z in zeilen]
+    pakete = [p for p in pakete if p and not p.lower().startswith(("pyside6", "shiboken"))]
+    python = python or (programm.parent / "venv" / "bin" / "python")
+    if not Path(python).exists():
+        return []
+    namen = {"pillow": "PIL", "mwparserfromhell": "mwparserfromhell"}
+    fehlen = []
+    for p in pakete:
+        modul = namen.get(p.lower(), re.split(r"[<>=!~\[ ]", p)[0].replace("-", "_"))
+        try:
+            r = subprocess.run([str(python), "-c", f"import {modul}"], capture_output=True, timeout=60)
+            if r.returncode != 0:
+                fehlen.append(p)
+        except (OSError, subprocess.SubprocessError):
+            return []
+    return fehlen
+
+
+def pakete_nachziehen(programm=None, laufen=subprocess.run):
+    """Fehlende Zusatzpakete in die venv der Linux-Installation (seit 3.2-beta1: pypdf/pypdfium2 für PDFs).
+    Gibt (installiert, fehler) zurück; Fehler (offline, kein pip) halten das Update nicht auf."""
+    programm = Path(programm or PROGRAMM)
+    python = programm.parent / "venv" / "bin" / "python"
+    fehlen = fehlende_pakete(programm, python)
+    if not fehlen:
+        return [], ""
+    try:
+        r = laufen([str(python), "-m", "pip", "install", "--quiet", *fehlen], capture_output=True, text=True,
+                   timeout=900)
+        return (fehlen, "") if r.returncode == 0 else ([], (r.stderr or r.stdout or "").strip()[-500:])
+    except (OSError, subprocess.SubprocessError) as e:
+        return [], str(e)
 
 
 def _marke_nachtragen(programm, version):

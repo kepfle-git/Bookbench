@@ -33,6 +33,20 @@ Pillow (optional, if installed when building)
   License: MIT-CMU (HPND)
   https://github.com/python-pillow/Pillow/blob/main/LICENSE
 
+pypdf (PDF books, since 3.3)
+  License: BSD 3-Clause
+  https://github.com/py-pdf/pypdf/blob/main/LICENSE
+
+mobi (converting Kindle books, since 3.3) - KindleUnpack by Charles M. Hannum, P. Durrant, K. Hendricks,
+  S. Siebert, fandrieu, DiapDealer, nickredding, tkeo and others, packaged by Titusz Pan
+  License: GNU General Public License v3.0
+  https://github.com/iscc/mobi  ·  https://github.com/kevinhendricks/KindleUnpack
+
+pypdfium2 (PDF covers, since 3.3) with PDFium
+  License: Apache License 2.0 or BSD 3-Clause (pypdfium2); PDFium: BSD 3-Clause and Apache 2.0, with the licenses
+  of its third-party parts (FreeType, libjpeg-turbo, OpenJPEG, zlib, lcms2 …) shipped in the package
+  https://github.com/pypdfium2-team/pypdfium2  ·  https://pdfium.googlesource.com/pdfium/
+
 wordfreq (optional)
   Code: Apache License 2.0; word lists: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0),
   compiled by Robyn Speer from several sources (see the project page)

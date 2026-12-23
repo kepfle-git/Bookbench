@@ -17,15 +17,16 @@ Die Bibliothek bekommt einen Ordner .bookbench/ mit library.json (Ordnerschema, 
 Der liegt bewusst IM Bibliotheksordner: zieht der Ordner um oder liegt er in einem Sync-Ordner (Windows
 und Linux), kommt beides mit. Reine Daten (JSON), nichts Ausführbares.
 
-  bibliothek_lesen(wurzel) / bibliothek_schreiben(wurzel, daten)
-  dateien_sammeln(quellen)            .epub/.kepub aus Dateien und Ordnern
+  bibliothek_lesen(wurzel) / bibliothek_schreiben(wurzel, daten) / bibliothek_aendern(wurzel, aendern)
+  dateien_sammeln(quellen, kindle)    .epub/.kepub/.pdf aus Dateien und Ordnern (kindle=True: auch .azw3/.azw/.mobi,
+                                      seit 3.2-beta3 nur beim Hinzufügen - sie werden in planen() umgewandelt,
+                                      core/convert; ihr Original landet beim Ausführen im Ordner „Originale“)
   lesen(pfad)                         Buch nur mit Metadaten (schnell, ohne Inhaltsverzeichnis)
   duplikat(buch, vorhandene)          (Buch, Grund) oder (None, "")
   planen(dateien, vorhandene, wurzel, vorlage)   [Eintrag]
   ausfuehren(eintraege, wurzel, sicherungsordner, anzahl, fortschritt)   (fertig [rel], fehler [(name, text)])
   vom_reader(reader, ziel, fortschritt)          Erstbefüllung: alle Bücher mit gleicher Struktur kopieren
 """
-import json
 import os
 import re
 import shutil
@@ -34,34 +35,48 @@ import zipfile
 from pathlib import Path
 
 from bookbench.core import blurbs
+from bookbench.core import convert as kconv
+from bookbench.core import files
 from bookbench.core import folder_scheme as fs
 from bookbench.core import library as kd
 from bookbench.core import metadata
+from bookbench.core import pdf_book
 from bookbench.core import toc_fix as tocfix
 from bookbench.core import toc_report as tocreport
+from bookbench.i18n import _
 
 ORDNER = ".bookbench"
 DATEI = "library.json"
-ENDUNGEN = (".epub", ".kepub")
+ENDUNGEN = (".epub", ".kepub", ".pdf")              # .pdf seit 3.2-beta2 (Import, Abgleich, Erstbefüllung)
 AKTIONEN = ("neu", "ueberspringen", "ersetzen", "beide")
 
 
 # ------------------------------------------------------------------------------- Bibliotheksordner
-def bibliothek_lesen(wurzel):
-    """Inhalt von .bookbench/library.json ({} ohne)."""
+def bibliothek_lesen(wurzel, streng=False):
+    """Inhalt von .bookbench/library.json ({} ohne). Nur zum Anzeigen; wer danach schreibt, nimmt
+    bibliothek_aendern. streng: OSError, wenn die Datei da, aber nicht lesbar ist (sonst {})."""
     try:
-        d = json.loads((Path(wurzel) / ORDNER / DATEI).read_text(encoding="utf-8"))
-        return d if isinstance(d, dict) else {}
-    except (OSError, ValueError):
+        return files.json_lesen(Path(wurzel) / ORDNER / DATEI, 4 if streng else 2)
+    except OSError as e:
+        if streng:
+            raise OSError(_("{datei} could not be read: {fehler}").format(datei=DATEI, fehler=e)) from e
         return {}
 
 
 def bibliothek_schreiben(wurzel, daten):
-    p = Path(wurzel) / ORDNER
-    p.mkdir(parents=True, exist_ok=True)
-    tmp = p / (DATEI + ".tmp")
-    tmp.write_text(json.dumps(daten, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
-    os.replace(tmp, p / DATEI)
+    files.json_schreiben(Path(wurzel) / ORDNER / DATEI, daten, indent=2, alt=True)
+
+
+def bibliothek_aendern(wurzel, aendern):
+    """library.json lesen, aendern(daten) und zurückschreiben - unter einer Sperre (seit 3.2-beta4: der Lesestand
+    kommt aus einem Hilfsthread, während die Oberfläche Sammlungen speichert). Ist die Datei gerade nicht lesbar,
+    gibt es einen OSError und nichts wird geschrieben (Befund: sonst galten alle Sammlungen als leer und waren weg).
+    aendern gibt False zurück, wenn es nichts zu schreiben gibt. Rückgabe: die Daten."""
+    with files.SPERRE:
+        daten = bibliothek_lesen(wurzel, streng=True)
+        if aendern(daten) is not False:
+            bibliothek_schreiben(wurzel, daten)
+        return daten
 
 
 def ist_bibliothek(wurzel):
@@ -73,25 +88,41 @@ def schema(wurzel, standard=fs.STANDARD):
 
 
 # ------------------------------------------------------------------------------- Einlesen
-def _ist_buch(p):
+def _ist_buch(p, kindle=False):
     n = p.name.lower()
-    return n.endswith(ENDUNGEN) and not n.startswith("._")         # ._x.epub: macOS-Schattendatei
+    endungen = ENDUNGEN + kconv.ENDUNGEN if kindle else ENDUNGEN
+    return n.endswith(endungen) and not n.startswith("._")          # ._x.epub: macOS-Schattendatei
 
 
-def dateien_sammeln(quellen):
-    """Alle Bücher aus Dateien und (rekursiv) Ordnern, ohne Doppelte, ohne versteckte Ordner und .sdr."""
+def _walk_fehler(streng):
+    """onerror für os.walk: streng (Abgleich, seit 3.2-beta4) → Abbruch mit dem Fehler, sonst übergehen wie bisher.
+    Ein unlesbarer Ordner darf beim Abgleich nie „alle Bücher darin gelöscht“ bedeuten."""
+    if not streng:
+        return None
+
+    def fehler(e):
+        raise e
+    return fehler
+
+
+def dateien_sammeln(quellen, kindle=False, streng=False):
+    """Alle Bücher aus Dateien und (rekursiv) Ordnern, ohne Doppelte, ohne versteckte Ordner und .sdr.
+    kindle=True (nur beim Hinzufügen): auch AZW3/AZW/MOBI - nie beim Abgleich, sonst gingen die Originale mit.
+    streng=True (Abgleich): nicht lesbare Ordner werfen OSError, statt still zu fehlen."""
     erg, gesehen = [], set()
     for q in quellen:
         q = Path(q)
         if q.is_dir():
             kand = []
-            for ordner, unter, dateien in os.walk(q):
+            for ordner, unter, dateien in os.walk(q, onerror=_walk_fehler(streng)):
                 unter[:] = sorted(u for u in unter if not u.startswith(".") and not u.endswith(".sdr"))
                 kand += [Path(ordner, d) for d in sorted(dateien)]
+        elif streng and not pdf_book._da(q):          # Bibliothek/Quelle weg: kein leerer Bestand
+            raise FileNotFoundError(str(q))
         else:
             kand = [q]
         for p in kand:
-            if p.is_file() and _ist_buch(p):
+            if (pdf_book._da(p) if streng else p.is_file()) and _ist_buch(p, kindle):
                 r = p.resolve()
                 if r not in gesehen:
                     gesehen.add(r)
@@ -101,6 +132,8 @@ def dateien_sammeln(quellen):
 
 def lesen(pfad):
     """Buch nur mit den Metadaten (für Prüfliste und Duplikate); Fehler in buch.fehler."""
+    if pdf_book.ist_pdf(pfad):                      # seit 3.2-beta2: wie in der Bibliothek (virtuelles OPF)
+        return kd._pdf_roh(kd.Buch(pfad))
     b = kd.Buch(pfad)
     try:
         with zipfile.ZipFile(pfad) as z:
@@ -177,6 +210,18 @@ class Eintrag:
         self.grund = ""              # uuid / isbn / titel / liste
         self.aktion = "neu"
         self.ergebnis = ""           # relativer Pfad nach dem Ausführen
+        self.original = None         # AZW3/MOBI, aus dem quelle (EPUB in einem Arbeitsordner) entstand (3.2-beta3)
+        self.arbeit = None           # dieser Arbeitsordner; aufraeumen() löscht ihn (seit 3.2-beta4)
+
+    def aufraeumen(self):
+        if self.arbeit is not None:
+            shutil.rmtree(self.arbeit, ignore_errors=True)
+            self.arbeit = None
+
+    def anderes_format(self):
+        """Ist das vorhandene Buch ein PDF und dieses nicht (oder umgekehrt)? Dann geht Ersetzen nicht: das PDF
+        läge sonst unter dem Namen des EPUBs."""
+        return self.duplikat is not None and pdf_book.ist_pdf(self.quelle) != pdf_book.ist_pdf(self.duplikat.pfad)
 
     def werte(self):
         """Metadaten mit den Änderungen aus der Prüfliste (für Schema und Anzeige)."""
@@ -206,14 +251,30 @@ def planen(dateien, vorhandene, wurzel, vorlage):
     eintraege = []
     wurzel = Path(wurzel).resolve()
     for d in dateien:
+        original = arbeit = None
+        if kconv.ist_kindle(d):                       # seit 3.2-beta3: erst umwandeln, dann wie ein EPUB
+            original = Path(d)
+            arbeit = kconv.temp_ordner()
+            try:
+                d = kconv.umwandeln(original, arbeit)
+            except Exception as ex:                   # DRM, KFX, kaputt: mit Grund in der Liste
+                shutil.rmtree(arbeit, ignore_errors=True)
+                b = kd.Buch(original)
+                b.titel = original.stem
+                b.fehler = str(ex) or ex.__class__.__name__
+                e = Eintrag(original, b)
+                e.original, e.aktion = original, "ueberspringen"
+                eintraege.append(e)
+                continue
         b = lesen(d)
         e = Eintrag(d, b)
+        e.original, e.arbeit = original, arbeit
         if b.fehler:
             e.aktion = "ueberspringen"
             eintraege.append(e)
             continue
         try:                                          # liegt schon in der Bibliothek: nichts zu tun
-            Path(d).resolve().relative_to(wurzel)
+            Path(original or d).resolve().relative_to(wurzel)
             e.duplikat = next((v for v in vorhandene if Path(v.pfad).resolve() == Path(d).resolve()), None)
             e.grund, e.aktion = "selbst", "ueberspringen"
         except ValueError:
@@ -231,13 +292,26 @@ def planen(dateien, vorhandene, wurzel, vorlage):
 
 # ------------------------------------------------------------------------------- Ausführen
 def _schreiben(quelle, ziel, e):
-    """Quelle nach ziel kopieren; mit Änderungen aus der Prüfliste wird das OPF dabei neu geschrieben."""
+    """Quelle nach ziel kopieren; mit Änderungen aus der Prüfliste wird das OPF dabei neu geschrieben. Ein PDF
+    (seit 3.2-beta2) wird kopiert samt seinen Buchdaten aus dem .sdr daneben, Änderungen dann wie beim Speichern."""
     ziel.parent.mkdir(parents=True, exist_ok=True)
-    tmp = ziel.with_name(ziel.name + ".tmp")
     alt = e.buch.meta or {}
     reihe_alt = (alt.get("reihe", e.buch.reihe), alt.get("nummer", e.buch.nummer))
     neu = {k: v for k, v in e.aenderung.items() if k not in ("reihe", "nummer") and v != alt.get(k, "")}
     reihe = (e.aenderung.get("reihe", reihe_alt[0]), e.aenderung.get("nummer", reihe_alt[1]))
+    if pdf_book.ist_pdf(quelle):
+        files.kopieren(quelle, ziel)
+        if pdf_book.buchdaten(quelle):          # sonst bleiben beim Ersetzen Reihe, ISBN, Cover des vorhandenen
+            pdf_book.buchdaten_kopieren(quelle, ziel)
+        if neu or reihe != reihe_alt:
+            opf, __ = pdf_book.opf_lesen(ziel)
+            neu_opf = metadata.schreiben(opf, metadata.lesen(opf), neu, {}) if neu else opf
+            if neu_opf is not None and reihe != reihe_alt:
+                neu_opf = kd.opf_mit_reihe(neu_opf, *reihe)
+            if neu_opf is None:
+                raise ValueError(_("the metadata file has an unusual format"))
+            pdf_book.speichern(ziel, neu_opf)
+        return
     if neu or reihe != reihe_alt:
         with zipfile.ZipFile(quelle) as z:
             opf_pfad, opf = blurbs.read_opf(z)
@@ -245,11 +319,12 @@ def _schreiben(quelle, ziel, e):
         if neu_opf is not None and reihe != reihe_alt:
             neu_opf = kd.opf_mit_reihe(neu_opf, *reihe)
         if neu_opf is None:
-            raise ValueError("the metadata file has an unusual format")
+            raise ValueError(_("the metadata file has an unusual format"))
+        tmp = ziel.with_name(ziel.name + ".tmp")
         tocfix.write_copy(Path(quelle), tmp, {opf_pfad: neu_opf})
+        os.replace(tmp, ziel)
     else:
-        shutil.copy2(quelle, tmp)
-    os.replace(tmp, ziel)
+        files.kopieren(quelle, ziel)
 
 
 def ausfuehren(eintraege, wurzel, sicherungsordner, anzahl=5, fortschritt=None):
@@ -263,10 +338,12 @@ def ausfuehren(eintraege, wurzel, sicherungsordner, anzahl=5, fortschritt=None):
         try:
             if e.aktion == "ersetzen":
                 if e.duplikat is None or e.grund in ("liste", "selbst"):
-                    raise ValueError("nothing to replace")
+                    raise ValueError(_("nothing to replace"))
+                if e.anderes_format():
+                    raise ValueError(_("the existing book has a different format; keep both instead"))
                 ziel = Path(e.duplikat.pfad)
                 if ziel.exists():
-                    kd.sicherung_anlegen(ziel, sicherungsordner, anzahl)
+                    kd.sicherung_buch(ziel, sicherungsordner, anzahl)
             else:
                 rel = fs.frei(wurzel, e.ziel or fs.ziel(fs.STANDARD, e.schema_buch()), belegt)
                 belegt.add(rel)
@@ -276,7 +353,11 @@ def ausfuehren(eintraege, wurzel, sicherungsordner, anzahl=5, fortschritt=None):
                 e.ergebnis = ziel.relative_to(wurzel).as_posix()
             except ValueError:
                 e.ergebnis = str(ziel)
+            if e.original is not None:                # Original aufheben (Nutzer: „sollten erhalten bleiben“)
+                oz = kconv.original_ziel(wurzel, e.ergebnis, e.original)
+                files.kopieren(e.original, oz)
             fertig.append(e.ergebnis)
+            e.aufraeumen()
         except Exception as ex:
             fehler.append((e.quelle.name, str(ex) or ex.__class__.__name__))
     return fertig, fehler
@@ -287,11 +368,14 @@ _AUSLASSEN = {".kobo", ".adds", ".kobo-images", "koreader", "system", "applicati
               "$RECYCLE.BIN", "System Volume Information", ".bookbench"}
 
 
-def reader_buecher(reader):
-    """Bücher auf dem E-Reader (relativ, "/"), ohne Systemordner, KOReader-Ordner und .sdr."""
+def reader_buecher(reader, streng=False):
+    """Bücher auf dem E-Reader (relativ, "/"), ohne Systemordner, KOReader-Ordner und .sdr.
+    streng=True (Abgleich, seit 3.2-beta4): nicht lesbare Ordner, abgezogener Reader → OSError statt Lücke."""
     reader = Path(reader)
     erg = []
-    for ordner, unter, dateien in os.walk(reader):
+    if streng and not reader.is_dir():
+        raise FileNotFoundError(str(reader))
+    for ordner, unter, dateien in os.walk(reader, onerror=_walk_fehler(streng)):
         if Path(ordner) == reader:
             unter[:] = [u for u in unter if u not in _AUSLASSEN]
         unter[:] = sorted(u for u in unter if not u.startswith(".") and not u.endswith(".sdr"))
@@ -302,14 +386,30 @@ def reader_buecher(reader):
     return erg
 
 
-def vom_reader(reader, ziel, fortschritt=None, abbrechen=None):
+def _gleicher_inhalt(q, z):
+    sq, sz = q.stat(), z.stat()
+    if sq.st_size != sz.st_size:
+        return False
+    return abs(sz.st_mtime - sq.st_mtime) < 2 or files.gleich(q, z)     # FAT: 2 s Raster
+
+
+def _gleiche_buchdaten(q, z):
+    a, b = pdf_book.buchdaten(q), pdf_book.buchdaten(z)
+    return [x.name for x in a] == [x.name for x in b] and all(files.gleich(x, y) for x, y in zip(a, b))
+
+
+def vom_reader(reader, ziel, fortschritt=None, abbrechen=None, anders=None):
     """Kopiert alle Bücher vom Reader mit gleicher Ordnerstruktur nach ziel (die .sdr bleiben auf dem
-    Reader). Vorhandene gleiche Dateien (Größe+Zeit) werden übersprungen, so geht ein abgebrochener Lauf
-    einfach weiter. Rückgabe (kopiert, übersprungen, fehler [(rel, text)])."""
+    Reader; bei PDFs kommen custom_metadata.lua und ein eigenes Cover mit, seit 3.2-beta2). Was im Ziel schon liegt,
+    wird übersprungen, so geht ein abgebrochener Lauf einfach weiter - und seit 3.2-beta4 nie überschrieben:
+    Bücher, die dort anders sind (bearbeitete Bibliothek von früher), kommen nach anders [rel] und der Abgleich
+    zeigt sie danach; vorher ersetzte der Reader sie ohne Rückfrage und ohne Sicherung.
+    Rückgabe (kopiert, übersprungen, fehler [(rel, text)])."""
     reader, ziel = Path(reader), Path(ziel)
     liste = reader_buecher(reader)
     kopiert = uebersprungen = 0
     fehler = []
+    anders = [] if anders is None else anders
     for i, rel in enumerate(liste, 1):
         if abbrechen and abbrechen():
             break
@@ -317,16 +417,19 @@ def vom_reader(reader, ziel, fortschritt=None, abbrechen=None):
             fortschritt(i, len(liste), rel)
         q, z = reader / rel, ziel / rel
         try:
-            sq = q.stat()
             if z.exists():
-                sz = z.stat()
-                if sz.st_size == sq.st_size and abs(sz.st_mtime - sq.st_mtime) < 2:   # FAT: 2 s Raster
-                    uebersprungen += 1
-                    continue
-            z.parent.mkdir(parents=True, exist_ok=True)
-            tmp = z.with_name(z.name + ".tmp")
-            shutil.copy2(q, tmp)
-            os.replace(tmp, z)
+                uebersprungen += 1
+                if not _gleicher_inhalt(q, z):
+                    anders.append(rel)
+                elif pdf_book.ist_pdf(q) and not _gleiche_buchdaten(q, z):
+                    if pdf_book.buchdaten(z):
+                        anders.append(rel)
+                    else:                           # abgebrochener Lauf: das PDF ist da, seine Buchdaten noch nicht
+                        pdf_book.buchdaten_kopieren(q, z)
+                continue
+            files.kopieren(q, z)
+            if pdf_book.ist_pdf(q):                 # Buchinfos eines PDFs liegen im .sdr (seit 3.2-beta2)
+                pdf_book.buchdaten_kopieren(q, z)
             kopiert += 1
         except OSError as ex:
             fehler.append((rel, str(ex)))
@@ -338,9 +441,7 @@ def vom_reader(reader, ziel, fortschritt=None, abbrechen=None):
             continue
         try:
             if not z.is_file() or z.read_bytes() != q.read_bytes():
-                tmp = z.with_name(z.name + ".tmp")
-                shutil.copy2(q, tmp)
-                os.replace(tmp, z)
+                files.kopieren(q, z)
         except OSError as ex:
             fehler.append((name, str(ex)))
     return kopiert, uebersprungen, fehler
@@ -355,6 +456,8 @@ def koreader_uebernehmen(reader, ziel, sicherungsordner, anzahl=5, rels=None):
     reader, ziel = Path(reader), Path(ziel)
     n, fehler = 0, []
     for rel in rels if rels is not None else reader_buecher(reader):
+        if pdf_book.ist_pdf(rel):                   # PDF: custom_metadata.lua ist schon mitgekommen (vom_reader)
+            continue
         w = metadata.koreader_werte(reader / rel)
         if not w or not (ziel / rel).is_file():
             continue

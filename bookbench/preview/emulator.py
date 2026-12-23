@@ -50,6 +50,7 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 
+from bookbench.core import files, lua_data
 from bookbench.device import device as kg
 from bookbench.device import models as km
 from bookbench.i18n import N_, _
@@ -293,6 +294,44 @@ def beschreibung(befund):
 _EINTRAG = re.compile(r'^    \["((?:[^"\\]|\\.)*)"\] = ', re.M)
 
 
+LUA_LEER = "-- we can read Lua syntax here!\nreturn {\n}\n"
+
+
+def lua_datei_zerlegen(pfad):
+    """lua_zerlegen() für eine Datei, die danach geändert zurückgeschrieben wird (seit 3.2-beta4). Fehlt sie oder ist
+    sie ganz leer (nach einem Absturz auf FAT), wird sie neu angelegt; ist sie beschädigt oder nicht lesbar, gibt
+    es einen OSError und nichts wird geschrieben (vorher entstand daraus ungültiges Lua)."""
+    pfad = Path(pfad)
+    try:
+        text = pfad.read_text(encoding="utf-8")
+    except (FileNotFoundError, NotADirectoryError):
+        text = ""
+    except ValueError as e:                               # kein UTF-8
+        raise OSError(_("{datei} could not be read: {fehler}").format(datei=pfad.name, fehler=e)) from e
+    if not text.replace("\0", "").strip():
+        text = LUA_LEER
+    try:
+        daten = lua_data.lesen(text)
+    except lua_data.LuaFehler as e:
+        daten = None                                      # Ausdruck, den lua_data nicht kennt? Dann muss wenigstens
+        if not re.search(r"return\s*\{", text) or not re.search(r"^\}\s*\Z", text, re.M):   # das Ende stimmen
+            raise OSError(_("{datei} is damaged and was not changed: {fehler}").format(datei=pfad.name, fehler=e)) \
+                from e
+    kopf, eintraege, fuss = lua_zerlegen(text)
+    if isinstance(daten, (dict, list)):
+        schluessel = {k for k in daten if isinstance(k, str)} if isinstance(daten, dict) else set()
+        if isinstance(daten, list) or len(schluessel) != len(daten) or schluessel != {k for k, __ in eintraege}:
+            # anders geschrieben als von KOReader (name = … statt ["name"] = …): aus den Daten neu aufbauen,
+            # sonst fielen die nicht erkannten Einträge weg
+            if len(schluessel) != len(daten):
+                raise OSError(_("{datei} is damaged and was not changed: {fehler}").format(
+                    datei=pfad.name, fehler="keys"))
+            kopf, fuss = LUA_LEER[:-2], "}\n"
+            eintraege = [(k, f"    [{lua_data.zeichenkette(k)}] = {lua_data.schreiben(v, 1)},\n")
+                         for k, v in daten.items()]
+    return kopf, eintraege, fuss or "}\n"
+
+
 def lua_zerlegen(text):
     """settings.reader.lua so, wie KOReader sie schreibt (luasettings: ein Eintrag je
     Schlüssel, vier Leerzeichen eingerückt, "}" am Zeilenanfang als Ende).
@@ -309,7 +348,13 @@ def lua_zerlegen(text):
     for i, t in enumerate(treffer):
         stop = treffer[i + 1].start() if i + 1 < len(treffer) else len(rumpf)
         stueck = rumpf[t.start():stop].rstrip() + "\n"
-        eintraege.append((t.group(1), stueck))
+        k = t.group(1)
+        if "\\" in k:                                    # ["Der \"Rote\" Planet"]: Schlüssel ohne Escapes, sonst fände
+            try:                                          # ihn beim Ändern niemand und er stünde danach doppelt da
+                k = lua_data.lesen(f'"{k}"')
+            except lua_data.LuaFehler:
+                pass
+        eintraege.append((k, stueck))
     return kopf, eintraege, fuss
 
 
@@ -325,18 +370,13 @@ def einstellungen_anpassen(pfad, raus=RAUS, setzen=None):
     """Entfernt Schlüssel aus settings.reader.lua und setzt andere. Fehlt die Datei, wird
     eine angelegt. Gibt die entfernten Schlüssel zurück."""
     pfad = Path(pfad)
-    try:
-        text = pfad.read_text(encoding="utf-8")
-    except OSError:
-        text = "-- we can read Lua syntax here!\nreturn {\n}\n"
-    kopf, eintraege, fuss = lua_zerlegen(text)
+    kopf, eintraege, fuss = lua_datei_zerlegen(pfad)
     setzen = setzen or {}
     entfernt = [k for k, __ in eintraege if k in raus or k in setzen]
     neu = {k: t for k, t in eintraege if k not in raus and k not in setzen}
     for k, w in setzen.items():
         neu[k] = f'    ["{k}"] = {lua_wert(w)},\n'
-    pfad.parent.mkdir(parents=True, exist_ok=True)
-    pfad.write_text(kopf + "".join(neu[k] for k in sorted(neu)) + (fuss or "}\n"), encoding="utf-8")
+    files.text_schreiben(pfad, kopf + "".join(neu[k] for k in sorted(neu)) + fuss)
     return [k for k in entfernt if k in raus]
 
 

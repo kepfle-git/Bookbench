@@ -17,7 +17,7 @@ import os
 import sys
 from pathlib import Path
 
-from bookbench.core import blurbs
+from bookbench.core import blurbs, files
 from bookbench import i18n as ks
 from bookbench.i18n import _
 
@@ -59,6 +59,8 @@ STANDARD = {
     "import_quelle": "",
     "bibliotheken": {},                         # seit 2.1: {Reader-Kennung: Bibliotheksordner} (core/sync.py)
     "cleaner_muster": ["OceanofPDF.com"],      # seit 2.1: Werbezeilen (core/cleaner.py), /…/ = Regex
+    # seit 3.1-beta1: neue Einstellungen nach Updates hervorheben (core/whats_new.py)
+    "neu_markieren": True, "neu_basis": "", "neu_gesehen": [],
 }
 
 
@@ -88,10 +90,9 @@ MODELLE = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-f
 def laden():
     e = json.loads(json.dumps(STANDARD))                # tiefe Kopie
     try:
-        with open(pfad(), encoding="utf-8") as f:
-            e.update(json.load(f))
-    except (OSError, ValueError):
-        pass
+        e.update(files.json_lesen(pfad()))              # beschädigt: die vorige Fassung (.alt)
+    except OSError:                                     # da, aber nicht lesbar: mit Vorgaben starten und die Datei
+        e["_nicht_speichern"] = True                    # nicht mit ihnen überschreiben (seit 3.2-beta4)
     for alt in ("update_repo", "update_token"):          # bis 1.0.3 (Repo war privat); Token nicht liegen lassen
         e.pop(alt, None)
     alte_einstellungen(e)
@@ -107,12 +108,9 @@ def alte_einstellungen(e):
 
 
 def speichern(e):
-    p = pfad()
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    tmp = p + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(e, f, indent=2, ensure_ascii=False)
-    os.replace(tmp, p)
+    if e.get("_nicht_speichern"):
+        return
+    files.json_schreiben(pfad(), e, indent=2, alt=True, sortieren=False)
 
 
 def ordner_zeigen(ordner):

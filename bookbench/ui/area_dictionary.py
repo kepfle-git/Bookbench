@@ -501,7 +501,7 @@ class WoerterbuchBereich(Bereich):
 
     def _scan_buecher_waehlen(self):
         from bookbench.ui.collection_windows import BuchWahlFenster
-        f = BuchWahlFenster(self.app, self.app.buecher, _("Books to search"))
+        f = BuchWahlFenster(self.app, [b for b in self.app.buecher if not getattr(b, "pdf", False)], _("Books to search"))
         gewaehlt = set(self.ao["scan_dateien"])
         for i in range(f.liste.count()):                 # bisherige Auswahl vorbelegen
             it = f.liste.item(i)
@@ -511,7 +511,7 @@ class WoerterbuchBereich(Bereich):
             self._scan_quelle_zeigen()
 
     def _scan_alle_buecher(self):
-        self.ao["scan_dateien"] = [str(b.pfad) for b in self.app.buecher if not b.fehler]
+        self.ao["scan_dateien"] = [str(b.pfad) for b in self.app.buecher if not b.fehler and not getattr(b, "pdf", False)]
         self._scan_quelle_zeigen()
 
     def _opt_sum(self, lay):
@@ -1191,7 +1191,7 @@ class WoerterbuchBereich(Bereich):
             if self.aktuell == k and self.seite is not None:
                 self.anzeigen()
             self.neu_zeichnen()
-        self.app.hintergrund(_("Asking Claude"), arbeit, nachher=nachher)
+        self.app.hintergrund(_("Asking Claude"), arbeit, nachher=nachher, schreibt=False)
 
     def erzeugen(self, neu_waehlen=False):
         """neu_waehlen (seit 2.8-beta4): Zielordner neu fragen - sonst gilt der gemerkte des letzten Erzeugens."""

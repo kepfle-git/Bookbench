@@ -204,7 +204,7 @@ class CleanerFenster(QDialog):
                 "Remove {n} places from {b} books? The books are written right away (a backup is made first).",
                 n).format(n=n, b=len(auftrag))):
             return
-        self._laeuft = True
+        self._laeuft = self._schreibt = True
         self._zaehlen()
         ordner, anzahl = a.e["sicherungsordner"], int(a.e["sicherungen_anzahl"])
 
@@ -222,7 +222,7 @@ class CleanerFenster(QDialog):
         threads.starten(arbeit)
 
     def _fertig(self, fertig, fehler, stellen):
-        self._laeuft = False
+        self._laeuft = self._schreibt = False
         a = self.app
         neu = [a.buch_nachladen(b) for b in fertig]
         self.buecher = [next((x for x in neu if x.pfad == b.pfad), b) for b in self.buecher]

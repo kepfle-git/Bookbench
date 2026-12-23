@@ -105,7 +105,12 @@ class PruefFenster(QDialog):
                 if ps:
                     erg[id(b)] = ps
             threads.im_hauptthread(lambda: self._geprueft(erg))
-        threads.starten(arbeit)
+        threads.starten(arbeit, self._gescheitert)
+
+    def _gescheitert(self, text):
+        self._laeuft = False
+        self._zaehlen()
+        self.zusammenfassung.setText(text)
 
     def _geprueft(self, erg):
         self._laeuft = False
@@ -200,7 +205,7 @@ class PruefFenster(QDialog):
                 "Repair {n} problems in {b} books? The books are written right away (a backup is made first).",
                 n).format(n=n, b=len(auftrag))):
             return
-        self._laeuft = True
+        self._laeuft = self._schreibt = True
         self._zaehlen()
         ordner, anzahl = a.e["sicherungsordner"], int(a.e["sicherungen_anzahl"])
 
@@ -218,7 +223,7 @@ class PruefFenster(QDialog):
         threads.starten(arbeit)
 
     def _fertig(self, fertig, fehler, gesamt):
-        self._laeuft = False
+        self._laeuft = self._schreibt = False
         a = self.app
         neu = [a.buch_nachladen(b) for b in fertig]
         self.buecher = [next((x for x in neu if x.pfad == b.pfad), b) for b in self.buecher]

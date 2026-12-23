@@ -20,7 +20,7 @@ from bookbench.i18n import N_, _
 # (Elternthema, Kennung, Titel, Text)
 THEMEN = [
     ("", "ueberblick", N_("Overview"), N_("""
-Bookbench edits EPUB and KEPUB files for KOReader: **chapter names** and levels in the table of contents, **blurbs**, **covers** and **metadata** (title, authors, series …). It also manages your own **dictionaries**, backs up the KOReader settings of the **e-reader** and shows a book in the **KOReader workbench** with the settings from the e-reader.
+Bookbench edits EPUB and KEPUB files (and the metadata and covers of PDFs, [[bibliothek_pdf]]) for KOReader: **chapter names** and levels in the table of contents, **blurbs**, **covers** and **metadata** (title, authors, series …). It also manages your own **dictionaries**, backs up the KOReader settings of the **e-reader** and shows a book in the **KOReader workbench** with the settings from the e-reader.
 
 **Workflow**
 - Open a folder (Ctrl+O): the books folder on the e-reader, a copy on the computer or the Calibre library.
@@ -110,7 +110,7 @@ Not every pictogram is a real problem: a cover that is small on purpose, a book 
 Settings of older versions (next to the program or in a folder Kobo-Werkstatt, the old name) are copied over once. Settings > Advanced shows the paths and opens the folder ([[einst_erweitert]]).
 
 **Backup folder** (default: Bookbench Backups in your user folder)
-- Backups of the books before each save: <name>_YYYYMMDD_HHMMSS.epub.
+- Backups of the books before each save: <name>_YYYYMMDD_HHMMSS_<id>.epub.
 - **KOReader/**: backups of the KOReader settings from the E-reader area.
 - **Wörterbücher/**: dictionary files before they are built again.
 
@@ -202,13 +202,13 @@ All books of the opened folder (with all subfolders) with series, number, author
 **Deleting** books: [[bibliothek_loeschen]].
 """)),
     ("bibliothek", "bibliothek_hinzufuegen", N_("Adding books"), N_("""
-File > **Add books …** (Ctrl+I) opens a window for new books. Put EPUB or KEPUB files in with **Add files …**, **Add folder …** (with all subfolders) or simply drag them onto the window or the main window.
+File > **Add books …** (Ctrl+I) opens a window for new books. Put EPUB, KEPUB, PDF or Kindle files (AZW3, AZW, MOBI) in with **Add files …**, **Add folder …** (with all subfolders) or simply drag them onto the window or the main window.
 
 **The list**
 - One row per file with title, author, series, number and where it will go (**→** path in the library, following the folder scheme, [[bibliothek_ordnerschema]]).
 - **Action** per book: Add, Skip, Replace existing, Keep both. Several rows at once: select them and use **Set action for selected …**.
 - **⧉ Possible duplicate**: the library already has the book, recognised in this order by the Calibre ID, the ISBN, or title and first author (ignoring case, punctuation and a leading "The"). Calibre ID and ISBN only count if the titles are similar too: some publishers give many books the same one. Duplicates are set to Skip; you decide - **Add** (also for the selection) keeps both. Changing title, authors or ISBN in the form checks again: if the book is no longer a duplicate, it is set to Add.
-- **Replace existing** overwrites the existing file **at its path**, so KOReader keeps the reading position and highlights (they are stored next to the file name). A backup is made first ([[speichern]]).
+- **Replace existing** overwrites the existing file **at its path**, so KOReader keeps the reading position and highlights (they are stored next to the file name). A backup is made first ([[speichern]]). Not offered when the formats differ (a PDF for an EPUB): keep both, then delete the old one if you like. A PDF that replaces a PDF keeps the series and other data of the old one, unless it brings its own.
 - **Keep both** adds the new copy next to it; if the path is taken, " (2)" is added to the name.
 - Unreadable files are shown with ⚠ and skipped.
 
@@ -218,6 +218,8 @@ On the right: title, authors, author sort, series, number and ISBN of the select
 **Add n books** copies the books, then the library is read again (only the new books really, thanks to the reading cache, [[einst_bibliothek]]) and the first new book is selected. Unsaved changes in the library must be saved or discarded first.
 
 Bookbench does not convert to KEPUB: EPUB is fine for KOReader, existing KEPUB files are taken as they are.
+
+**Kindle books** (AZW3, AZW, MOBI, since 3.3) are converted to EPUB right when they are put into the list; the row then says **(from AZW3)** and so on. Newer Kindle books (KF8: AZW3 and most MOBI/AZW files since 2011) become an EPUB with their formatting, table of contents and cover. Old MOBI files only carry simple formatting; Bookbench splits them into chapter files at their page breaks. Kindle files have no series, so set it in the check list. The **original** is kept in the folder **Originale** of the library, under the same path as the EPUB with its own extension - not in the book list, not on the e-reader; deleting, restoring or renaming the book takes it along. The folder can be changed in Settings > Library and import ([[einst_bibliothek]]). **Not converted**: books with DRM, Topaz and KFX books - the row says why. PDF files are taken as they are ([[bibliothek_pdf]]).
 """)),
     ("bibliothek", "bibliothek_ordnerschema", N_("Folder scheme"), N_("""
 The folder scheme says where a new book goes inside the library, e.g. **{author_sort}/[{series}/][{series_index:2} - ]{title}** gives "Abnett, Dan/The Horus Heresy/01 - Horus Rising.epub", and for a book without a series "Abnett, Dan/Ravenor.epub".
@@ -237,7 +239,7 @@ Existing books are never moved or renamed - not even when the scheme changes.
     ("bibliothek", "bibliothek_rechner", N_("Library on this computer"), N_("""
 The main copy of the books can live in a folder on this computer, like in Calibre, and the e-reader gets them from there. Editing directly on the e-reader keeps working as before.
 
-**New library from e-reader** (File menu): copies all books of the connected e-reader into a folder on this computer, with the same folder structure. KOReader's .sdr folders (reading positions, highlights) stay on the e-reader. Calibre's metadata.calibre is copied along, so series and blurbs that are only in Calibre are still found ([[bibliothek_calibre]]). Book information edited in KOReader itself (series, title, authors … in custom_metadata.lua) is written into the copies, so the library does not lose it; the sync then offers to write it into the files on the e-reader too. The folder scheme is detected from the books ([[bibliothek_ordnerschema]]) and the new library is opened. Running it again into the same folder only copies what is missing or different.
+**New library from e-reader** (File menu): copies all books of the connected e-reader into a folder on this computer, with the same folder structure. KOReader's .sdr folders (reading positions, highlights) stay on the e-reader. Calibre's metadata.calibre is copied along, so series and blurbs that are only in Calibre are still found ([[bibliothek_calibre]]). Book information edited in KOReader itself (series, title, authors … in custom_metadata.lua) is written into the copies, so the library does not lose it; the sync then offers to write it into the files on the e-reader too. The folder scheme is detected from the books ([[bibliothek_ordnerschema]]) and the new library is opened. Running it again into the same folder only copies what is missing. Books that are different there are never overwritten; the sync shows them, and you choose the side.
 
 **.bookbench folder**: the library folder gets a hidden folder .bookbench with library.json (folder scheme, which e-reader belongs to it). It lies in the library folder on purpose: if the folder moves or is synced between Windows and Linux, this comes along.
 
@@ -272,7 +274,7 @@ Moves the books of a **library on this computer** ([[bibliothek_rechner]]) or of
 - the history and the last opened book (Bookshelf's top card)
 - collections, including stories in anthologies
 - Bookshelf's Hardcover links and its "finished on" dates, and the cover cache (so covers need not be made again)
-Each KOReader file is backed up before it changes. The reading statistics and the hash-based book data do not depend on the path. Eject the e-reader properly afterwards; KOReader reads the changes when it starts.
+Each KOReader file is backed up before it changes; if the backup fails, that file is left unchanged and reported. A book, its .sdr folder and the original of a converted Kindle book move together: if one of them cannot be moved, all go back to the old place and the book is reported (if even that fails, the message says where the parts are). That includes books that already took its place when names are swapped; nothing is ever overwritten. The reading statistics and the hash-based book data do not depend on the path. Eject the e-reader properly afterwards; KOReader reads the changes when it starts.
 
 **Library and e-reader together**: renamed on the computer, the sync in the E-reader area shows such books as **renamed on the computer** ([[kobo_abgleich]]) and offers **Rename on the e-reader** (checked) - instead of deleting the old file and copying a "new" one, which would leave KOReader's reading data behind. Renamed on the e-reader, the sync offers **Rename on the computer**.
 """)),
@@ -280,7 +282,7 @@ Each KOReader file is backed up before it changes. The reading statistics and th
 **Delete …** (right-click on books in the library, **Del**, or Edit > Delete selected books …) asks once more and then moves the books out of the opened folder - on the computer as well as on the e-reader.
 
 - Nothing is deleted for good: the files and KOReader's book data next to them (the .sdr folder: reading position, highlights, notes) go to the backup folder, subfolder **Gelöschte Bücher** with date and time, keeping their folders. Empty folders left behind disappear. On the e-reader this frees the space.
-- **Edit > Undo last deletion …** puts the books of the last deletion back where they were, as long as nothing else lies there. Older deletions stay in the backup folder; copy them back by hand or with Add books ([[bibliothek_hinzufuegen]]).
+- **Edit > Undo last deletion …** puts the books of the last deletion back where they were, as long as nothing else lies there. If a sync deleted books on the computer and on the e-reader, both sides come back. Older deletions stay in the backup folder; copy them back by hand or with Add books ([[bibliothek_hinzufuegen]]).
 - Unsaved changes have to be saved or discarded first, because the library is read in again afterwards.
 - KOReader's history and collections keep their entries; KOReader shows a missing book there as deleted or leaves it out, and after undoing it is all back. In a library on this computer the sync afterwards offers to delete the book on the e-reader as well (not preselected, [[kobo_abgleich]]).
 """)),
@@ -314,6 +316,18 @@ Checked is what disturbs reading or trips up KOReader, the Kobo software, Calibr
 
 **The window** lists the findings per book with what the repair does; repairable ones are checked, untick what should stay. **Repair n problems** writes the books right away (a backup is made first, [[speichern]]), reads them again and checks once more. Only the affected places change, everything else in the files stays byte for byte. Books with unsaved changes are skipped.
 """)),
+    ("bibliothek", "bibliothek_pdf", N_("PDF books"), N_("""
+Bookbench also reads **PDF** books (since 3.3). A PDF has no editable table of contents, so it does not appear in the Table of contents area, and removing advert text and the EPUB check only work with EPUBs. Everything else works as with an EPUB: metadata, series, blurb, own fields, cover, the info panel.
+
+**Where the information goes** - what a PDF has a place for is written into the PDF itself, the rest next to it:
+- **In the PDF**: title, authors, blurb (as the subject - that is where KOReader reads the description of a PDF), tags (keywords), language, publication date and publisher - in the document information and in the XMP metadata that other programs read. Only what changed is written, as an incremental update: the old content stays byte for byte and new data is appended. A backup is made first ([[speichern]]).
+- **Next to it** in KOReader's book data folder <Name>.sdr, in **custom_metadata.lua** - the file KOReader itself writes when you edit book information on the e-reader: **series and number** there as KOReader's own fields, so KOReader shows them like with an EPUB; everything else (number to, ISBN, author sort, the source of the blurb, own fields such as a subtitle) in a section of its own. What you changed in KOReader itself stays and is shown as **← KOReader: …** ([[metadaten]]).
+- **Cover**: without a cover of its own, page 1 is the cover. A new cover is stored as cover.jpg (or .png) in the .sdr folder - KOReader's "custom cover".
+
+Bookbench reads the series Calibre wrote into a PDF (XMP) the first time it sees the book. **Encrypted PDFs** (with an empty user password) can be read; Bookbench does not change the PDF itself then, only what goes next to it.
+
+Renaming and deleting take the .sdr folder along. An EPUB and a PDF of the same name in one folder share it: then only the files of the one you rename or delete go with it, the reading state of the other stays. **Adding** PDFs ([[bibliothek_hinzufuegen]]), **New library from e-reader** and the **sync** with the e-reader ([[kobo_abgleich]]) take a PDF's book data along: custom_metadata.lua and its own cover belong to the book, so a series changed in Bookbench reaches KOReader and one changed in KOReader reaches the library ("changed on the e-reader"). The rest of the .sdr folder - reading position, highlights, notes - stays where it is, as with an EPUB.
+""")),
     ("bibliothek", "bibliothek_duplikate", N_("Finding duplicates"), N_("""
 **Edit > Find duplicates …** (in the library) looks for the same book more than once in the opened folder. Two books count as the same if they have the same **Calibre ID** or the same **ISBN** (both only with a similar title), the same **title and first author** (articles, punctuation and upper/lower case do not matter) or the same **file content** (a copy under another name). Books linked that way form one group - an EPUB and a KEPUB of the same book, and a copy of one of them, end up together.
 
@@ -344,11 +358,12 @@ Bookbench shows what KOReader knows about your reading. It only **reads** it and
 The **info panel** right of the table shows the selected book: cover, title, subtitle, author, series, reading state, status symbols and blurb - with your own layout.
 
 - **On/off**: View > Info panel next to the library, or right-click on a column header > Info panel. The width is dragged at the divider (double-click on it: default width).
+- **Templates**: with more than one template (Settings > Info panel) the list at the top of the panel switches between **Automatic** - the panel picks the template whose condition applies to the book, e.g. one of its own for a series - and a fixed template.
 - **Several books** selected: the panel shows how many and offers **Edit together …** (the mass editing of the Metadata area, [[metadaten_mehrere]]).
 - Click on the cover: show it large.
 - **Bigger cover, more blurb**: is the cover the first block, it sits above a divider - drag it down and the cover grows (up to the width of the panel). Is the blurb the last block, it sits below a second divider and scrolls on its own. Both heights are kept; a double-click on a divider goes back to the height set in [[einst_infopanel]].
 - **Editing**: **Edit** at the top right of the panel or a double-click on it turns the panel into a form, right where it is: one field for each field the text lines show (title, subtitle, authors, series and number …; reading state, file and the like are not editable). Typing works like in the Metadata area (red dot = being edited), **Apply** (Enter) applies, **Cancel** (Esc) goes back to the state before. Choosing another book closes the form, what you typed stays as a draft. **All metadata …** opens the book in the Metadata area (cover, blurb, looking up). Saved is with Ctrl+S as always.
-- What it shows and how: Settings > Books > Library and import > Info panel ([[einst_infopanel]]), also right-click on a column header > Info panel settings …
+- What it shows and how: Settings > Books > Library and import > Info panel ([[einst_infopanel]]) - quickest with the **gear** at the top right of the panel, also right-click on a column header > Info panel settings …
 - It shows the current state, also changes not yet saved (e.g. a title changed in the Metadata area).
 """)),
     ("bibliothek", "bibliothek_spalten", N_("Columns: sorting, moving, widths"), N_("""
@@ -890,11 +905,13 @@ After every sync Bookbench notes for each book its size and date on both sides a
 - **changed on the computer** / **changed on the e-reader**: copied to the other side (checked).
 - **changed on both sides**: *Leave as it is* by default; choose which side wins. Below the list the differences: title, authors, series and other metadata, chapter names and number, which files in the EPUB differ.
 - **deleted on the e-reader** / **deleted on the computer**: deleting it on the other side is offered, but not checked. Or copy it back. Deleted books go with their KOReader data (.sdr) to the backup folder, subfolder Gelöschte Bücher; Edit > Undo last deletion brings them back.
-- **renamed on the computer** / **renamed on the e-reader** (old name → new name): moved by Rename by folder scheme ([[bibliothek_umbenennen]]), or renamed elsewhere (a file manager, KOReader) - then Bookbench recognises it because the new file has exactly the content of the old one. **Rename on the e-reader** / **Rename on the computer** (checked) moves it on the other side as well, with KOReader's data, history and collections; nothing is copied.
+- **renamed on the computer** / **renamed on the e-reader** (old name → new name): moved by Rename by folder scheme ([[bibliothek_umbenennen]]), or renamed elsewhere (a file manager, KOReader) - then Bookbench recognises it because the new file has exactly the content of the old one. **Rename on the e-reader** / **Rename on the computer** (checked) moves it on the other side as well, with KOReader's data, history and collections. If you also changed the book on the computer since the last sync (saved metadata, then renamed), the new version goes across with it; changed on both sides, it is shown as such at the next comparison.
 - Selecting a row shows what differs or what the state means.
 - **Collections** ([[sammlungen]]) are in the same list, after the books, as "Collection: name", with the same states: new, changed on one side, changed on both sides, deleted. For a collection only the books that are on the e-reader count; a book of the collection that is not synced yet is not a difference (KOReader drops entries whose file it cannot find). Before collection.lua on the e-reader is changed, it is backed up.
 
-**Sync n books** (also in the toolbar) asks first, then copies. Always to the same path, so KOReader's .sdr folders (reading position, highlights) fit; they are never touched, not even when deleting. A file that is overwritten or deleted goes to the backup folder first ([[einst_speichern]]). Books with unsaved changes in the open library are not overwritten. Afterwards the library is read again and compared once more.
+**Sync n books** (also in the toolbar) asks first, then copies. Always to the same path, so KOReader's .sdr folders (reading position, highlights) fit; they are never touched, not even when deleting. A file that is overwritten or deleted goes to the backup folder first ([[einst_speichern]]). Books with unsaved changes in the open library are not overwritten, renamed or deleted. Afterwards the library is read again and compared once more.
+
+Every copy is checked against the original (size and checksum) before it replaces the old file; if it does not match, the book is reported and stays as it was. If something cannot be read while comparing (a folder without access, the e-reader pulled out), comparing fails with a message: then nothing is offered for deletion and the sync state stays unchanged.
 
 **When it runs**
 - When the e-reader is connected: the linked library is opened instead of the books on the e-reader (or asked, [[einst_kobo]]), then compared. The result goes to the status bar; the sidebar shows **two arrows** (books to sync) and **arrows against each other** (changed on both sides) at Library and E-reader.
@@ -914,8 +931,8 @@ Newer Kindles and Android devices only connect via MTP and do not appear as a dr
 Only the Kobo was tested on a real device so far; Kindle and PocketBook follow the KOReader source code.
 """)),
     ("kobo", "kobo_sicherungen", N_("Backups of the KOReader settings"), N_("""
-- **Back up** packs the parts ticked on the right into a ZIP file in the subfolder **KOReader** of the backup folder (KOReader_YYYYMMDD_HHMMSS.zip). The newest backups are kept ([[einst_speichern]]).
-- **Restore** (or double-click) writes the ticked parts from the selected backup back. Files with the same name are overwritten, others stay. The current state is backed up first (reason "before restoring").
+- **Back up** packs the parts ticked on the right into a ZIP file in the subfolder **KOReader** of the backup folder (KOReader_YYYYMMDD_HHMMSS.zip). The newest backups are kept ([[einst_speichern]]). If something on the e-reader cannot be read, a message says that the backup is incomplete and what is missing.
+- **Restore** (or double-click) writes the ticked parts from the selected backup back. Files with the same name are overwritten, others stay. The current state is backed up first (reason "before restoring"); if that is not possible completely, nothing is restored. The backup is checked completely before anything is written; if it is damaged or the e-reader is pulled out halfway, the previous state is put back and a message says so.
 - When a backup is selected, the status bar shows its contents, device and KOReader version; backups from another device are pointed out.
 
 **Parts**
@@ -934,7 +951,7 @@ The KOReader area can take its profile from a backup too ([[vorschau_profil]]).
     ("kobo", "kobo_woerterbuecher", N_("Copying dictionaries"), N_("""
 - **Choose source**: a folder on the computer somewhere inside which the dictionaries are ([[einst_kobo]]). It is searched up to 8 levels deep (at most 5000 folders; hidden folders like .adds are searched too, so a copy of the e-reader works as well; only large folders without dictionaries like .git, .cache, AppData, Windows and KOReader's plugins, fonts, cache are skipped). A dictionary is a folder with an .ifo file, e.g. My-Dictionary. If there are several folders with the same name, the one with the newest .ifo wins; the column **Folder in the source** shows which one was found.
 - Status of each dictionary: **up to date**, **outdated on the e-reader** or **missing on the e-reader** (both red), **only on the e-reader**.
-- **Dictionary** (toolbar) copies the selected ones, without a selection all that are not up to date, to data/dict/<name>/ in the KOReader folder (Kobo: .adds/koreader/data/dict). Files in the target that no longer exist in the source are deleted there.
+- **Dictionary** (toolbar) copies the selected ones, without a selection all that are not up to date, to data/dict/<name>/ in the KOReader folder (Kobo: .adds/koreader/data/dict). Files in the target that no longer exist in the source are deleted there. New files are copied completely first and only then swapped in; if that fails, the previous version of the dictionary stays.
 - **Double-click** opens the dictionary in the Dictionary area: the registered one that was built into this folder, otherwise the folder from the source itself. A dictionary that is only on the e-reader is opened there after asking; changes are then saved on the e-reader.
 """)),
     ("kobo", "kobo_auswerfen", N_("Ejecting"), N_("""
@@ -1183,8 +1200,10 @@ A screenshot from KOReader (menu or gesture) always has the full resolution of t
     ("", "speichern", N_("Saving and backups"), N_("""
 **Save** (Ctrl+S) writes all applied changes (yellow) of all books: chapter names and levels, blurbs, series, covers. Changes that were not applied (red) are not saved.
 
+Quitting while Bookbench is still writing (sync, restoring, adding books) asks first: it would stop in the middle.
+
 **Backups**
-- Before saving, every affected file is copied to the backup folder: **<name>_YYYYMMDD_HHMMSS.epub**. The newest backups of each book are kept ([[einst_speichern]]).
+- Before saving, every affected file is copied to the backup folder: **<name>_YYYYMMDD_HHMMSS_<id>.epub**. The id stands for the folder the book is in, so books with the same file name do not push each other's backups out. The newest backups of each book are kept ([[einst_speichern]]).
 - Do not put the backup folder on the e-reader: otherwise KOReader shows the backups as books. The default is a folder in the user directory.
 - To go back: copy the backup over the book (rename it back to the original name).
 
@@ -1210,6 +1229,10 @@ All settings are in **einstellungen.json** in the settings folder ([[dateien]]).
 - [[einst_erweitert]]
 
 Options that only matter with another setting (e.g. the tooltip delay, the Claude model) only appear when that setting is on.
+
+**Gear**: areas with settings of their own (Library, Table of contents, Metadata, E-reader, KOReader, Extensions) have a gear at the right end of their toolbar, the info panel one at its top right. It opens the matching page directly.
+
+**New after an update**: settings that came with an update get a coloured frame, their page a dot in the tree (and the pages above it) and a short note at the top on what is new. Once you have looked at a page, it is no longer highlighted the next time. Can be switched off: [[einst_oberflaeche]].
 """)),
     ("einstellungen", "einst_darstellung", N_("Language and theme"), N_("""
 **Language** (default: automatic)
@@ -1226,6 +1249,7 @@ Options that only matter with another setting (e.g. the tooltip delay, the Claud
 - **Show tooltips** (default: on) and **Delay** (default: 600 ms): explanations when the mouse stays over a button.
 - **Show cover in Table of contents** (default: on) and **Height** (default: 96 px): the small cover next to the book title; a click shows it large.
 - **Double-click on a book opens it in** (default: Table of contents): Table of contents, Metadata, the KOReader area (the book is selected there) or the KOReader window (selects it in the KOReader area and starts the desktop KOReader). A right-click on a book in the library offers all of them.
+- **Highlight new settings** (default: on, under After updates): after an update new settings get a coloured frame, their pages a dot and a note on what is new, until you have looked at the page ([[einstellungen]]).
 - **Sidebar expanded** (default: on): with names and counters, or only symbols. Ctrl+B switches at any time; the last state is remembered.
 
 Which pictograms are shown where: [[einst_marken]].
@@ -1268,6 +1292,9 @@ The releases come from github.com/kepfle-git/Bookbench; that is fixed in the pro
 - **This library**: only when a library on this computer is open. Where Add books puts new books ([[bibliothek_ordnerschema]]). **Detect from the books** looks for the scheme most books follow; the line below shows an example with a book of the library, or what is wrong with the scheme. Saved in the library folder (.bookbench/library.json).
 - **Default for new libraries** (default: {author_sort}/[{series}/][{series_index:2} - ]{title}, like Calibre): used when a library has no scheme of its own and none can be detected. **Reset to Calibre-like default** puts it back.
 
+**Converted books** (only with a library on this computer, since 3.3)
+- **Folder for the originals** (default: Originale): where Add books keeps the AZW3/AZW/MOBI files it converted to EPUB, inside the library and under the same path as the EPUB ([[bibliothek_hinzufuegen]]). Saved in library.json like the scheme; a changed name moves the existing folder.
+
 **Reading cache**
 - **Remember read books** (default: on): Bookbench remembers what it read from each book (table of contents, metadata, cover size) together with size and date of the file, and only reads changed files again. KOReader's book data (.sdr) counts too. Stored per library in the settings folder (einlese-cache), not in the library folder.
 - **Empty reading cache**: the next opening reads all books again.
@@ -1279,10 +1306,17 @@ What the info panel next to the library shows ([[bibliothek_infopanel]]).
 - **Blocks**, from top to bottom: **Cover** (height), **Text line** (template, size, bold, italic, alignment, colour), **Blurb** (all of it or at most n lines, the rest in the tooltip), **Status symbols** (as in the status column), **Separator**. Drag to change the order, the tick shows or hides a block, **Add** puts a new one below the selected block, **Default** brings back the blocks Bookbench comes with.
 - **Preview** on the right with the book selected in the library.
 
+**Templates** (several layouts)
+- **Template** at the top chooses which one you are editing; **New …** starts one with the default blocks, **More** copies, renames or deletes it. The first one is the **default template**.
+- **Use automatically if**: a condition as in the text lines, e.g. series="The Horus Heresy", format=PDF or status=complete (**Condition …** opens the condition window). In **Automatic** mode the panel uses the first template whose condition applies to the selected book, otherwise the default template. ▲ ▼ change the order (= the order in which the conditions are checked; whatever is at the top is the default). Below the field: whether the condition applies to the book selected in the library.
+- In the panel itself the list at the top switches between **Automatic** (shows which template is in use) and a fixed template; it only appears when there is more than one.
+
 **Templates of text lines** (like in Bookends and Bookshelf)
-- Placeholders: %title, %subtitle, %author (first author), %authors, %authors_short, %series (also %series_name), %series_num, %series_end (last number of an omnibus), %publisher, %date, %year, %language, %isbn, %tags, %description (blurb as one line), %status (unread, 53 %, finished …), %book_pct, %last_read, %finished, %read_time, %pages, %rating, %highlights, %chapters, %cover_size, %file, %format, %size. **Insert** lists them all.
+- Placeholders: %title, %subtitle, %author (first author), %authors, %authors_short, %series (also %series_name), %series_num, %series_end (last number of an omnibus), %publisher, %date, %year, %language, %isbn, %tags, %description (blurb as one line), %status (unread, 53 %, finished …), %book_pct, %last_read, %finished, %read_time, %pages, %rating, %highlights, %chapters, %cover_size, %file, %format, %size. **Placeholder** below the field lists them all, **B** and **I** set bold and italic.
 - Own fields (Settings > Metadata and Calibre) as %#name, e.g. %#subtitle. %subtitle is the own field that has "subtitle" or "Untertitel" in its name.
-- **Conditions**: [if:series]…[/if] only shows its part when the field is not empty; [else] for the other case; "not" turns it round: [if:not subtitle]. They can be nested: [if:series]%series[if:series_num] #%series_num[/if][/if].
+- **Conditions** work as in Bookends: [if:series]…[/if] only shows its part when the field is not empty; [else] for the other case; "not" turns it round: [if:not subtitle]. Comparisons with = ≠ < > ≤ ≥: [if:series_num>1], [if:language=en], [if:year>=2020]; numbers (and times like 22:00) compare as numbers, everything else as text, < > ≤ ≥ only with numbers. Several parts with and/or/not and brackets: [if:status=reading and book_pct>50]. @field compares with another field: [if:series_num=@series_end]. Text with spaces gets quotes: [if:author="Dan Abnett"]. They can be nested: [if:series]%series[if:series_num] #%series_num[/if][/if].
+- What conditions compare is the raw value, not the text shown: %status as unread, reading, complete or abandoned (empty if unknown), %book_pct as a number 0-100, %read_time in minutes, %rating as the number of stars, %size in kilobytes, %pages, %highlights and %year as numbers.
+- **Condition …** below the field (or **New …** under Conditions) opens the condition window of the KOReader workbench: one or more parts, each with not, field, comparison and value, joined with and or or; selected text of the line becomes the "then" text. The list **Conditions** shows the conditions of the line (nested ones below their outer one, the one at the cursor is selected); **Edit …** (or double-click) and **Dissolve** (removes the condition, keeps its "then" text) as in the Bookends editor ([[vorschau_bookends]]).
 - [b]…[/b] bold and [i]…[/i] italic inside a line.
 - A line that ends up empty (or only separators like · and -) is left out.
 """)),
@@ -1415,7 +1449,7 @@ How many KOReader backups are kept: [[einst_speichern]].
 - **Skip this version**: no more window for it at start; the manual check still shows it.
 - A copy running from source code (git clone) is not replaced; update it with git pull.
 
-The **desktop KOReader** for the KOReader area (Linux only) is not part of the installation ([[vorschau]]).
+The **desktop KOReader** for the KOReader area (on Windows the unofficial native port) is not part of the installation ([[vorschau]]).
 """)),
     ("", "fehler", N_("Troubleshooting"), N_("""
 **KOReader still shows the old chapter names, blurb or cover**

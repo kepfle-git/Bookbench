@@ -36,7 +36,7 @@ import urllib.parse
 import urllib.request
 from urllib.parse import quote, urlparse
 
-from bookbench.core.toc_report import clean  # noqa: E402
+from bookbench.core.toc_report import clean, dekodieren  # noqa: E402
 from bookbench.i18n import _
 
 MODEL = "claude-haiku-5-5"
@@ -79,9 +79,9 @@ or, if you found no publisher blurb: {{"none": true}}"""
 
 # ---------------------------------------------------------------- Metadaten
 def read_opf(z):
-    container = z.read("META-INF/container.xml").decode("utf-8", "replace")
+    container = dekodieren(z.read("META-INF/container.xml"))
     opf_path = re.search(r'full-path="([^"]+)"', container).group(1)
-    return opf_path, z.read(opf_path).decode("utf-8-sig", "replace")
+    return opf_path, dekodieren(z.read(opf_path))
 
 
 def _dc(opf, tag):

@@ -6,6 +6,9 @@ preview/bookends_conditions.py.
   BedingungFenster   Teile (nicht, Feld, Vergleich, Wert) mit „alle“ (and) oder „eine“ (or), darunter der fertige
                      Ausdruck; „Als Text bearbeiten“ für alles, was die Teile nicht fassen (Klammern, and und or
                      gemischt). Dann- und Sonst-Text. ergebnis() -> (ausdruck, dann, sonst)
+                     Seit 3.1-beta1 auch fürs Infopanel: erklaerung (Text unten) und feld_beispiel (Frage bei
+                     „Anderes Feld …“) lassen sich ersetzen; mit_text=False ohne Dann/Sonst (nur der Ausdruck, für
+                     die Regel einer Infopanel-Vorlage).
 """
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QGridLayout, QHBoxLayout, QInputDialog,
@@ -74,7 +77,7 @@ class _Teil(QWidget):
 
     def _feld_gewaehlt(self, i):
         if self.feld.itemData(i) == EIGENES:
-            name, ok = QInputDialog.getText(self, _("Other field"), _("Field name (for example calibre{mood}):"))
+            name, ok = QInputDialog.getText(self, _("Other field"), self.fenster.feld_frage)
             name = (name or "").strip()
             if ok and name:
                 self.feld.insertItem(self.feld.count() - 1, name, name)
@@ -99,13 +102,15 @@ class _Teil(QWidget):
 
 
 class BedingungFenster(QDialog):
-    def __init__(self, eltern, felder, ausdruck="", dann="", sonst=None, familie=None, neu=True):
+    def __init__(self, eltern, felder, ausdruck="", dann="", sonst=None, familie=None, neu=True, erklaerung=None,
+                 feld_frage=None, mit_text=True):
         super().__init__(eltern)
         self.felder = felder
+        self.feld_frage = feld_frage or _("Field name (for example calibre{mood}):")
         self.setWindowTitle(_("New condition") if neu else _("Edit condition"))
         self.resize(640, 420)
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel(_("Show the text if")))
+        lay.addWidget(QLabel(_("Show the text if") if mit_text else _("Use it if")))
         self.verkn = QComboBox()
         self.verkn.addItem(_("all of these apply (and)"), "and")
         self.verkn.addItem(_("one of these applies (or)"), "or")
@@ -134,14 +139,19 @@ class BedingungFenster(QDialog):
         g.addWidget(self.sonst_an, 2, 0)
         self.sonst = QLineEdit(sonst or "")
         g.addWidget(self.sonst, 2, 1)
+        dann_lab = g.itemAtPosition(1, 0).widget()
+        for w in (dann_lab, self.dann, self.sonst_an, self.sonst):
+            w.setVisible(mit_text)
+        self.mit_text = mit_text
         lay.addLayout(g)
         for f in (self.roh, self.dann, self.sonst):
             mit_symbolen(f, familie)
         self.meldung = hinweis("")
         lay.addWidget(self.meldung)
-        lay.addWidget(hinweis(_("Operators: = equal, ≠ not equal, < > ≤ ≥ for numbers and times (22:00). \"has a "
-                                "value\" is true if the field is not empty (for example a series). Text with spaces "
-                                "gets quotes. Nested conditions and tokens stay as text in Then/Otherwise.")))
+        lay.addWidget(hinweis(erklaerung or _(
+            "Operators: = equal, ≠ not equal, < > ≤ ≥ for numbers and times (22:00). \"has a value\" is true if the "
+            "field is not empty (for example a series). Text with spaces gets quotes. Nested conditions and tokens stay "
+            "as text in Then/Otherwise.")))
         lay.addStretch(1)
         self.knoepfe = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         self.knoepfe.accepted.connect(self.accept)

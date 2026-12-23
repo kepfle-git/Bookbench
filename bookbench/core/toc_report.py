@@ -22,6 +22,43 @@ GENERIC = re.compile(
     r"(\d+|[ivxlcdm]+|(" + "|".join(NUMWORDS) + r")([\s-](" + "|".join(NUMWORDS) + r"))?)\s*[:.]?$", re.I)
 
 
+_XML_KODIERUNG = re.compile(r"""^(\s*<\?xml\b[^>]*?\bencoding\s*=\s*["'])([\w.:-]+)(["'])""")
+_META_KODIERUNG = re.compile(r"""(<meta\b[^>]*?\bcharset\s*=\s*["']?)([\w.:-]+)""", re.I)
+
+
+def dekodieren(roh):
+    """Text einer XML/XHTML-Datei aus dem EPUB (seit 3.2-beta4): BOM, sonst UTF-8 (gültiges UTF-8 ist nie
+    zufällig Latin-1 mit Umlauten, falsche Angaben im Kopf dagegen gibt es), sonst die Kodierung aus
+    <?xml … encoding>, sonst cp1252. Vorher galt immer UTF-8 mit Ersatzzeichen - beim Speichern gingen Umlaute aus
+    Latin-1-Dateien verloren."""
+    if roh[:3] == b"\xef\xbb\xbf":
+        return roh[3:].decode("utf-8", "replace")
+    if roh[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return roh.decode("utf-16", "replace")
+    m = re.match(rb"""\s*<\?xml\b[^>]*?\bencoding\s*=\s*["']([\w.:-]+)["']""", roh)
+    kod = m.group(1).decode("ascii").lower() if m else ""
+    for k in ["utf-8"] + (["cp1252", kod] if kod in ("iso-8859-1", "latin-1", "latin1") else
+                          [kod] if kod and not kod.startswith(("utf", "ucs")) else []):
+        try:
+            return roh.decode(k)
+        except (UnicodeDecodeError, LookupError):
+            continue
+    text = roh.decode("utf-8", "replace")                  # UTF-8 mit einzelnen kaputten Stellen oder doch cp1252?
+    if text.count("\ufffd") <= sum(1 for c in text if ord(c) > 127 and c != "\ufffd"):
+        return text
+    return roh.decode("cp1252", "replace")
+
+
+def kodieren(text):
+    """Bytes zum Zurückschreiben: immer UTF-8, und die Angaben im Kopf (<?xml encoding>, <meta charset>) passen dazu."""
+    text = _XML_KODIERUNG.sub(lambda m: m.group(0) if m.group(2).lower() in ("utf-8", "utf8")
+                              else m.group(1) + "utf-8" + m.group(3), text, count=1)
+    kopf = text[:4096]
+    neu = _META_KODIERUNG.sub(lambda m: m.group(0) if m.group(2).lower() in ("utf-8", "utf8")
+                              else m.group(1) + "utf-8", kopf, count=1)
+    return (neu + text[4096:]).encode("utf-8")
+
+
 def clean(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", s))).strip()
 
@@ -30,9 +67,9 @@ def read_toc(path):
     """Gibt (Buchtitel, [(Tiefe, Titel), ...]) zurueck. Bevorzugt nav.xhtml (EPUB3), sonst toc.ncx."""
     with zipfile.ZipFile(path) as z:
         names = z.namelist()
-        container = z.read("META-INF/container.xml").decode("utf-8", "replace")
+        container = dekodieren(z.read("META-INF/container.xml"))
         opf_path = re.search(r'full-path="([^"]+)"', container).group(1)
-        opf = z.read(opf_path).decode("utf-8", "replace")
+        opf = dekodieren(z.read(opf_path))
         base = posixpath.dirname(opf_path)
         m = re.search(r"<dc:title[^>]*>(.*?)</dc:title>", opf, re.S)
         title = clean(m.group(1)) if m else path.stem
@@ -53,12 +90,12 @@ def read_toc(path):
 
         nav = href_of(r'properties="[^"]*\bnav\b')
         if nav:
-            toc = parse_nav(z.read(nav).decode("utf-8", "replace"))
+            toc = parse_nav(dekodieren(z.read(nav)))
             if toc:
                 return title, resolve(toc, nav)
         ncx = href_of(r'media-type="application/x-dtbncx\+xml"')
         if ncx:
-            return title, resolve(parse_ncx(z.read(ncx).decode("utf-8", "replace")), ncx)
+            return title, resolve(parse_ncx(dekodieren(z.read(ncx))), ncx)
     return title, []
 
 
@@ -77,7 +114,7 @@ def text_lines(z, href, names):
     file, __, frag = href.partition("#")
     if file not in names:
         return []
-    src = z.read(file).decode("utf-8", "replace")
+    src = dekodieren(z.read(file))
     src = re.sub(r"<head\b.*?</head>", "", src, flags=re.S | re.I)   # <title> im Kopf ist kein Buchtext
     if frag:
         m = re.search(r"""id=["']%s["']""" % re.escape(frag), src)

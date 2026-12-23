@@ -8,9 +8,12 @@ empfangende Objekt gehört - hier dem Hauptthread. Kein Abfragen, keine Verzöge
 
   einrichten()          einmal im Hauptthread, nach dem Anlegen der QApplication
   im_hauptthread(fn)    fn() läuft bald im Hauptthread (aus jedem Thread aufrufbar)
-  starten(fn)           fn() in einem neuen Hilfsthread (daemon: hält das Beenden nicht auf)
+  starten(fn, bei_fehler=None)   fn() in einem neuen Hilfsthread (daemon: hält das Beenden nicht auf). Scheitert fn
+                        unerwartet, läuft bei_fehler(Text) im Hauptthread (seit 3.2-beta4: sonst bleibt z. B. das
+                        „läuft gerade“ eines Bereichs bis zum Neustart stehen)
 """
 import threading
+import traceback
 
 from PySide6.QtCore import QObject, Signal
 
@@ -33,7 +36,15 @@ def im_hauptthread(fn):
     _bote.aufruf.emit(fn)
 
 
-def starten(fn):
-    t = threading.Thread(target=fn, daemon=True)
+def starten(fn, bei_fehler=None):
+    def lauf():
+        try:
+            fn()
+        except Exception as e:
+            traceback.print_exc()
+            if bei_fehler is not None:
+                text = str(e) or e.__class__.__name__
+                im_hauptthread(lambda: bei_fehler(text))
+    t = threading.Thread(target=lauf, daemon=True)
     t.start()
     return t

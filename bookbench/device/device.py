@@ -259,7 +259,14 @@ def groesse_text(n):
 
 
 # ================================================================ Sichern
-def _dateien_unter(wurzel, rel):
+def _merken(fehler):
+    """onerror für os.walk: nicht lesbare Ordner in die Liste fehler [Text] (seit 3.2-beta4), ohne Liste übergehen."""
+    if fehler is None:
+        return None
+    return lambda e: fehler.append(str(e))
+
+
+def _dateien_unter(wurzel, rel, fehler=None):
     """Alle Dateien unter wurzel/rel (Datei oder Ordner), als relative Pfade mit "/"."""
     p = Path(wurzel) / rel
     if p.is_file():
@@ -267,20 +274,20 @@ def _dateien_unter(wurzel, rel):
     if not p.is_dir():
         return []
     erg = []
-    for ordner, __, dateien in os.walk(p):
+    for ordner, __, dateien in os.walk(p, onerror=_merken(fehler)):
         for d in dateien:
             erg.append(Path(ordner, d).relative_to(wurzel).as_posix())
     return erg
 
 
-def _sdr_ordner(wurzel, art=None):
+def _sdr_ordner(wurzel, art=None, fehler=None):
     """Alle .sdr-Ordner unter der Wurzel (relativ, "/" getrennt), ohne Systemordner und
     den KOReader-Ordner. Auf dem Kindle liegen dort auch die Kindle-eigenen Dateien
     (.azw3f usw.) - die kommen mit, schaden beim Zurückspielen nicht."""
     art = art or art_von(wurzel)
     auslassen = _NICHT_DURCHSUCHEN | _NICHT_DURCHSUCHEN_ART.get(art, set())
     erg = []
-    for ordner, unter, __ in os.walk(wurzel):
+    for ordner, unter, __ in os.walk(wurzel, onerror=_merken(fehler)):
         if Path(ordner) == Path(wurzel):
             unter[:] = [u for u in unter if u not in auslassen]
         for u in list(unter):
@@ -290,18 +297,21 @@ def _sdr_ordner(wurzel, art=None):
     return erg
 
 
-def teile_ermitteln(wurzel):
-    """{schlüssel: [relative Pfade]} für alle Teile, die es auf dem Gerät gibt."""
+def teile_ermitteln(wurzel, fehler=None, nur=None):
+    """{schlüssel: [relative Pfade]} für alle Teile (nur: diese), die es auf dem Gerät gibt. fehler (Liste): nicht
+    lesbare Ordner."""
     erg = {}
     art = art_von(wurzel)
     for k, __, __, pfade, __ in teile(art):
+        if nur is not None and k not in nur:
+            continue
         dateien = []
         for rel in pfade:
             if rel == "*.sdr":
-                for s in _sdr_ordner(wurzel, art):
-                    dateien.extend(_dateien_unter(wurzel, s))
+                for s in _sdr_ordner(wurzel, art, fehler):
+                    dateien.extend(_dateien_unter(wurzel, s, fehler))
             else:
-                dateien.extend(_dateien_unter(wurzel, rel))
+                dateien.extend(_dateien_unter(wurzel, rel, fehler))
         if dateien:
             erg[k] = sorted(set(dateien))
     return erg
@@ -347,12 +357,20 @@ def sicherung_art(inhalt, namen=()):
     return art if art in ARTEN else art_aus_namen(namen)
 
 
-def sichern(wurzel, ziel_ordner, teile, info=None, anzahl=10, anlass=""):
+def sichern(wurzel, ziel_ordner, teile, info=None, anzahl=10, anlass="", fehler=None, behalten=()):
     """Legt <ziel_ordner>/KOReader_JJJJMMTT_HHMMSS.zip an und gibt den Pfad zurück.
-    teile: Schlüssel aus TEILE. Hält die neuesten `anzahl` Sicherungen."""
+    teile: Schlüssel aus TEILE. Hält die neuesten `anzahl` Sicherungen, dazu die in behalten (die gerade
+    zurückgespielte, seit 3.2-beta4).
+    Lässt sich etwas auf dem Gerät nicht lesen (seit 3.2-beta4 beachtet): mit der Liste fehler kommt es dorthin, und
+    die Sicherung enthält den Rest; ohne die Liste gibt es einen OSError und keine Sicherung - so vor dem
+    Zurückspielen, das sich auf sie verlässt."""
     ziel_ordner = Path(ziel_ordner)
     ziel_ordner.mkdir(parents=True, exist_ok=True)
-    vorhanden = teile_ermitteln(wurzel)
+    unlesbar = []
+    vorhanden = teile_ermitteln(wurzel, unlesbar, teile)
+    unlesbar = sorted(set(unlesbar))
+    if unlesbar and fehler is None:
+        raise OSError(_("The backup would be incomplete, not readable: {liste}").format(liste="; ".join(unlesbar[:5])))
     art = art_von(wurzel)
     stempel = datetime.now()
     ziel = ziel_ordner / f"{PRAEFIX}{stempel:%Y%m%d_%H%M%S}.zip"
@@ -366,21 +384,41 @@ def sichern(wurzel, ziel_ordner, teile, info=None, anzahl=10, anlass=""):
                                                  "koreader")}, art=art),
               "teile": {}}
     tmp = ziel.with_suffix(".tmp")
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-        for k in teile:
-            dateien = vorhanden.get(k, [])
-            for rel in dateien:
-                z.write(Path(wurzel) / rel, rel)
-            inhalt["teile"][k] = {"dateien": len(dateien), "bytes": summe(wurzel, dateien)}
-        z.writestr(INHALT, json.dumps(inhalt, ensure_ascii=False, indent=1))
-    os.replace(tmp, ziel)
-    _aufraeumen(ziel_ordner, anzahl)
+    try:
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as z:
+            for k in teile:
+                dateien = []
+                for rel in vorhanden.get(k, []):
+                    try:                                    # erst ganz lesen: kein halber Eintrag im ZIP
+                        daten = (Path(wurzel) / rel).read_bytes()
+                        zi = zipfile.ZipInfo.from_file(Path(wurzel) / rel, rel, strict_timestamps=False)
+                    except OSError as e:
+                        if fehler is None:
+                            raise
+                        unlesbar.append(str(e))
+                        continue
+                    z.writestr(zi, daten, compress_type=zipfile.ZIP_DEFLATED)
+                    dateien.append(rel)
+                inhalt["teile"][k] = {"dateien": len(dateien), "bytes": summe(wurzel, dateien)}
+            if unlesbar:
+                inhalt["unlesbar"] = unlesbar
+            z.writestr(INHALT, json.dumps(inhalt, ensure_ascii=False, indent=1))
+        os.replace(tmp, ziel)
+    except BaseException:
+        _weg([tmp])
+        raise
+    if fehler is not None:
+        fehler += unlesbar
+    _aufraeumen(ziel_ordner, anzahl, behalten)
     return ziel
 
 
-def _aufraeumen(ordner, anzahl):
+def _aufraeumen(ordner, anzahl, behalten=()):
     alle = sicherungen(ordner)
+    behalten = {str(Path(b).resolve()) for b in behalten}
     for s in alle[max(1, anzahl):]:
+        if str(Path(s["pfad"]).resolve()) in behalten:
+            continue
         try:
             Path(s["pfad"]).unlink()
         except OSError:
@@ -426,16 +464,35 @@ def sicherungen(ordner):
     return sorted(erg, key=lambda s: (s["datum"], s["pfad"]), reverse=True)
 
 
+def _sicherung_oeffnen(pfad):
+    """ZIP öffnen und ganz prüfen (seit 3.2-beta4): beschädigt → OSError, bevor etwas geschrieben wird."""
+    try:
+        z = zipfile.ZipFile(pfad)
+    except (zipfile.BadZipFile, OSError) as e:
+        raise OSError(_("The backup cannot be read ({fehler}); nothing was restored.").format(fehler=e)) from e
+    try:
+        kaputt = z.testzip()
+    except Exception as e:                                  # BadZipFile, zlib.error, EOFError, OSError …
+        kaputt = str(e) or e.__class__.__name__
+    if kaputt:
+        z.close()
+        raise OSError(_("The backup is damaged ({datei}); nothing was restored.").format(datei=kaputt))
+    return z
+
+
 def zurueckspielen(pfad, wurzel, gewaehlt):
     """Schreibt die Dateien der gewählten Teile aus der Sicherung aufs Gerät.
     Vorhandene Dateien werden überschrieben, andere bleiben unberührt. Stammt die Sicherung
     von einer anderen Geräteart, landet der KOReader-Ordner am Ort der Zielart; Teile, die
     es dort nicht gibt (Kobo eReader.conf), bleiben weg. Gibt die Anzahl geschriebener
-    Dateien zurück."""
+    Dateien zurück.
+    Seit 3.2-beta4 als Ganzes: das ZIP wird vorher geprüft, alle Dateien kommen erst als .tmp aufs Gerät, dann
+    werden sie getauscht (alte Fassung kurz als .bookbench-alt daneben). Geht unterwegs etwas schief, kommt der
+    vorige Stand zurück und es gibt einen OSError; geht auch das nicht, nennt er die betroffenen Dateien."""
     wurzel = Path(wurzel).resolve()
     ziel_art = art_von(wurzel)
-    n = 0
-    with zipfile.ZipFile(pfad) as z:
+    bereit = []                                             # (zi, ziel, tmp)
+    with _sicherung_oeffnen(pfad) as z:
         try:
             inhalt = inhalt_lesen(z)
         except (KeyError, ValueError):
@@ -443,32 +500,76 @@ def zurueckspielen(pfad, wurzel, gewaehlt):
         quell_art = sicherung_art(inhalt, z.namelist())
         q_ko, z_ko = ko_ordner(quell_art) + "/", ko_ordner(ziel_art) + "/"
         erlaubt = {k for k, *__ in teile(ziel_art)}
-        for zi in z.infolist():
-            if zi.is_dir() or zi.filename in (INHALT, INHALT_ALT):
-                continue
-            k = _teil_von(zi.filename, quell_art)
-            if k not in gewaehlt or k not in erlaubt:
-                continue
-            rel = zi.filename
-            if rel.startswith(q_ko):
-                rel = z_ko + rel[len(q_ko):]
-            ziel = (wurzel / rel).resolve()
-            if wurzel not in ziel.parents:                  # keine Pfade außerhalb des Geräts
-                continue
-            ziel.parent.mkdir(parents=True, exist_ok=True)
-            tmp = ziel.with_name(ziel.name + ".tmp")
-            with z.open(zi) as quelle, open(tmp, "wb") as f:
-                shutil.copyfileobj(quelle, f)
+        try:
+            for zi in z.infolist():                         # Schritt 1: alles als .tmp neben das Ziel
+                if zi.is_dir() or zi.filename in (INHALT, INHALT_ALT):
+                    continue
+                k = _teil_von(zi.filename, quell_art)
+                if k not in gewaehlt or k not in erlaubt:
+                    continue
+                rel = zi.filename
+                if rel.startswith(q_ko):
+                    rel = z_ko + rel[len(q_ko):]
+                ziel = (wurzel / rel).resolve()
+                if wurzel not in ziel.parents:              # keine Pfade außerhalb des Geräts
+                    continue
+                ziel.parent.mkdir(parents=True, exist_ok=True)
+                tmp = ziel.with_name(ziel.name + ".tmp")
+                bereit.append((zi, ziel, tmp))
+                with z.open(zi) as quelle, open(tmp, "wb") as f:
+                    shutil.copyfileobj(quelle, f)
+        except BaseException as e:
+            _weg([t for __, __, t in bereit])
+            if isinstance(e, Exception) and not isinstance(e, OSError):
+                raise OSError(_("The backup could not be read ({fehler}); nothing was restored.").format(
+                    fehler=e)) from e
+            raise
+    getauscht = []                                          # (ziel, alte Fassung oder None)
+    try:
+        for zi, ziel, tmp in bereit:                        # Schritt 2: tauschen
+            alt = None
+            if ziel.exists():
+                alt = ziel.with_name(ziel.name + ".bookbench-alt")
+                os.replace(ziel, alt)
+            getauscht.append((ziel, alt))
             os.replace(tmp, ziel)
-            zeit = time.mktime(zi.date_time + (0, 0, -1))
-            os.utime(ziel, (zeit, zeit))
-            n += 1
-    return n
+            try:
+                zeit = time.mktime(zi.date_time + (0, 0, -1))
+                os.utime(ziel, (zeit, zeit))
+            except (OSError, OverflowError, ValueError):
+                pass
+    except OSError as e:
+        haengt = []
+        for ziel, alt in reversed(getauscht):               # vorigen Stand zurück
+            try:
+                if alt is not None:
+                    os.replace(alt, ziel)
+                else:
+                    ziel.unlink(missing_ok=True)
+            except OSError:
+                haengt.append(ziel.relative_to(wurzel).as_posix())
+        _weg([t for __, __, t in bereit])
+        if haengt:
+            raise OSError(_("Restoring failed ({fehler}) and could not be undone completely - check these files "
+                            "(the state before is in the backup folder): {liste}").format(
+                fehler=e, liste=", ".join(haengt))) from e
+        raise OSError(_("Restoring failed ({fehler}); the previous state was put back.").format(fehler=e)) from e
+    _weg([alt for __, alt in getauscht if alt is not None])
+    return len(bereit)
+
+
+def _weg(pfade):
+    for p in pfade:
+        try:
+            Path(p).unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 VERLAUF_REL = "settings/lookup_history.lua"          # im KOReader-Ordner
 VERLAUF = KOREADER + "/" + VERLAUF_REL
-NICHT_KOPIEREN = {"bookbench.json", "werkstatt.json"}   # Arbeitsdatei im Wörterbuch-Ordner (neu, bis 0.24)
+NICHT_KOPIEREN = {"bookbench.json", "werkstatt.json", "bookbench.json.defekt", "werkstatt.json.defekt",
+                  "bookbench.json.tmp"}                  # Arbeitsdatei im Wörterbuch-Ordner (neu, bis 0.24)
 
 
 def verlauf_lesen(wurzel=None, sicherungsordner=None):
@@ -591,25 +692,70 @@ def woerterbuecher(quelle, wurzel, quellen=None):
 def woerterbuch_kopieren(quelle_ordner, wurzel):
     """Kopiert den Wörterbuch-Ordner nach <KOReader-Ordner>/data/dict/<Name>/. Dateien im
     Ziel, die es in der Quelle nicht (mehr) gibt, werden entfernt (z. B. eine alte .dict
-    neben einer neuen .dict.dz). Gibt die Anzahl kopierter Dateien zurück."""
+    neben einer neuen .dict.dz). Gibt die Anzahl kopierter Dateien zurück.
+    Seit 3.2-beta4 ohne Mischstand: geänderte Dateien kommen erst vollständig (Größe geprüft) in einen
+    Zwischenordner neben data/dict (dort sucht KOReader keine Wörterbücher), dann wird getauscht; alte Dateien
+    liegen dabei im Zwischenordner und kommen bei einem Fehler zurück (OSError, voriger Stand bleibt)."""
     q = Path(quelle_ordner)
     ziel = dict_ordner(wurzel) / q.name
     ziel.mkdir(parents=True, exist_ok=True)
     dateien = [p for p in q.iterdir() if p.is_file() and p.name not in NICHT_KOPIEREN]
     namen = {p.name for p in dateien}
-    for p in ziel.iterdir():
-        if p.is_file() and p.name not in namen:
-            p.unlink()
-    n = 0
-    for p in dateien:
-        z = ziel / p.name
-        if _gleich(p, z):
-            continue
-        tmp = z.with_name(z.name + ".tmp")
-        shutil.copy2(p, tmp)
-        os.replace(tmp, z)
-        n += 1
-    return n
+    zwischen = dict_ordner(wurzel).parent / ".bookbench-dict" / q.name
+    neu_o, alt_o = zwischen / "neu", zwischen / "alt"
+    shutil.rmtree(zwischen, ignore_errors=True)            # Reste eines abgebrochenen Laufs
+    neu_o.mkdir(parents=True)
+    alt_o.mkdir()
+    geaendert = [p for p in dateien if not _gleich(p, ziel / p.name)]
+    veraltet = [p for p in ziel.iterdir() if p.is_file() and p.name not in namen]
+    try:
+        for p in geaendert:                                 # Schritt 1: neue Fassungen bereitlegen
+            shutil.copy2(p, neu_o / p.name)
+            if (neu_o / p.name).stat().st_size != p.stat().st_size:
+                raise OSError(_("{datei} was not copied completely").format(datei=p.name))
+    except BaseException:
+        _zwischen_weg(zwischen)
+        raise
+    erledigt = []                                           # (Name, alte Fassung beiseite?, neue eingesetzt?)
+    try:
+        for p in veraltet:                                  # Schritt 2: veraltete beiseite, neue einsetzen
+            os.replace(p, alt_o / p.name)
+            erledigt.append((p.name, True, False))
+        for p in geaendert:
+            z = ziel / p.name
+            hatte = z.exists()
+            if hatte:
+                os.replace(z, alt_o / p.name)
+            erledigt.append((p.name, hatte, False))
+            os.replace(neu_o / p.name, z)
+            erledigt[-1] = (p.name, hatte, True)
+    except OSError as e:
+        haengt = []
+        for name, hatte, eingesetzt in reversed(erledigt):
+            try:
+                if eingesetzt:
+                    (ziel / name).unlink()
+                if hatte:
+                    os.replace(alt_o / name, ziel / name)
+            except OSError:
+                haengt.append(name)
+        if haengt:
+            raise OSError(_("Copying the dictionary {name} failed ({fehler}); these files could not be put back "
+                            "(they are in {ordner}): {liste}").format(name=q.name, fehler=e, ordner=alt_o,
+                                                                     liste=", ".join(haengt))) from e
+        _zwischen_weg(zwischen)
+        raise OSError(_("Copying the dictionary {name} failed ({fehler}); the previous version is unchanged.")
+                      .format(name=q.name, fehler=e)) from e
+    _zwischen_weg(zwischen)
+    return len(geaendert)
+
+
+def _zwischen_weg(zwischen):
+    shutil.rmtree(zwischen, ignore_errors=True)
+    try:
+        zwischen.parent.rmdir()                             # .bookbench-dict, wenn leer
+    except OSError:
+        pass
 
 
 # ================================================================ Auswerfen

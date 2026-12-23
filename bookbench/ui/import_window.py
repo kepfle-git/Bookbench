@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFormLayou
                                QPushButton, QSplitter, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from bookbench.core import book_import as bi
+from bookbench.core import convert as kconv
 from bookbench.core import folder_scheme as fs
 from bookbench.device import device as kg
 from bookbench.i18n import N_, _, ngettext
@@ -182,7 +183,7 @@ class ImportFenster(QDialog):
     def dateien_waehlen(self):
         from PySide6.QtWidgets import QFileDialog
         start = self.app.e.get("import_quelle") or str(Path.home())
-        dateien, __ = QFileDialog.getOpenFileNames(self, _("Add books"), start, _("E-books") + " (*.epub *.kepub)")
+        dateien, __ = QFileDialog.getOpenFileNames(self, _("Add books"), start, _("E-books") + " (*.epub *.kepub *.pdf *.azw3 *.azw *.mobi)")
         if dateien:
             self.app.e["import_quelle"] = str(Path(dateien[0]).parent)
             self.hinzufuegen(dateien)
@@ -199,13 +200,13 @@ class ImportFenster(QDialog):
             return
         self._laeuft = True
         self.zusammenfassung.setText(_("Reading …"))
-        schon = {str(Path(e.quelle).resolve()) for e in self.eintraege}
+        schon = {str(Path(e.original or e.quelle).resolve()) for e in self.eintraege}
         vorhandene = [b for b in self.app.buecher if not b.fehler]
         wurzel, vorlage = self.app.ordner, self.vorlage
         bisher = [e for e in self.eintraege]
 
         def arbeit():
-            dateien = [d for d in bi.dateien_sammeln(pfade) if str(Path(d).resolve()) not in schon]
+            dateien = [d for d in bi.dateien_sammeln(pfade, kindle=True) if str(Path(d).resolve()) not in schon]
             neu = bi.planen(dateien, vorhandene, wurzel, vorlage)
             for e in neu:                            # Duplikate gegenüber dem, was schon in der Liste steht
                 if not e.duplikat and not e.buch.fehler:
@@ -213,10 +214,19 @@ class ImportFenster(QDialog):
                     if w is not None:
                         e.duplikat, e.grund, e.aktion = w, "liste", "ueberspringen"
             threads.im_hauptthread(lambda: self._dazu(neu))
-        threads.starten(arbeit)
+        threads.starten(arbeit, self._gescheitert)
+
+    def _gescheitert(self, text):
+        self._laeuft = self._schreibt = False
+        self.zaehlen()
+        dialogs.fehler(self, _("Add books"), text)
 
     def _dazu(self, neu):
         self._laeuft = False
+        if not self.isVisible():                 # inzwischen geschlossen
+            for e in neu:
+                e.aufraeumen()
+            return
         self.eintraege += neu
         for e in neu:
             self._zeile(e)
@@ -224,15 +234,24 @@ class ImportFenster(QDialog):
             self.zeilen[id(neu[0])].setSelected(True)
         self.zaehlen()
         if not neu:
-            self.zusammenfassung.setText(_("No new EPUB or KEPUB files found."))
+            self.zusammenfassung.setText(_("No new e-books found."))
 
     def entfernen(self):
         weg = {id(e) for e in self._gewaehlt()}
         for e in [e for e in self.eintraege if id(e) in weg]:
             it = self.zeilen.pop(id(e))
             self.tabelle.takeTopLevelItem(self.tabelle.indexOfTopLevelItem(it))
+            e.aufraeumen()
         self.eintraege = [e for e in self.eintraege if id(e) not in weg]
         self.zaehlen()
+
+    def closeEvent(self, ev):
+        """Arbeitsordner umgewandelter Kindle-Bücher löschen, die nicht hinzugefügt wurden (läuft es noch, macht das
+        _fertig)."""
+        if not self._laeuft:
+            for e in self.eintraege:
+                e.aufraeumen()
+        super().closeEvent(ev)
 
     # ================================================================ Ziehen
     def dragEnterEvent(self, ev):
@@ -253,7 +272,7 @@ class ImportFenster(QDialog):
             return ["ueberspringen"]
         if e.duplikat is None:
             return ["neu", "ueberspringen"]
-        if e.grund == "liste":
+        if e.grund == "liste" or e.anderes_format():     # PDF statt EPUB: nicht unter dessen Namen ablegen
             return ["ueberspringen", "beide"]
         return ["ueberspringen", "ersetzen", "beide"]
 
@@ -268,13 +287,14 @@ class ImportFenster(QDialog):
             self.tabelle.setItemWidget(it, 0, box)
         self._box_fuellen(e, self.tabelle.itemWidget(it, 0))
         w = e.werte()
-        it.setText(1, w.get("titel") or e.quelle.name)
+        it.setText(1, (w.get("titel") or (e.original or e.quelle).name) + (
+            "  " + _("(from {format})").format(format=e.original.suffix[1:].upper()) if e.original is not None else ""))
         it.setText(2, w.get("autoren", ""))
         it.setText(3, w.get("reihe", ""))
         it.setText(4, w.get("nummer", "") if w.get("reihe") else "")
         it.setText(5, self._ziel_text(e))
         it.setToolTip(5, it.text(5))
-        it.setToolTip(1, str(e.quelle))
+        it.setToolTip(1, str(e.original or e.quelle))
 
     def _box_fuellen(self, e, box):
         """Aktionen der Zeile (ändern sich, wenn ein Duplikat dazukommt oder wegfällt)."""
@@ -397,7 +417,10 @@ class ImportFenster(QDialog):
                 grund=_(GRUND_TEXT.get(e.grund, "")), titel=getattr(e.duplikat, "titel", ""), pfad=self._dup_name(e)))
 
     def _pfad_zeigen(self, e):
-        text = _("From: {quelle}").format(quelle=e.quelle)
+        text = _("From: {quelle}").format(quelle=e.original or e.quelle)
+        if e.original is not None and not e.buch.fehler:  # umgewandelt (seit 3.2-beta3)
+            text += "\n" + _("Converted to EPUB; the original goes to the folder {ordner} of the library.").format(
+                ordner=kconv.originale_ordner(self.app.ordner).name)
         if e.aktion != "ueberspringen" or e.duplikat is None:
             text += "\n" + self._ziel_text(e)
         self.pfad_text.setText(text)
@@ -437,7 +460,7 @@ class ImportFenster(QDialog):
             return
         if not a._aenderungen_verwerfen_ok():
             return
-        self._laeuft = True
+        self._laeuft = self._schreibt = True
         self.ok.setEnabled(False)
         wurzel, sicherung, anzahl = a.ordner, a.e["sicherungsordner"], int(a.e["sicherungen_anzahl"])
         vorlage = self.vorlage
@@ -449,17 +472,15 @@ class ImportFenster(QDialog):
                 threads.im_hauptthread(lambda: a.status.set(text))
             fertig, fehler = bi.ausfuehren(zu_tun, wurzel, sicherung, anzahl, schritt)
             if fertig and speichern_schema:          # Schema merken, damit es nicht jedes Mal neu erkannt wird
-                d = bi.bibliothek_lesen(wurzel)
-                d["ordnerschema"] = vorlage
                 try:
-                    bi.bibliothek_schreiben(wurzel, d)
-                except OSError:
-                    pass
+                    bi.bibliothek_aendern(wurzel, lambda d: d.update(ordnerschema=vorlage))
+                except OSError as ex:
+                    fehler.append((bi.DATEI, str(ex)))
             threads.im_hauptthread(lambda: self._fertig(fertig, fehler))
-        threads.starten(arbeit)
+        threads.starten(arbeit, self._gescheitert)
 
     def _fertig(self, fertig, fehler):
-        self._laeuft = False
+        self._laeuft = self._schreibt = False
         a = self.app
         text = ngettext("{n} book added.", "{n} books added.", len(fertig)).format(n=len(fertig))
         if fehler:
@@ -470,7 +491,11 @@ class ImportFenster(QDialog):
         for e in [e for e in self.eintraege if id(e) in erledigt]:
             it = self.zeilen.pop(id(e))
             self.tabelle.takeTopLevelItem(self.tabelle.indexOfTopLevelItem(it))
+            e.aufraeumen()
         self.eintraege = [e for e in self.eintraege if id(e) not in erledigt]
+        if not self.isVisible():                 # während des Hinzufügens geschlossen
+            for e in self.eintraege:
+                e.aufraeumen()
         self.zaehlen()
         a.nach_import = list(fertig)
         a.laden(a.ordner)

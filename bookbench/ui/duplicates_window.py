@@ -95,7 +95,11 @@ class DuplikateFenster(QDialog):
                     _("Comparing file contents … {i}/{n}").format(i=i, n=n)))
             erg = kdu.gruppen(buecher, pruef, schritt)
             threads.im_hauptthread(lambda: self._gefunden(erg))
-        threads.starten(arbeit)
+
+        def gescheitert(text):
+            self._laeuft = False
+            self.info.setText(text)
+        threads.starten(arbeit, gescheitert)
 
     def _gefunden(self, gruppen):
         self._laeuft = False

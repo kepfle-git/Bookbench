@@ -77,8 +77,13 @@ class _Baum(QTreeWidget):
 
 class KapitelBereich(Bereich):
     kennung = "kapitel"
+    einstellungen_seite = "kapitel"                 # Zahnrad in der Werkzeugleiste (3.1-beta1)
     titel = N_("Table of contents")          # seit 2.4-beta2, vorher „Chapters“ (Kennung bleibt kapitel)
     symbol = "kapitel"
+
+    def _epubs(self):
+        """PDFs haben kein bearbeitbares Inhaltsverzeichnis (seit 3.2-beta1) und stehen hier nicht."""
+        return [b for b in self.app.buecher if not getattr(b, "pdf", False)]
 
     def __init__(self, app):
         super().__init__(app)
@@ -144,7 +149,7 @@ class KapitelBereich(Bereich):
         self.seite = teiler
         if self._liste_zustand:
             self.liste.wiederherstellen(self._liste_zustand)
-        self.liste.fuellen(listing.links_sortiert(self.app.buecher), self.buch)
+        self.liste.fuellen(listing.links_sortiert(self._epubs()), self.buch)
         return teiler
 
     def werkzeug(self):
@@ -166,7 +171,7 @@ class KapitelBereich(Bereich):
         self.liste.setzen(filter_kennung, "")
 
     def marken(self):
-        return [m for m in km.zaehlen(self.app.buecher, km.kapitel) if m[0] != "unlesbar"]
+        return [m for m in km.zaehlen(self._epubs(), km.kapitel) if m[0] != "unlesbar"]
 
     def zustand(self):
         return {"liste": self.liste.zustand()}
@@ -174,7 +179,7 @@ class KapitelBereich(Bereich):
     def wiederherstellen(self, z):
         self._liste_zustand = z.get("liste") or {}
         self.liste.wiederherstellen(self._liste_zustand)
-        self.liste.fuellen(listing.links_sortiert(self.app.buecher), self.buch)
+        self.liste.fuellen(listing.links_sortiert(self._epubs()), self.buch)
 
     def suche_fokus(self):
         self.liste.fokus()
@@ -187,7 +192,7 @@ class KapitelBereich(Bereich):
         """Bücher neu (Laden, Speichern, Alle übernehmen): Liste füllen, bisheriges Buch bleibt."""
         if self.seite is None:
             return
-        self.liste.fuellen(listing.links_sortiert(self.app.buecher), self.buch)
+        self.liste.fuellen(listing.links_sortiert(self._epubs()), self.buch)
         self._cover_zeigen()
 
     def buch_geaendert(self, b, baum=False):

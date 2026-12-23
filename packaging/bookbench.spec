@@ -58,6 +58,11 @@ datas = [
 ]
 if _vorhanden("wordfreq"):
     datas += collect_data_files("wordfreq")
+binaries = []
+if _vorhanden("pypdfium2"):                     # PDF-Cover (seit 3.2-beta1): PDFium-Bibliothek und version.json
+    from PyInstaller.utils.hooks import collect_dynamic_libs
+    datas += collect_data_files("pypdfium2") + collect_data_files("pypdfium2_raw")
+    binaries += collect_dynamic_libs("pypdfium2_raw")
 
 # bookbench lädt manches erst bei Bedarf
 hidden = [m for m in collect_submodules("bookbench")
@@ -68,7 +73,8 @@ a = Analysis(
     [os.path.join(WURZEL, "start.py")],
     pathex=[WURZEL, os.path.join(BOOK, "keller")],
     datas=datas,
-    hiddenimports=hidden,
+    binaries=binaries,
+    hiddenimports=hidden + (["pypdfium2", "pypdfium2_raw"] if _vorhanden("pypdfium2") else []),
     excludes=EXCLUDES,
     noarchive=False,
 )

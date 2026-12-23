@@ -12,10 +12,14 @@ sind die des Systems: unter KDE über das xdg-desktop-portal der KDE-Dialog, unt
   datei_speichern(eltern, titel, start="", typen=None) -> Pfad oder ""
   eingabe(eltern, titel, text, vorgabe="")       -> Text oder None
   auswahl(eltern, titel, text, punkte, start=0)  -> Index oder None
+  unerwartet(fenster)                            -> sys.excepthook: Fehler, die sonst niemand abfängt, als Fenster
 
 typen: [("JSON", "*.json"), (_("Images"), "*.jpg *.png")]; "Alle Dateien" hängt Qt
 nicht von selbst an, deshalb hier.
 """
+import sys
+import time
+import traceback
 from pathlib import Path
 
 from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
@@ -30,6 +34,33 @@ def _meldung(art, eltern, titel, text, details=None, knoepfe=QMessageBox.Ok, sta
     if standard is not None:
         m.setDefaultButton(standard)
     return m.exec()
+
+
+def unerwartet(fenster):
+    """Fehler, die in einer Schaltfläche oder einem Menüpunkt durchrutschen, anzeigen (seit 3.2-beta4: vorher stand
+    nur auf der Konsole, dass z. B. ein Profil nicht gespeichert wurde - unter Windows gibt es keine). Immer nur ein
+    Fenster, und dieselbe Stelle höchstens alle zehn Sekunden (Fehler beim Zeichnen kämen sonst ohne Ende)."""
+    stand = {"offen": False, "stelle": None, "zeit": 0.0}
+
+    def zeigen(kurz, lang, stelle):
+        if stand["offen"] or stelle == stand["stelle"] and time.time() - stand["zeit"] < 10:
+            return
+        stand["offen"] = True
+        try:
+            fehler(fenster, _("Error"), _("That did not work: {fehler}").format(fehler=kurz), lang)
+        finally:
+            stand.update(offen=False, stelle=stelle, zeit=time.time())
+
+    def haken(art, wert, tb):
+        traceback.print_exception(art, wert, tb)
+        if not issubclass(art, Exception):                  # Strg+C u. Ä.
+            return
+        from bookbench.ui import threads
+        letzte = traceback.extract_tb(tb)[-1:]
+        stelle = [(x.filename, x.lineno) for x in letzte]
+        lang = "".join(traceback.format_exception(art, wert, tb))
+        threads.im_hauptthread(lambda: zeigen(str(wert) or art.__name__, lang, stelle))
+    sys.excepthook = haken
 
 
 def info(eltern, titel, text, details=None):

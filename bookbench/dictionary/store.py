@@ -32,6 +32,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
 
+from bookbench.core import files
 from bookbench.dictionary import stardict as ksd
 from bookbench.dictionary import wikidict as W
 from bookbench.i18n import N_, _
@@ -375,9 +376,7 @@ class StarDictWoerterbuch(Basis):
         pass
 
     def _json_speichern(self):
-        tmp = self.json_pfad.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.j, ensure_ascii=False, indent=1), encoding="utf-8")
-        tmp.replace(self.json_pfad)
+        files.json_schreiben(self.json_pfad, self.j, sortieren=False)
 
     def profil(self):
         p = dict(self.j.get("profil", {}))
@@ -393,7 +392,9 @@ class StarDictWoerterbuch(Basis):
         self._json_speichern()
 
     def laden(self):
-        self.j = _json_laden(self.json_pfad)        # kann ein anderer Thread (Erzeugen) geändert haben
+        # kann ein anderer Thread (Erzeugen) geändert haben. Nicht lesbar: OSError (seit 3.2-beta4) - mit einem leeren
+        # Stand weiterzuarbeiten hieße, beim nächsten Speichern alle eigenen Einträge zu verlieren.
+        self.j = files.json_lesen(self.json_pfad)
         self.sd = ksd.lesen(self.ifo_pfad)
         self.basis, self.quellen, self._roh, self._typ = {}, {}, {}, {}
         namen = Counter(w for w, __ in self.sd.eintraege)

@@ -24,6 +24,7 @@ keine Prüfung beim Anstecken, Katalog nur aus dem Zwischenspeicher, README erst
 auf Knopfdruck (ohne Token sind es 60 Anfragen je Stunde).
 """
 import time
+import traceback
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QUrl
@@ -53,6 +54,7 @@ PRUEF_ABSTAND = 3600                     # Sekunden: beim Anstecken höchstens s
 
 class ErweiterungenBereich(Bereich):
     kennung = "erweiterungen"
+    einstellungen_seite = "updates"                 # Zahnrad in der Werkzeugleiste (3.1-beta1)
     titel = N_("Extensions")
     symbol = "erweiterungen"
 
@@ -423,8 +425,9 @@ class ErweiterungenBereich(Bereich):
                 erg = arbeit(pruefer)
             except gh.GitHubFehler as f:
                 fehler = str(f)
-            except OSError as f:
-                fehler = str(f)
+            except Exception as f:                       # auch Unerwartetes: sonst bliebe _laeuft stehen
+                traceback.print_exc()
+                fehler = str(f) or f.__class__.__name__
 
             def fertig():
                 self._laeuft = False
@@ -968,8 +971,8 @@ class ErweiterungenBereich(Bereich):
                     inhalt["patches"] = kc.patch_dateien(e, p)
                     ref, __ = p.stand_fuer(e.repo)
                     inhalt["icons"] = any("/icons/" in "/" + x for x in p.baum(e.repo, ref))
-            except (gh.GitHubFehler, OSError) as f:
-                inhalt["fehler"] = str(f)
+            except Exception as f:                       # Netz, Kontingent oder Unerwartetes: anzeigen
+                inhalt["fehler"] = str(f) or f.__class__.__name__
 
             def fertig():
                 if not inhalt["fehler"]:

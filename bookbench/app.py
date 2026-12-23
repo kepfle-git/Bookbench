@@ -29,7 +29,7 @@ from bookbench import i18n
 
 from PySide6.QtCore import QEvent, QLibraryInfo, QLocale, QObject, QSize, Qt, QTimer, QTranslator
 from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence, QShortcut
-from PySide6.QtWidgets import (QApplication, QDialogButtonBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow,
+from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow,
                                QMenu, QMessageBox, QPushButton, QSizePolicy, QStackedWidget, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 from bookbench.core import book_collections as kbc
@@ -56,6 +56,7 @@ from bookbench.ui import markers as kmk
 from bookbench.ui import sidebar as ksb
 from bookbench.ui import theme
 from bookbench.ui import threads
+from bookbench.core import whats_new as kneu
 from bookbench.version import PROGRAMM, VERSION
 
 DARSTELLUNGEN = (("hell", N_("Light")), ("dunkel", N_("Dark")), ("grimdark", N_("Grimdark")),
@@ -107,7 +108,9 @@ class App(BuchBefehle, QMainWindow):
         super().__init__()
         self._start_buch = buch
         self._popen = subprocess.Popen           # Tests ersetzen das, um den Neustart abzufangen
+        vorhanden = os.path.exists(kei.pfad())
         self.e = kei.laden()
+        kneu.beim_start(self.e, VERSION, vorhanden)                # neue Einstellungen markieren (3.1-beta1)
         blurbs.GOOGLE_KEY = self.e.get("google_key", "") or ""     # auch fürs Cover-Nachschlagen
         zuletzt = self.e.get("bereich_zuletzt")      # wird beim ersten Bereichswechsel überschrieben
         self.status = StatusText()
@@ -122,6 +125,7 @@ class App(BuchBefehle, QMainWindow):
         self.entscheidungen = kd.json_laden(kd.ENTSCHEIDUNGEN)
         self.cache = kd.json_laden(kd.KLAPPENTEXT_CACHE)
         self._arbeit = None                  # Name der laufenden Hintergrundarbeit
+        self._arbeit_schreibt = False        # ändert sie Dateien? (Rückfrage beim Beenden, seit 3.2-beta4)
         self._ordner_weg = False
         self._hilfe = None
         self.tooltips = TooltipFilter(self)
@@ -401,6 +405,9 @@ class App(BuchBefehle, QMainWindow):
         abstand = QWidget()
         abstand.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self._wz_abstand = wz.addWidget(abstand)
+        # Zahnrad rechts: Einstellungen des Bereichs (seit 3.1-beta1, Bereich.einstellungen_seite)
+        self._wz_einst = wz.addAction(theme.symbol("einstellungen"), "", lambda: self.bereich_einstellungen())
+        self._wz_einst.symbol = "einstellungen"
         self._wz_global = []
         for eintrag in (
                 ("oeffnen", _("Open"), self.ordner_oeffnen, _("Open books folder (Ctrl+O)")),
@@ -451,12 +458,28 @@ class App(BuchBefehle, QMainWindow):
                 if knopf is not None:
                     knopf.setPopupMode(QToolButton.InstantPopup)
             self._wz_bereich.append(a)
+        self._zahnrad_setzen(b)
         buecher = self._aktuell in BUCH_BEREICHE
         for a in self._wz_global:
             if a.symbol != "hilfe":
                 a.setEnabled(buecher)
 
+    def _zahnrad_setzen(self, b):
+        from bookbench.ui import settings as kst
+        seite = getattr(b, "einstellungen_seite", None)
+        titel = next((x[2] for x in kst.EinstellungsDialog.SEITEN if x[0] == seite), None)
+        self._wz_einst.setVisible(bool(titel))
+        if titel:
+            self._wz_einst.setToolTip(_("Settings: {seite}").format(seite=_(titel)))
+
+    def bereich_einstellungen(self):
+        """Zahnrad: Einstellungsseite des gerade gezeigten Bereichs."""
+        b = self.bereich_obj(self._aktuell)
+        self.einstellungen(getattr(b, "einstellungen_seite", None))
+
     def _symbole_auffrischen(self):
+        if getattr(self, "_wz_einst", None) is not None:
+            self._wz_einst.setIcon(theme.symbol("einstellungen"))
         for a in self._wz_global + self._wz_bereich:
             if getattr(a, "symbol", None):
                 a.setIcon(theme.symbol(a.symbol))
@@ -562,7 +585,7 @@ class App(BuchBefehle, QMainWindow):
         self.e["ordner"] = ordner
         letzte = [o for o in self.e.get("letzte_ordner", []) if o != ordner]
         self.e["letzte_ordner"] = [ordner] + letzte[:7]
-        self._arbeit = _("Reading")
+        self._arbeit, self._arbeit_schreibt = _("Reading"), False
         self.buecher, self.nach_schluessel = [], {}
         self._alles_neu_zeichnen()
         einst = (self.e["max_sub"], self.e["caps"], dict(self.entscheidungen), self.e["sicherungsordner"])
@@ -588,7 +611,13 @@ class App(BuchBefehle, QMainWindow):
             except Exception:                         # Lesestand ist Zugabe: nie das Einlesen scheitern lassen
                 lesestand = ({}, None)
             threads.im_hauptthread(lambda: self._geladen((ergebnis, wurzel, eintraege), lesestand))
-        threads.starten(arbeit)
+
+        def gescheitert(text):                        # z. B. Reader abgezogen: nicht auf „liest“ stehen bleiben
+            self._arbeit = None
+            self._alles_neu_zeichnen()
+            self.ordner_pruefen()
+            self.status.set(_("Reading the books failed: {fehler}").format(fehler=text))
+        threads.starten(arbeit, gescheitert)
 
     def _geladen(self, daten, lesestand=({}, None)):
         buecher, self.calibre_wurzel, self.calibre_eintraege = daten
@@ -738,13 +767,14 @@ class App(BuchBefehle, QMainWindow):
             standard=False)
 
     # ================================================================ Hilfsthread
-    def hintergrund(self, name, arbeit, nachher=None):
+    def hintergrund(self, name, arbeit, nachher=None, schreibt=True):
         """arbeit() im Hilfsthread; ihr Rückgabetext (oder die Fehlermeldung) kommt in die
-        Statuszeile, danach läuft nachher() im Hauptthread."""
+        Statuszeile, danach läuft nachher() im Hauptthread. schreibt=False: ändert keine Dateien (Nachschlagen) -
+        dann fragt Beenden nicht nach."""
         if self._arbeit:
             self.status.set(_("Still running: {arbeit}.").format(arbeit=self._arbeit))
             return
-        self._arbeit = name
+        self._arbeit, self._arbeit_schreibt = name, schreibt
         self.status.set(f"{name} …")
 
         def lauf():
@@ -1061,7 +1091,13 @@ class App(BuchBefehle, QMainWindow):
 
     def schliessen_ok(self):
         """Darf Bookbench jetzt zugehen? Fragt nach ungespeicherten Büchern und dem, was die Bereiche
-        offen haben (Beenden, Update)."""
+        offen haben (Beenden, Update). Seit 3.2-beta4 auch nach laufender Arbeit, die Dateien ändert (Abgleich,
+        Zurückspielen, Hinzufügen): Hilfsthreads enden mit dem Programm, mitten in der Datei."""
+        arbeit = self.schreibt_gerade()
+        if arbeit and not dialogs.frage(self, _("Quit"), _(
+                "Still running: {arbeit}. Quitting now stops it in the middle; files may be missing or half done. "
+                "Quit anyway?").format(arbeit=arbeit), standard=False):
+            return False
         offen = self.offen()
         if offen and not dialogs.frage(
                 self, _("Quit"), ngettext("{n} book has unsaved changes. Quit anyway?",
@@ -1069,6 +1105,13 @@ class App(BuchBefehle, QMainWindow):
                 standard=False):
             return False
         return all(b.schliessen_ok() for b in self.bereiche)
+
+    def schreibt_gerade(self):
+        """Name der laufenden Arbeit, die Dateien ändert, oder "" (auch in den Fenstern Hinzufügen, Werbezeilen,
+        EPUB prüfen: Attribut _schreibt)."""
+        if self._arbeit and self._arbeit_schreibt:
+            return self._arbeit
+        return next((f.windowTitle() for f in self.findChildren(QDialog) if getattr(f, "_schreibt", False)), "")
 
     def closeEvent(self, ev):
         if not getattr(self, "_ohne_rueckfrage", False) and not self.schliessen_ok():
@@ -1163,6 +1206,7 @@ def main():
     a = ap.parse_args()
     app = anwendung()
     w = App(a.ordner, a.bereich, a.buch, a.geometrie)
+    dialogs.unerwartet(w)
     w.show()
     sys.exit(app.exec())
 

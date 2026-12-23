@@ -29,6 +29,7 @@ import fnmatch
 import shutil
 from pathlib import Path
 
+from bookbench.core import files
 from bookbench.core import lua_data
 from bookbench.device import device as kg
 from bookbench.preview import emulator as kv
@@ -243,8 +244,7 @@ def uebertragen(profil, wurzel, auswahl, sicherungsordner=None, info=None, anzah
             if (basis / e["name"]).exists():
                 (basis / e["name"]).unlink()
         else:
-            ziel.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(quelle, ziel)
+            files.kopieren(quelle, ziel)
             if basis.is_dir():
                 (basis / e["name"]).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(quelle, basis / e["name"])
@@ -261,11 +261,7 @@ def _schluessel_schreiben(quelle, ziel, eintraege):
     """Einträge wörtlich aus der Profil-Datei in die Ziel-Datei übernehmen (bzw. dort löschen); der Rest
     der Ziel-Datei bleibt, wie er ist."""
     p_e = _eintraege(quelle)
-    try:
-        text = Path(ziel).read_text(encoding="utf-8")
-    except OSError:
-        text = "-- we can read Lua syntax here!\nreturn {\n}\n"
-    kopf, liste, fuss = kv.lua_zerlegen(text)
+    kopf, liste, fuss = kv.lua_datei_zerlegen(ziel)
     neu = dict(liste)
     n = 0
     for e in eintraege:
@@ -276,8 +272,7 @@ def _schluessel_schreiben(quelle, ziel, eintraege):
         else:
             neu[k] = p_e[k]
             n += 1
-    Path(ziel).parent.mkdir(parents=True, exist_ok=True)
-    Path(ziel).write_text(kopf + "".join(neu[k] for k in sorted(neu)) + (fuss or "}\n"), encoding="utf-8")
+    files.text_schreiben(ziel, kopf + "".join(neu[k] for k in sorted(neu)) + fuss)
     return n
 
 

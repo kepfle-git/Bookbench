@@ -18,7 +18,7 @@ import zipfile
 
 from bookbench.i18n import N_, spaet
 
-from bookbench.core.toc_report import GENERIC, clean, resolve_href, text_lines  # noqa: E402
+from bookbench.core.toc_report import GENERIC, clean, dekodieren, kodieren, resolve_href, text_lines  # noqa: E402
 
 LABEL = re.compile(r"^(prologue|epilogue|interlude|coda|afterword|prolog|epilog)$", re.I)
 DATE = re.compile(r"^\d{3}\.?M\d{2}$|^M\d{2}$", re.I)           # "991.M37" - Zeitangabe, kein Titel
@@ -131,9 +131,9 @@ NCX_PT = re.compile(r"""(<navLabel>\s*<text>)([^<]*)(</text>\s*</navLabel>\s*<co
 
 
 def toc_files(z):
-    container = z.read("META-INF/container.xml").decode("utf-8", "replace")
+    container = dekodieren(z.read("META-INF/container.xml"))
     opf_path = re.search(r'full-path="([^"]+)"', container).group(1)
-    opf = z.read(opf_path).decode("utf-8", "replace")
+    opf = dekodieren(z.read(opf_path))
     base = posixpath.dirname(opf_path)
     title = re.search(r"<dc:title[^>]*>(.*?)</dc:title>", opf, re.S)
     out = []
@@ -177,7 +177,19 @@ def rewrite(kind, src, tocdir, new):
 
 def write_copy(src_path, dst_path, changed):
     """Kopie des EPUB mit geänderten Dateien. changed: Pfad -> str (UTF-8) oder bytes;
-    Pfade, die es noch nicht gibt, kommen am Ende dazu (z. B. ein neues Titelbild)."""
+    Pfade, die es noch nicht gibt, kommen am Ende dazu (z. B. ein neues Titelbild). Scheitert das Schreiben
+    (Speicher voll), bleibt keine halbe Datei liegen."""
+    try:
+        _write_copy(src_path, dst_path, changed)
+    except BaseException:
+        try:
+            dst_path.unlink()
+        except OSError:
+            pass
+        raise
+
+
+def _write_copy(src_path, dst_path, changed):
     dst_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(src_path) as zin, zipfile.ZipFile(dst_path, "w") as zout:
         infos = zin.infolist()
@@ -187,10 +199,10 @@ def write_copy(src_path, dst_path, changed):
             vorhanden.add(info.filename)
             data = changed[info.filename] if info.filename in changed else zin.read(info.filename)
             if isinstance(data, str):
-                data = data.encode("utf-8")
+                data = kodieren(data)
             ctype = zipfile.ZIP_STORED if info.filename == "mimetype" else zipfile.ZIP_DEFLATED
             zout.writestr(info, data, compress_type=ctype)
         for name, data in changed.items():
             if name not in vorhanden:
-                zout.writestr(name, data.encode("utf-8") if isinstance(data, str) else data,
+                zout.writestr(name, kodieren(data) if isinstance(data, str) else data,
                               compress_type=zipfile.ZIP_DEFLATED)

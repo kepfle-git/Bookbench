@@ -28,7 +28,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from bookbench.core import book_import as bi
+from bookbench.core import convert as kconv
+from bookbench.core import files
 from bookbench.core import folder_scheme as fs
+from bookbench.core import sidecar
+from bookbench.i18n import _
 
 ZWISCHEN = ".bookbench-umbenennen"
 
@@ -97,12 +101,6 @@ def planen(buecher, wurzel, vorlage):
 
 
 # ------------------------------------------------------------------------------- Ausführen
-def _sdr(p):
-    """KOReaders Buchdaten-Ordner zu einem Buch (wie core/reading.sidecar: Name ohne letzte Endung + .sdr)."""
-    p = Path(p)
-    return p.with_name(p.name.rpartition(".")[0] + ".sdr")
-
-
 def _leere_ordner_weg(wurzel, ordner):
     wurzel = Path(wurzel).resolve()
     o = Path(ordner).resolve()
@@ -143,56 +141,147 @@ def _verschiebungen_merken(d, paare):
         d.pop("umbenannt", None)
 
 
+class _Teil:
+    """Ein Stück eines Buchs auf dem Weg: Buchdatei, .sdr (oder die eigenen Dateien darin) oder Kindle-Original."""
+
+    def __init__(self, art, ursprung, ziel, zwischen, namen=None):
+        self.art = art                                    # "buch", "sdr", "original"
+        self.pfade = {"ursprung": Path(ursprung), "zwischen": Path(zwischen), "ziel": Path(ziel)}
+        self.namen = namen                                # nur "sdr": Dateien darin, die zum Buch gehören
+        self.ort = "ursprung"
+
+    def bewegen(self, nach):
+        von, z = self.pfade[self.ort], self.pfade[nach]
+        z.parent.mkdir(parents=True, exist_ok=True)
+        if self.art == "sdr":
+            sidecar.verschieben(von, z, self.namen)
+        else:
+            if z.exists():                                # nie überschreiben, auch nicht beim Zurücklegen
+                raise OSError(_("{name} exists").format(name=z.name))
+            os.replace(von, z)
+        self.ort = nach
+
+    def kollidiert(self, anderer):
+        """Liegt dieses Teil am Ziel dort, wo das andere herkam?"""
+        if (self.art == "sdr") != (anderer.art == "sdr"):
+            return False
+        if str(self.pfade["ziel"]).casefold() != str(anderer.pfade["ursprung"]).casefold():
+            return False
+        return self.art != "sdr" or bool(set(self.namen) & set(anderer.namen))
+
+
+class _Umzug:
+    """Ein Buch mit allen Teilen; sie sind immer gemeinsam am Ursprung, unter Zwischennamen oder am Ziel."""
+
+    def __init__(self, wurzel, alt, neu, marke):
+        self.alt, self.neu = alt, neu
+        q, z = wurzel / alt, wurzel / neu
+        self.teile = [_Teil("buch", q, z, q.with_name(marke))]
+        sdr = sidecar.ordner(q)
+        if sdr.is_dir():
+            geschw = sidecar.geschwister(q)
+            namen = sidecar.eigene(sdr, q, geschw)
+            if namen or not geschw:
+                self.teile.append(_Teil("sdr", sdr, sidecar.ordner(z), sdr.with_name(f"{marke}.sdr"), namen))
+        for i, o in enumerate(kconv.original_pfade(wurzel, alt)):       # Original eines Kindle-Buchs (3.2-beta3)
+            self.teile.append(_Teil("original", o, kconv.original_ziel(wurzel, neu, o), o.with_name(f"{marke}-o{i}")))
+
+    def bewegen(self, nach):
+        """Alle Teile nach „ursprung“, „zwischen“ oder „ziel“; scheitert eins, gehen die übrigen dahin zurück, wo
+        sie eben waren, und es gibt einen OSError mit lesbarem Grund."""
+        bewegt = []
+        for t in self.teile:
+            vorher = t.ort
+            if vorher == nach:
+                continue
+            try:
+                t.bewegen(nach)
+            except OSError as e:
+                for x, ort in reversed(bewegt):
+                    try:
+                        x.bewegen(ort)
+                    except OSError:
+                        pass                              # x.ort stimmt weiter; haengt() nennt es
+                text = {"sdr": _("KOReader data (.sdr) could not be moved: {fehler}"),
+                        "original": _("The original of the converted book could not be moved: {fehler}")}.get(t.art)
+                raise OSError(text.format(fehler=e) if text else str(e)) from e
+            bewegt.append((t, vorher))
+
+    def haengt(self, wurzel):
+        """["jetzt → ursprünglich"] der Teile, die nicht am alten Platz sind."""
+        def rel(x):
+            try:
+                return x.relative_to(wurzel).as_posix()
+            except ValueError:
+                return str(x)
+        return [f"{rel(t.pfade[t.ort])} → {rel(t.pfade['ursprung'])}" for t in self.teile if t.ort != "ursprung"]
+
+    def ordner(self, ort):
+        return [t.pfade[ort].parent for t in self.teile]
+
+
+def _zurueck(menge, wurzel):
+    """Bücher an den alten Platz: erst alle auf Zwischennamen, dann zurück - sonst läge eins dem anderen im Weg
+    (Tausch, Nachrücken) und würde überschrieben. Rückgabe {Umzug: Text zum Zustand}."""
+    for u in menge:
+        try:
+            u.bewegen("zwischen")
+        except OSError:
+            pass
+    erg = {}
+    for u in menge:
+        try:
+            u.bewegen("ursprung")
+        except OSError:
+            pass
+        haengt = u.haengt(wurzel)
+        erg[u] = _("{grund} - undoing failed too, please move by hand: {liste}").replace(
+            "{liste}", "; ".join(haengt).replace("{", "{{").replace("}", "}}")) if haengt else \
+            _("{grund} - nothing was changed")
+    return erg
+
+
 def dateien_verschieben(wurzel, paare):
     """Dateien (mit .sdr daneben) unter der Wurzel verschieben: [(alt, neu)] relativ. Zwei Schritte über
-    Zwischennamen (Tauschen, Groß-/Kleinschreibung); was am Ziel scheitert, kommt an den alten Platz zurück; leere
-    Ordner verschwinden. Rückgabe (erledigt [(alt, neu)], fehler [(alt, text)]). Auch für den E-Reader
-    (device/move.py)."""
+    Zwischennamen (Tauschen, Groß-/Kleinschreibung); leere Ordner verschwinden. Rückgabe (erledigt [(alt, neu)],
+    fehler [(alt, text)]). Auch für den E-Reader (device/move.py). Seit 3.2-beta3 wandern Originale umgewandelter
+    Kindle-Bücher (core/convert) mit.
+    Seit 3.2-beta4 gehören Buch, .sdr und Original zusammen: geht ein Teil nicht, kommen alle an den alten Platz
+    zurück und das Buch steht unter fehler. Liegt dort inzwischen ein anderes Buch dieses Laufs (Tausch A ↔ B,
+    Nachrücken A → B → C), geht das mit zurück - überschrieben wird nie. Scheitert auch das Zurücklegen, nennt der
+    Fehlertext, wo die Teile jetzt liegen."""
     wurzel = Path(wurzel)
-    erledigt, fehler, zwischen = [], [], []
     marke = f"{ZWISCHEN}-{os.getpid()}-{int(time.time())}"
-    for i, (alt, neu) in enumerate(paare):              # Schritt 1: auf Zwischennamen
-        q = wurzel / alt
-        z = q.with_name(f"{marke}-{i}")
+    fehler, unterwegs, fertig = [], [], []
+    umzuege = [_Umzug(wurzel, alt, neu, f"{marke}-{i}") for i, (alt, neu) in enumerate(paare)]
+    for u in umzuege:                                     # Schritt 1: auf Zwischennamen
         try:
-            os.replace(q, z)
+            u.bewegen("zwischen")
+            unterwegs.append(u)
         except OSError as e:
-            fehler.append((alt, str(e)))
-            continue
-        sdr = _sdr(q)
-        zs = None
-        if sdr.is_dir():
-            zs = sdr.with_name(f"{marke}-{i}.sdr")
-            try:
-                os.replace(sdr, zs)
-            except OSError:
-                zs = None
-        zwischen.append((alt, neu, z, zs))
-    for alt, neu, z, zs in zwischen:                    # Schritt 2: ans Ziel
-        ziel = wurzel / neu
+            fehler.append((u.alt, _zurueck([u], wurzel)[u].format(grund=e)))
+    for u in unterwegs:                                   # Schritt 2: ans Ziel, je Buch alles oder nichts
         try:
-            ziel.parent.mkdir(parents=True, exist_ok=True)
-            if ziel.exists():
-                raise OSError(f"{neu} exists")
-            os.replace(z, ziel)
-        except OSError as e:
-            try:
-                os.replace(z, wurzel / alt)              # zurück an den alten Platz
-                if zs is not None:
-                    os.replace(zs, _sdr(wurzel / alt))
-            except OSError:
-                pass
-            fehler.append((alt, str(e)))
+            u.bewegen("ziel")
+            fertig.append(u)
             continue
-        if zs is not None:
-            try:
-                os.replace(zs, _sdr(ziel))
-            except OSError:
-                pass
-        erledigt.append((alt, neu))
-    for alt, __ in erledigt:
-        _leere_ordner_weg(wurzel, (wurzel / alt).parent)
-    return erledigt, fehler
+        except OSError as e:
+            grund = str(e)
+        menge = [u]
+        for x in menge:                                   # wächst mit: wer liegt jetzt auf einem alten Platz?
+            menge += [f for f in fertig if f not in menge and any(a.kollidiert(b) for a in f.teile for b in x.teile)]
+        texte = _zurueck(menge, wurzel)
+        fertig = [f for f in fertig if f not in menge]
+        fehler.append((u.alt, texte[u].format(grund=grund)))
+        for x in menge[1:]:
+            fehler.append((x.alt, texte[x].format(grund=_("{buch} could not be moved").format(buch=u.alt))))
+        for x in menge:                                   # eben angelegte Zielordner
+            for o in x.ordner("ziel"):
+                _leere_ordner_weg(wurzel, o)
+    for u in fertig:
+        for o in u.ordner("ursprung"):
+            _leere_ordner_weg(wurzel, o)
+    return [(u.alt, u.neu) for u in fertig], fehler
 
 
 def ausfuehren(wurzel, plaene, sicherungsordner=None, anzahl=5):
@@ -219,14 +308,23 @@ def ausfuehren(wurzel, plaene, sicherungsordner=None, anzahl=5):
     erledigt, fehler = dateien_verschieben(wurzel, zu_tun)
     if erledigt:
         paare = dict(erledigt)
-        daten = bi.bibliothek_lesen(wurzel)
-        _umhaengen_bibliothek(daten, paare)
-        daten["umbenennen_zuletzt"] = {"stand": time.strftime("%Y-%m-%d %H:%M"), "paare": [list(x) for x in erledigt]}
-        bi.bibliothek_schreiben(wurzel, daten)
-        d = sync.basis_lesen(wurzel)
-        if d.get("dateien") or d.get("umbenannt"):
-            _verschiebungen_merken(d, paare)
-            sync.basis_schreiben(wurzel, d)
+
+        def nachziehen(daten):
+            _umhaengen_bibliothek(daten, paare)
+            daten["umbenennen_zuletzt"] = {"stand": time.strftime("%Y-%m-%d %H:%M"),
+                                           "paare": [list(x) for x in erledigt]}
+        try:                                          # die Bücher sind schon umgezogen: melden, nicht abbrechen
+            bi.bibliothek_aendern(wurzel, nachziehen)
+        except OSError as e:
+            fehler.append((bi.DATEI, str(e)))
+        try:
+            with files.SPERRE:
+                d = sync.basis_lesen(wurzel, streng=True)
+                if d.get("dateien") or d.get("umbenannt"):
+                    _verschiebungen_merken(d, paare)
+                    sync.basis_schreiben(wurzel, d)
+        except OSError as e:
+            fehler.append((sync.DATEI, str(e)))
     return erledigt, fehler
 
 
@@ -287,7 +385,8 @@ def rueckgaengig(wurzel, sicherungsordner=None, anzahl=5):
         from bookbench.device import move
         move.zuletzt_vergessen(reader)
     else:
-        daten = bi.bibliothek_lesen(wurzel)
-        daten.pop("umbenennen_zuletzt", None)
-        bi.bibliothek_schreiben(wurzel, daten)
+        try:
+            bi.bibliothek_aendern(wurzel, lambda daten: False if daten.pop("umbenennen_zuletzt", None) is None else None)
+        except OSError as e:
+            fehler.append((bi.DATEI, str(e)))
     return erledigt, fehler, [p for p in plaene if not p.ok()]

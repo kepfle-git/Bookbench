@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtGui import QColor, QIcon, QKeySequence, QPainter, QPixmap, QShortcut
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QFrame, QGridLayout,
                                QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QScrollArea,
                                QSpinBox, QStackedWidget, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
@@ -22,12 +22,15 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
 from bookbench import i18n as ks
 from bookbench.core import blurbs
 from bookbench.core import markers as kmk
+from bookbench.core import settings as kei
+from bookbench.core import whats_new as kneu
 from bookbench.core.settings import MODELLE, STANDARD, klappentext_profile, ordner_zeigen, pfad
 from bookbench.device import models as km
 from bookbench.preview import emulator as kv
 from bookbench.i18n import N_, _, ngettext
 from bookbench.ui import dialogs
 from bookbench.ui import markers as mk
+from bookbench.ui import theme
 from bookbench.ui import threads
 from bookbench.ui.forms import EINZUG, Formular, Werte, label
 
@@ -66,7 +69,7 @@ class EinstellungsDialog(QDialog):
     )
     UEBERSICHT = {"allgemein", "buecher"}          # nur Übersicht, keine eigenen Einstellungen
     # Einstellungen mit einfachem Wert; der Typ richtet sich nach STANDARD
-    EINFACH = ("darstellung", "grimdark_siegel", "tooltips", "status_liste", "cover", "cover_kopf_hoehe", "tooltip_verzoegerung",
+    EINFACH = ("neu_markieren", "darstellung", "grimdark_siegel", "tooltips", "status_liste", "cover", "cover_kopf_hoehe", "tooltip_verzoegerung",
                "navi_ausgeklappt", "start_ordner", "start_bereich", "sicherungsordner", "sicherungen_anzahl",
                "max_sub", "caps", "api_key", "modell", "kt_kosten", "kostenlos", "google_key", "kt_min", "kt_max",
                "cover_max_hoehe", "cover_qualitaet", "cover_klein", "cover_openlibrary", "cover_google",
@@ -88,6 +91,7 @@ class EinstellungsDialog(QDialog):
         self.setMinimumSize(700, 440)
         self.werte = Werte()
         self.bib_schema = None                             # Feld Ordnerschema der geöffneten Bibliothek (2.1)
+        self.bib_originale = None                          # Ordner der Originale umgewandelter Bücher (3.2-beta3)
         self.cleaner_feld = None                           # Muster für Werbezeilen (2.1)
         self.profile = klappentext_profile(app.e)
         self.meta_spalten = [list(x) for x in app.e.get("meta_spalten") or [] if isinstance(x, (list, tuple)) and x]
@@ -120,15 +124,20 @@ class EinstellungsDialog(QDialog):
         lay.addLayout(unten)
 
         self.eintraege, self.seiten = {}, {}
+        self.seiten_felder = {}                            # Seite -> Schlüssel ihrer Eingaben (Markierung „neu“)
+        self.formulare = {}
         for name, eltern, titel, __ in self.SEITEN:
             it = QTreeWidgetItem(self.eintraege.get(eltern) or self.baum, [_(titel)])
             it.setData(0, Qt.UserRole, name)
             self.eintraege[name] = it
             f = Formular(self.werte)
+            vorher = set(self.werte.widgets)
             if name in self.UEBERSICHT:
                 self._uebersicht(name, f)
             else:
                 getattr(self, "_seite_" + name)(f)
+            self.seiten_felder[name] = [k for k in self.werte.widgets if k not in vorher]
+            self.formulare[name] = f
             f.dehnen()
             rahmen = QScrollArea()
             rahmen.setWidget(f)
@@ -137,6 +146,7 @@ class EinstellungsDialog(QDialog):
             self.stapel.addWidget(rahmen)
             self.seiten[name] = rahmen
         self.baum.expandAll()
+        self._neu_markieren()
         self.baum.currentItemChanged.connect(lambda it, __: self._zeigen(it))
         start = ALT.get((seite or "darstellung").lower(), (seite or "darstellung").lower())
         self.gehe_zu(start if start in self.eintraege else "darstellung")
@@ -147,7 +157,65 @@ class EinstellungsDialog(QDialog):
 
     def _zeigen(self, it):
         if it is not None:
-            self.stapel.setCurrentWidget(self.seiten[it.data(0, Qt.UserRole)])
+            name = it.data(0, Qt.UserRole)
+            self.stapel.setCurrentWidget(self.seiten[name])
+            # angesehen: beim nächsten Öffnen nicht mehr markiert (jetzt bleibt die Markierung stehen)
+            kneu.gesehen(self.app.e, kneu.seiten_kennungen(name) + ["feld:" + k for k in self.seiten_felder.get(name, [])])
+
+    # -- Neue Einstellungen nach Updates (seit 3.1-beta1, core/whats_new.py) --------------------------
+    def _neu_markieren(self):
+        e = self.app.e
+        akzent = theme.farben()["akzent"]
+        neue_seiten = set()
+        for name, felder in self.seiten_felder.items():
+            texte = []
+            for kenn in kneu.seiten_kennungen(name):
+                if kneu.neu(e, kenn):
+                    texte.append(kneu.text(kenn))
+            for k in felder:
+                if kneu.neu(e, "feld:" + k):
+                    w = self.werte.widgets[k]
+                    w.setObjectName("neu_markiert")
+                    w.setStyleSheet(f"#neu_markiert {{ border: 2px solid {akzent}; border-radius: 4px; "
+                                    f"padding: 1px 3px; }}")
+                    w.setToolTip(kneu.text("feld:" + k) or _("New since the last update"))
+                    texte.append(kneu.text("feld:" + k))
+            if not texte:
+                continue
+            neue_seiten.add(name)
+            kasten = QLabel(_("New since the last update:") + "\n" + "\n".join("• " + x for x in texte if x))
+            kasten.setWordWrap(True)
+            kasten.setObjectName("neu_kasten")
+            kasten.setStyleSheet(f"#neu_kasten {{ border: 2px solid {akzent}; border-radius: 4px; padding: 6px; }}")
+            kasten.setMaximumWidth(self.formulare[name].hinweis_breite)
+            self.formulare[name].lay.insertWidget(1 if self.formulare[name].lay.count() > 1 else 0, kasten)
+        self.neue_seiten = neue_seiten
+        punkt = self._punkt(akzent)
+        for name in neue_seiten:                           # Seite und alle darüber: Punkt im Baum
+            it = self.eintraege[name]
+            while it is not None:
+                it.setIcon(0, punkt)
+                it.setToolTip(0, _("Something new since the last update"))
+                it = it.parent()
+
+    @staticmethod
+    def _punkt(farbe):
+        pm = QPixmap(12, 12)
+        pm.fill(Qt.transparent)
+        p = QPainter(pm)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setBrush(QColor(farbe))
+        p.setPen(Qt.NoPen)
+        p.drawEllipse(2, 2, 8, 8)
+        p.end()
+        return QIcon(pm)
+
+    def reject(self):
+        try:                                               # Gesehenes auch bei Abbrechen merken
+            kei.speichern(self.app.e)
+        except OSError:
+            pass
+        super().reject()
 
     def seite(self):
         it = self.baum.currentItem()
@@ -248,6 +316,11 @@ class EinstellungsDialog(QDialog):
         f.auswahl("buch_oeffnen", [(k, _(t)) for k, t in self.app.oeffnen_ziele()],
                   _("Right-click on a book offers all of them. KOReader window: selects the book in the KOReader "
                     "area and starts the desktop KOReader with it."), wert=self._w("buch_oeffnen"))
+        f.abschnitt(_("After updates"))
+        f.schalter("neu_markieren", _("Highlight new settings"),
+                   _("After an update, settings that are new get a coloured frame, their pages a dot in the list on "
+                     "the left and a short note on what is new. Once you have looked at a page, it is no longer "
+                     "highlighted the next time."), self._w("neu_markieren"))
         f.abschnitt(_("Sidebar"))
         f.schalter("navi_ausgeklappt", _("Sidebar expanded"),
                    _("With names and counters; collapsed only the symbols. Ctrl+B switches at any time."),
@@ -432,6 +505,17 @@ class EinstellungsDialog(QDialog):
         else:
             f.hinweis(_("Open a library on this computer to set its own scheme. A library opened directly on the "
                         "e-reader uses the scheme detected from its books."))
+        if self._bibliothek_auf_rechner():                 # seit 3.2-beta3 (core/convert)
+            from bookbench.core import book_import as bi
+            from bookbench.core import convert as kconv
+            f.abschnitt(_("Converted books"))
+            self.bib_originale = f.feld(
+                "bib_originale", _("Folder for the originals:"),
+                _("Add books converts AZW3, AZW and MOBI files to EPUB. The original is kept in this folder of the "
+                  "library, under the same path as the EPUB (e.g. Originale/Abnett, Dan/Horus Rising.azw3). It is "
+                  "not in the book list and does not go to the e-reader; deleting or renaming a book takes it along. "
+                  "Books with DRM are not converted."),
+                bi.bibliothek_lesen(self.app.ordner).get("originale") or kconv.ORDNER_STANDARD, 20)
         f.feld("ordnerschema", _("Default for new libraries:"),
                _("Used when a library has no scheme of its own and none can be detected from its books."),
                self._w("ordnerschema"), 34,
@@ -1071,11 +1155,28 @@ class EinstellungsDialog(QDialog):
                 dialogs.warnung(self, _("Folder scheme"), _("The folder scheme of this library is not valid and "
                                                             "was not saved: {vorlage}").format(vorlage=v))
             elif v != d.get("ordnerschema"):
-                d["ordnerschema"] = v
                 try:
-                    bi.bibliothek_schreiben(self.app.ordner, d)
+                    bi.bibliothek_aendern(self.app.ordner, lambda x: x.update(ordnerschema=v))
                 except OSError as fehler:
                     dialogs.warnung(self, _("Folder scheme"), str(fehler))
+        if self.bib_originale is not None:                 # Ordner der Originale (library.json, seit 3.2-beta3)
+            from bookbench.core import book_import as bi
+            from bookbench.core import convert as kconv
+            v = self.bib_originale.text().strip().strip("/\\") or kconv.ORDNER_STANDARD
+            d = bi.bibliothek_lesen(self.app.ordner)
+            if ".." in Path(v).parts or Path(v).is_absolute():
+                dialogs.warnung(self, _("Converted books"), _("The folder for the originals must be a folder inside "
+                                                              "the library: {ordner}").format(ordner=v))
+            elif v != (d.get("originale") or kconv.ORDNER_STANDARD):
+                alt_o = kconv.originale_ordner(self.app.ordner)
+                try:
+                    bi.bibliothek_aendern(self.app.ordner, lambda x: x.update(originale=v))
+                    neu_o = kconv.originale_ordner(self.app.ordner)
+                    if alt_o.is_dir() and not neu_o.exists():   # vorhandene Originale umziehen
+                        neu_o.parent.mkdir(parents=True, exist_ok=True)
+                        alt_o.rename(neu_o)
+                except OSError as fehler:
+                    dialogs.warnung(self, _("Converted books"), str(fehler))
         alt = e.get("sprache") or "auto"
         e["sprache"] = self.sprachwahl.currentData() or "auto"
         self.accept()

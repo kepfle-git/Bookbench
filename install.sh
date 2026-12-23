@@ -23,7 +23,7 @@ ZIEL="$DATEN/bookbench"
 BIN="$HOME/.local/bin"
 APPS="$DATEN/applications"
 ICONS="$DATEN/icons/hicolor/256x256/apps"
-PAKETE=(pillow wordfreq requests mwparserfromhell anthropic)
+PAKETE=(pillow wordfreq requests mwparserfromhell anthropic pypdf pypdfium2 mobi)
 MARKE_STARTER="# created by Bookbench install.sh"
 
 PYTHON="${PYTHON:-python3}"

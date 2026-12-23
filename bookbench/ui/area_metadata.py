@@ -253,6 +253,7 @@ class _Ergaenzer(QCompleter):
 
 class MetadatenBereich(Bereich):
     kennung = "metadaten"
+    einstellungen_seite = "metadaten"                 # Zahnrad in der Werkzeugleiste (3.1-beta1)
     titel = N_("Metadata")
     symbol = "metadaten"
 

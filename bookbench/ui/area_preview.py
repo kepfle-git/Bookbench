@@ -182,6 +182,7 @@ class _Bild(QWidget):
 
 class VorschauBereich(Bereich):
     kennung = "vorschau"
+    einstellungen_seite = "vorschau"                 # Zahnrad in der Werkzeugleiste (3.1-beta1)
     titel = N_("KOReader")
     symbol = "vorschau"
 
@@ -601,7 +602,8 @@ class VorschauBereich(Bereich):
             erg["info"] = kki.neueste(token)
             return ""
 
-        a.hintergrund(_("Looking for KOReader"), nachsehen, lambda: "info" in erg and self._installieren_fragen(erg["info"]))
+        a.hintergrund(_("Looking for KOReader"), nachsehen, lambda: "info" in erg and self._installieren_fragen(erg["info"]),
+                      schreibt=False)
 
     def _installieren_fragen(self, info):
         a = self.app

@@ -228,7 +228,8 @@ class BuchBefehle:
             erg.update(kbc.nachschlagen(b, cache, e, client, melden))
             return ""
 
-        self.hintergrund(_("Looking up blurbs"), arbeit, nachher=lambda: self._klappentext_gefunden(b, erg))
+        self.hintergrund(_("Looking up blurbs"), arbeit, nachher=lambda: self._klappentext_gefunden(b, erg),
+                         schreibt=False)
 
     def _klappentext_gefunden(self, b, erg):
         from bookbench.core import blurb_compare as kbc
@@ -318,7 +319,7 @@ class BuchBefehle:
             threads.im_hauptthread(im_haupt)
 
         self.hintergrund(_("Looking up blurbs"),
-                         lambda: kbl.ausfuehren(plan, client, e, melden, ergebnis, ohne_schluessel))
+                         lambda: kbl.ausfuehren(plan, client, e, melden, ergebnis, ohne_schluessel), schreibt=False)
 
     def _klappentext_ergebnis(self, schluessel):
         from bookbench.core import blurb_lookup as kbl
@@ -346,7 +347,11 @@ class BuchBefehle:
             self.status.set(_("Open a library first."))
             return None
         from bookbench.ui import cleaner_window as kcw
-        f = kcw.CleanerFenster(self, buecher if buecher else self.buecher)
+        epubs = [b for b in (buecher if buecher else self.buecher) if not getattr(b, "pdf", False)]
+        if not epubs:                                      # seit 3.2-beta1: PDFs haben keine Kapiteldateien
+            self.status.set(_("Removing ad lines only works with EPUB books."))
+            return None
+        f = kcw.CleanerFenster(self, epubs)
         f.setAttribute(Qt.WA_DeleteOnClose)
         f.show()
         self._cleaner_fenster = f                       # für Tests
@@ -362,6 +367,10 @@ class BuchBefehle:
         from bookbench.ui import epub_check_window as kew
         if not buecher:
             buecher = [b for b in self.buecher if getattr(b, "epub_probleme", None)] or self.buecher
+        buecher = [b for b in buecher if not getattr(b, "pdf", False)]     # seit 3.2-beta1
+        if not buecher:
+            self.status.set(_("The check only works with EPUB books."))
+            return None
         f = kew.PruefFenster(self, buecher)
         f.setAttribute(Qt.WA_DeleteOnClose)
         f.show()
@@ -407,6 +416,7 @@ class BuchBefehle:
                         len(erledigt)).format(n=len(erledigt))
         if fehler:
             text += " " + _("Not possible: {liste}").format(liste="; ".join(f"{r} ({f})" for r, f in fehler[:3]))
+        self.auf_reader_geschrieben()
         self.nach_vom_reader = text
         self.laden(self.ordner)
         return True
@@ -420,18 +430,20 @@ class BuchBefehle:
         if self.offen():
             self.status.set(_("Save or discard the unsaved changes first (the library is read in again)."))
             return False
-        n = len(z["eintraege"])
+        n = sum(1 for x in z["eintraege"] if len(x) < 3 or not x[2])     # ohne aufgehobene Kindle-Originale
+        wurzeln = kdel.wurzeln(z)                       # nach einem Abgleich beide Seiten (seit 3.2-beta4)
         if not dialogs.frage(self, _("Undo last deletion"), ngettext(
                 "Put {n} book deleted on {stand} back into {ordner}?",
                 "Put {n} books deleted on {stand} back into {ordner}?", n).format(
-                n=n, stand=z.get("stand", ""), ordner=z.get("wurzel", ""))):
+                n=n, stand=z.get("stand", ""), ordner=", ".join(wurzeln))):
             return False
         erledigt, fehler = kdel.zurueckholen(self.e.get("sicherungsordner"))
         text = ngettext("{n} book is back.", "{n} books are back.", len(erledigt)).format(n=len(erledigt))
         if fehler:
             text += " " + _("Not possible: {liste}").format(liste="; ".join(f"{r} ({f})" for r, f in fehler[:3]))
+        self.auf_reader_geschrieben(wurzeln)
         self.nach_vom_reader = text
-        if self.ordner and Path(z.get("wurzel", "")) == Path(self.ordner):
+        if self.ordner and any(Path(self.ordner).is_relative_to(w) for w in wurzeln):
             self.laden(self.ordner)
         else:
             self.status.set(text)
@@ -464,6 +476,25 @@ class BuchBefehle:
         self._umbenennen_fenster = f                    # für Tests
         return f
 
+    def auf_reader_geschrieben(self, ordner=None):
+        """Nach Umbenennen, Löschen oder Zurückholen im geöffneten Ordner: liegt er auf dem E-Reader, beim Beenden ans
+        Auswerfen erinnern (seit 3.2-beta4; bis dahin nur nach dem Speichern und Abgleichen)."""
+        kobo = self.bereich_obj("kobo")
+        try:
+            if kobo is None or not getattr(kobo, "wurzel", None):
+                return
+            if any(Path(o).resolve().is_relative_to(Path(kobo.wurzel).resolve()) for o in ordner or [self.ordner] if o):
+                kobo.geschrieben = True
+        except OSError:
+            pass
+
+    def umbenennen_fehler(self, titel, fehler):
+        """Fehler beim Umbenennen als Fenster mit allen Zeilen (seit 3.2-beta4: in der Statuszeile standen sie nur
+        einen Augenblick, das Einlesen danach überschrieb sie). Rückgabe: Kurzfassung für die Statuszeile."""
+        text = ngettext("{n} problem while renaming.", "{n} problems while renaming.", len(fehler)).format(n=len(fehler))
+        dialogs.fehler(self, titel, text, "\n".join(f"{a}: {t}" for a, t in fehler))
+        return text
+
     def umbenennen_rueckgaengig(self):
         if not self._bibliothek_auf_rechner():
             return False
@@ -484,10 +515,13 @@ class BuchBefehle:
         erledigt, fehler, aus = kr.rueckgaengig(self.ordner, self.e.get("sicherungsordner"),
                                                 int(self.e.get("sicherungen_anzahl", 5) or 5))
         text = ngettext("{n} book moved back.", "{n} books moved back.", len(erledigt)).format(n=len(erledigt))
-        if aus or fehler:
+        if aus:
             text += " " + ngettext("{n} not (moved or deleted since, or the old place is taken).",
                                    "{n} not (moved or deleted since, or the old place is taken).",
-                                   len(aus) + len(fehler)).format(n=len(aus) + len(fehler))
+                                   len(aus)).format(n=len(aus))
+        if fehler:
+            text += " " + self.umbenennen_fehler(_("Undo last renaming"), fehler)
+        self.auf_reader_geschrieben()
         self.nach_vom_reader = text
         self.laden(self.ordner)
         return True
@@ -506,6 +540,50 @@ class BuchBefehle:
         if hasattr(kobo, "vermerken"):
             kobo.vermerken(self.ordner)
         return neu
+
+    def buecher_angleichen(self, wurzel, paare, danach=None):
+        """Nach einem Abgleich, während andere Bücher ungespeicherte Änderungen haben (seit 3.2-beta4): nur die
+        betroffenen Bücher umhängen, neu einlesen, dazunehmen oder herausnehmen. Vorher blieb die alte Liste stehen, und
+        nach einem Umbenennen auf dem Rechner verweigerte Speichern alles („Datei fehlt“).
+        paare: [(alter, neuer Pfad)] relativ zu wurzel (gleich, wenn nicht umbenannt)."""
+        ordner = Path(self.ordner)
+        fest, w = ordner.resolve(), Path(wurzel)
+        wege = [((w / alt).resolve(), (w / neu).resolve()) for alt, neu in paare]
+        einst = (self.e["max_sub"], self.e["caps"], dict(self.entscheidungen))
+        eingelesen = {}
+
+        def arbeit():
+            for __, neu in wege:
+                if neu.is_relative_to(fest) and neu.is_file():
+                    eingelesen[neu] = kd.buch_laden(ordner / neu.relative_to(fest), *einst)
+
+        def nachher():
+            if self.ordner is None or Path(self.ordner) != ordner:
+                return
+            alte = {Path(b.pfad).resolve(): b for b in self.buecher}
+            weg, neue = set(), []
+            for alt, neu in wege:
+                b = alte.get(alt)
+                if b is not None and b.stand() in ("rot", "gelb"):     # inzwischen bearbeitet: nur der Pfad zieht um
+                    if neu in eingelesen:
+                        b.pfad = eingelesen[neu].pfad
+                    continue
+                if b is not None:
+                    weg.add(id(b))
+                n = eingelesen.get(neu)
+                if n is not None:
+                    n.lesen = getattr(b, "lesen", None)
+                    neue.append(n)
+            from bookbench.core import ignored
+            ignored.anwenden(neue)
+            kd.calibre_zuordnen(neue, self.calibre_wurzel, self.calibre_eintraege)
+            self.buecher = sorted([b for b in self.buecher if id(b) not in weg] + neue,
+                                  key=lambda b: str(b.pfad).casefold())
+            self.nach_schluessel = {b.schluessel: b for b in self.buecher}
+            self._alles_neu_zeichnen()
+            if danach is not None:
+                danach()
+        self.hintergrund(_("Reading"), arbeit, nachher, schreibt=False)
 
     # ================================================================ Bücher hinzufügen (seit 2.1)
     def buecher_hinzufuegen(self, pfade=None):
@@ -554,8 +632,8 @@ class BuchBefehle:
             pass
         fremd = [p for p in ziel.iterdir() if p.name != bi.ORDNER] if ziel.is_dir() else []
         if fremd and not bi.ist_bibliothek(ziel) and not dialogs.frage(self, _("New library from e-reader"), _(
-                "The folder {ordner} is not empty. Copy the books into it anyway? Existing files with the same "
-                "name are only overwritten if they differ.").format(ordner=ziel), standard=False):
+                "The folder {ordner} is not empty. Copy the books into it anyway? Existing files are never "
+                "overwritten.").format(ordner=ziel), standard=False):
             return
         if not self._aenderungen_verwerfen_ok():
             return
@@ -567,12 +645,14 @@ class BuchBefehle:
                 if i % 5 == 1 or i == n:
                     text = _("Copying books from the e-reader … {i}/{n}").format(i=i, n=n)
                     threads.im_hauptthread(lambda: self.status.set(text))
-            kopiert, uebersprungen, fehler = bi.vom_reader(reader, ziel, schritt)
+            anders = []                       # liegen schon anders in der Bibliothek: bleiben (seit 3.2-beta4)
+            kopiert, uebersprungen, fehler = bi.vom_reader(reader, ziel, schritt, anders=anders)
             buecher = [bi.lesen(p) for p in kd.buecher_finden(ziel)]
             vorlage, treffer, gesamt = fs.erkennen(buecher, ziel)
-            d = bi.bibliothek_lesen(ziel)
-            d.setdefault("ordnerschema", vorlage if treffer else standard)
-            bi.bibliothek_schreiben(ziel, d)
+
+            def schema_merken(x):
+                x.setdefault("ordnerschema", vorlage if treffer else standard)
+            d = bi.bibliothek_aendern(ziel, schema_merken)
             from bookbench.core import sync
             sync.verknuepfen(self.e, ziel, info, reader)       # Reader ↔ Bibliothek, Basis für den Abgleich
             sync.basis_setzen(ziel, reader, bi.reader_buecher(reader))
@@ -581,7 +661,8 @@ class BuchBefehle:
             # bringen („geändert auf dem Rechner“), sonst würde jede spätere Änderung dort zum Konflikt.
             threads.im_hauptthread(lambda: self.status.set(_("Taking over book information edited in KOReader …")))
             km_n, km_fehler = bi.koreader_uebernehmen(reader, ziel, self.e["sicherungsordner"],
-                                                      int(self.e.get("sicherungen_anzahl", 5) or 5))
+                                                      int(self.e.get("sicherungen_anzahl", 5) or 5),
+                                                      [r for r in bi.reader_buecher(reader) if r not in set(anders)])
             fehler += km_fehler
             if fehler:
                 details = "\n".join(f"{r}: {t}" for r, t in fehler)
@@ -591,6 +672,9 @@ class BuchBefehle:
             self.nach_vom_reader = _(
                 "Library created in {ordner}: {k} copied, {u} already there. Folder scheme: {v} ({t} of {g} books "
                 "match).").format(ordner=ziel, k=kopiert, u=uebersprungen, v=d["ordnerschema"], t=treffer, g=gesamt) + (
+                " " + ngettext("{n} book differs from the one on the e-reader and was left as it is; the sync shows it.",
+                               "{n} books differ from those on the e-reader and were left as they are; the sync shows "
+                               "them.", len(anders)).format(n=len(anders)) if anders else "") + (
                 " " + ngettext("{n} book got the information edited in KOReader (series, title …); the sync "
                                "offers to write it into the file on the e-reader too.",
                                "{n} books got the information edited in KOReader (series, title …); the sync "

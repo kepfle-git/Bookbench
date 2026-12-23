@@ -208,9 +208,12 @@ def stand_schluessel(wurzel, e):
 
 
 def lua_lesen(wurzel):
+    """[Sammlung] vom Reader. OSError bei einer beschädigten collection.lua oder bookbench_stories.lua (seit
+    3.2-beta4; vorher galt sie als leer, und der Abgleich zeigte alle Sammlungen als „auf dem Reader gelöscht“)."""
+    from bookbench.preview import plugins as kpl
     from bookbench.preview.plugins import einstellungen_lesen
     lw = laufwerk(wurzel)
-    sammlungen = von_lua(einstellungen_lesen(lua_pfad(wurzel)), lw)
+    sammlungen = von_lua(kpl.einstellungen_lesen(lua_pfad(wurzel), streng=True), lw)
     __, order = geschichten_stand(wurzel)
     stamp_ok = bool(order)                       # Umstellungen gelten nur zur gleichen Fassung (Patch prüft stamp)
     try:
@@ -218,7 +221,8 @@ def lua_lesen(wurzel):
         stamp_ok = stamp_ok and int(order.get("stamp") or -1) == mt
     except OSError:
         stamp_ok = False
-    _geschichten_einmischen(sammlungen, einstellungen_lesen(geschichten_pfad(wurzel)), lw, order if stamp_ok else None)
+    _geschichten_einmischen(sammlungen, kpl.einstellungen_lesen(geschichten_pfad(wurzel), streng=True), lw,
+                            order if stamp_ok else None)
     metas = einstellungen_lesen(lua_pfad(wurzel).with_name(META))
     for s in sammlungen:
         for e in s["eintraege"]:
@@ -254,7 +258,7 @@ def laden(ordner):
     art, w = ort(ordner)
     if art == "bibliothek":
         from bookbench.core import book_import as bi
-        return [_sauber(s) for s in bi.bibliothek_lesen(w).get("sammlungen") or [] if isinstance(s, dict)]
+        return [_sauber(s) for s in bi.bibliothek_lesen(w, streng=True).get("sammlungen") or [] if isinstance(s, dict)]
     if art == "reader":
         return lua_lesen(w)
     return []
@@ -329,9 +333,7 @@ def speichern(ordner, sammlungen, geaendert=None, geloescht=(), sicherung=None):
     art, w = ort(ordner)
     if art == "bibliothek":
         from bookbench.core import book_import as bi
-        d = bi.bibliothek_lesen(w)
-        d["sammlungen"] = [_sauber(s) for s in sammlungen]
-        bi.bibliothek_schreiben(w, d)
+        bi.bibliothek_aendern(w, lambda d: d.update(sammlungen=[_sauber(s) for s in sammlungen]))
     elif art == "reader":
         lua_schreiben(w, sammlungen, geaendert, geloescht, sicherung)
     else:

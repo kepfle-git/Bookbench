@@ -56,6 +56,7 @@ class AbgleichTeil:
         self._ab_melden = False          # nach dem Vergleich in der Statuszeile melden (beim Anstecken)
         self._ab_details = {}            # rel -> [(Art, Text)]
         self._ab_vorab = ""              # Meldung vor der Zusammenfassung (nach dem Abgleichen)
+        self._ab_fehler = ""             # letzter Vergleich gescheitert: Text (gilt nur für diesen Reader)
 
     # ================================================================ Abschnitt
     def abgleich_bauen(self):
@@ -118,6 +119,8 @@ class AbgleichTeil:
                 text += "  ·  " + _("last synced {zeit}").format(zeit=zuletzt)
             if self._ab_laeuft:
                 text += "  ·  " + _("comparing …")
+            elif self._ab_fehler:                           # seit 3.2-beta4: nie „alles abgeglichen“ nach Fehler
+                text += "  ·  " + _("comparing failed: {fehler}").format(fehler=self._ab_fehler)
             elif self.ab_stand and not self.ab_eintraege:
                 text += "  ·  " + _("everything is in sync")
         self.ab_info.setText(text)
@@ -231,7 +234,8 @@ class AbgleichTeil:
                                        "the e-reader too (its KOReader data stays), or bring it back."),
                 "rechner_umbenannt": _("Renamed on the computer (old name: {alt}). Rename it on the e-reader too: "
                                        "the file is moved together with KOReader's data (reading position, "
-                                       "highlights), history and collections, nothing is copied.")
+                                       "highlights), history and collections. If its content also changed here, "
+                                       "the new version goes across right away.")
                                      .format(alt=e.alt or ""),
                 "reader_umbenannt": _("Renamed on the e-reader (old name: {alt}). Rename it on the computer too; "
                                       "collections and the remembered reading state follow.").format(alt=e.alt or ""),
@@ -276,7 +280,7 @@ class AbgleichTeil:
     # ================================================================ Verknüpfen, Vergleichen
     def abgleich_reader_neu(self):
         """Reader gewählt/angesteckt/abgezogen: Verknüpfung suchen, vergleichen."""
-        self.ab_eintraege, self.ab_stand, self._ab_details = [], None, {}
+        self.ab_eintraege, self.ab_stand, self._ab_details, self._ab_fehler = [], None, {}, ""
         self.ab_bib = sync.verknuepft(self.app.e, self.info, self.wurzel) if self.wurzel else None
         if self.wurzel and self.ab_bib is None and self.app.ordner and bi.ist_bibliothek(self.app.ordner):
             d = bi.bibliothek_lesen(self.app.ordner).get("reader") or {}      # library.json kennt den Reader schon
@@ -333,7 +337,7 @@ class AbgleichTeil:
             return False
         sync.verknuepfen(self.app.e, Path(ordner), self.info, self.wurzel)
         self.ab_bib = Path(ordner)
-        self.ab_eintraege, self._ab_details = [], {}
+        self.ab_eintraege, self._ab_details, self._ab_fehler = [], {}, ""
         self.abgleich_vergleichen()
         self.lesestand_holen()
         return True
@@ -358,8 +362,8 @@ class AbgleichTeil:
             try:
                 erg = sync.vergleichen(bib, reader, schritt)
                 fehler = ""
-            except OSError as ex:
-                erg, fehler = [], str(ex)
+            except Exception as ex:                    # auch Unerwartetes: sonst hinge der Vergleich bis zum Neustart
+                erg, fehler = [], str(ex) or ex.__class__.__name__
             threads.im_hauptthread(lambda: self._ab_verglichen(bib, reader, erg, fehler))
         threads.starten(arbeit)
 
@@ -368,6 +372,7 @@ class AbgleichTeil:
         if bib != self.ab_bib or reader != self.wurzel:
             return
         self.ab_eintraege, self.ab_stand, self._ab_details = erg, time.time(), {}
+        self._ab_fehler = fehler
         self.abgleich_zeigen()
         self.app._zaehler()
         vorab, self._ab_vorab = self._ab_vorab, ""
@@ -484,6 +489,14 @@ class AbgleichTeil:
                 self.abgleichen(zu_tun, still=True)
         QTimer.singleShot(1000, nochmal)
 
+    def _offene_seite(self, bib, reader):
+        """"rechner" oder "reader": auf welcher Seite des Abgleichs der geöffnete Ordner liegt, sonst ""."""
+        if not self.app.ordner:
+            return ""
+        ordner = Path(self.app.ordner).resolve()
+        return next((name for name, w in (("rechner", bib), ("reader", reader))
+                     if ordner.is_relative_to(Path(w).resolve())), "")
+
     def abgleichen(self, zu_tun=None, still=False):
         """Angehakte Einträge abgleichen; still: ohne Rückfrage, gesperrte (ungespeichert) still auslassen."""
         if not self._bereit() or self.ab_bib is None:
@@ -493,21 +506,21 @@ class AbgleichTeil:
             self.app.status.set(_("Nothing checked to sync."))
             return False
         a = self.app
-        offen_hier = a.ordner and Path(a.ordner).resolve() == self.ab_bib.resolve()
-        if offen_hier:                                   # Bücher mit ungespeicherten Änderungen nicht überschreiben
-            nach_pfad = {str(Path(b.pfad).resolve()): b for b in a.buecher}
-            gesperrt = [e for e in zu_tun if e.aktion in ("zum_rechner", "loeschen_rechner") and e.sammlung is None
-                        and (b := nach_pfad.get(str((self.ab_bib / e.rel).resolve()))) is not None
-                        and b.stand() in ("rot", "gelb")]
+        bib, reader = self.ab_bib, self.wurzel
+        seite = self._offene_seite(bib, reader)          # welche Seite ist gerade geöffnet?
+        if seite:                                        # Bücher mit ungespeicherten Änderungen nicht anfassen
+            offen = {str(Path(b.pfad).resolve()) for b in a.buecher if b.stand() in ("rot", "gelb")}
+            gesperrt = [e for e in zu_tun if e.sammlung is None and e.aktion.endswith(seite)
+                        and str(((bib if seite == "rechner" else reader) / (e.alt or e.rel)).resolve()) in offen]
             if gesperrt and still:
                 zu_tun = [e for e in zu_tun if e not in gesperrt]
                 if not zu_tun:
                     return False
             elif gesperrt:
                 dialogs.warnung(a, self.name(), ngettext(
-                    "{n} book has unsaved changes in the library and would be overwritten or deleted. Save or "
-                    "discard first:", "{n} books have unsaved changes in the library and would be overwritten or "
-                    "deleted. Save or discard first:", len(gesperrt)).format(n=len(gesperrt)),
+                    "{n} book has unsaved changes and would be overwritten, renamed or deleted. Save or discard "
+                    "first:", "{n} books have unsaved changes and would be overwritten, renamed or deleted. Save or "
+                    "discard first:", len(gesperrt)).format(n=len(gesperrt)),
                     "\n".join(e.rel for e in gesperrt))
                 return False
         loeschen = [e for e in zu_tun if e.aktion.startswith("loeschen")]
@@ -519,9 +532,8 @@ class AbgleichTeil:
                 n=len(loeschen)) + "\n" + "\n".join(self._ab_name(e) for e in loeschen[:10]) + ("\n…" if len(loeschen) > 10 else "")
         if not still and not dialogs.frage(a, self.name(), text, standard=not loeschen):
             return False
-        bib, reader = self.ab_bib, self.wurzel
-        rechner_seite = any(e.aktion in ("zum_rechner", "loeschen_rechner") for e in zu_tun)
-        reader_seite = any(e.aktion in ("zum_reader", "loeschen_reader") for e in zu_tun)
+        reader_seite = any(e.aktion.endswith("reader") for e in zu_tun)     # seit 3.2-beta4 auch Umbenennen
+        offene = [e for e in zu_tun if seite and e.aktion.endswith(seite)]
         ordner, anzahl = a.e["sicherungsordner"], int(a.e["sicherungen_anzahl"])
 
         def arbeit():
@@ -541,10 +553,15 @@ class AbgleichTeil:
         def nachher():
             if reader_seite:
                 self.geschrieben = True
-            if rechner_seite and offen_hier and not a.offen():
+            if offene and self._offene_seite(bib, reader) == seite:
+                wurzel = bib if seite == "rechner" else reader
+                if a.offen():                         # andere Bücher sind ungespeichert: nur die betroffenen (3.2-beta4)
+                    a.buecher_angleichen(wurzel, [(e.alt or e.rel, e.rel) for e in offene if e.sammlung is None],
+                                         self.abgleich_vergleichen)
+                    return
                 # erst nach dem Einlesen vergleichen: sonst entscheidet, wer zuerst fertig ist, über die Statuszeile
                 a.nach_laden = self.abgleich_vergleichen
-                a.laden(str(bib))                     # Bibliothek neu einlesen (Zwischenspeicher: nur Geändertes)
+                a.laden(a.ordner)                     # Ordner neu einlesen (Zwischenspeicher: nur Geändertes)
                 if a._arbeit and not a.buecher:       # Einlesen läuft
                     return
                 a.nach_laden = None

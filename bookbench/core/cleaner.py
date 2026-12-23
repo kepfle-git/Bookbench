@@ -193,11 +193,7 @@ def _dateien(z):
 
 
 def _lesen(z, name):
-    roh = z.read(name)
-    try:
-        return roh.decode("utf-8")
-    except UnicodeDecodeError:
-        return roh.decode("cp1252", errors="replace")
+    return tocfix.dekodieren(z.read(name))
 
 
 def suchen(pfad, muster):

@@ -32,6 +32,7 @@ import copy
 import re
 from pathlib import Path
 
+from bookbench.core import files
 from bookbench.core import lua_data
 from bookbench.i18n import N_, _
 
@@ -96,11 +97,20 @@ def profil_geaendert(profil):
 
 
 # ================================================================ LuaSettings
-def einstellungen_lesen(pfad):
-    """LuaSettings-Datei als dict ({} wenn sie fehlt oder kaputt ist)."""
+def einstellungen_lesen(pfad, streng=False):
+    """LuaSettings-Datei als dict ({} wenn sie fehlt oder kaputt ist). streng (seit 3.2-beta4): kaputt oder nicht
+    lesbar → OSError; {} nur, wenn sie fehlt oder ganz leer ist."""
     try:
         w = lua_data.datei_lesen(pfad)
-    except (OSError, lua_data.LuaFehler):
+    except (FileNotFoundError, NotADirectoryError):
+        return {}
+    except (OSError, ValueError) as e:
+        try:
+            leer = not Path(pfad).read_bytes().strip()
+        except OSError:
+            leer = False
+        if streng and not leer:
+            raise OSError(_("{datei} could not be read: {fehler}").format(datei=Path(pfad).name, fehler=e)) from e
         return {}
     return w if isinstance(w, dict) else {}
 
@@ -110,11 +120,7 @@ def einstellungen_schreiben(pfad, setzen=None, loeschen=()):
     (emulator.einstellungen_anpassen kann nur einfache Werte, hier gehen auch Tabellen)."""
     from bookbench.preview import emulator as kv
     pfad = Path(pfad)
-    try:
-        text = pfad.read_text(encoding="utf-8")
-    except OSError:
-        text = "-- we can read Lua syntax here!\nreturn {\n}\n"
-    kopf, eintraege, fuss = kv.lua_zerlegen(text)
+    kopf, eintraege, fuss = kv.lua_datei_zerlegen(pfad)
     setzen = setzen or {}
     neu = {k: t for k, t in eintraege if k not in setzen and k not in loeschen}
     for k, w in setzen.items():
@@ -122,8 +128,7 @@ def einstellungen_schreiben(pfad, setzen=None, loeschen=()):
             neu.pop(k, None)
         else:
             neu[k] = f'    [{lua_data.zeichenkette(k)}] = {lua_data.schreiben(w, 1)},\n'
-    pfad.parent.mkdir(parents=True, exist_ok=True)
-    pfad.write_text(kopf + "".join(neu[k] for k in sorted(neu)) + (fuss or "}\n"), encoding="utf-8")
+    files.text_schreiben(pfad, kopf + "".join(neu[k] for k in sorted(neu)) + fuss)
 
 
 # ================================================================ Bookends

@@ -36,7 +36,9 @@ from pathlib import Path
 from urllib.parse import unquote
 from xml.parsers import expat
 
+from bookbench.core import files
 from bookbench.core import library as kd
+from bookbench.core import toc_fix as tocfix
 from bookbench.i18n import N_
 
 XHTML = (".xhtml", ".html", ".htm")
@@ -89,13 +91,7 @@ def _attr_spanne(tag_text, name):
 
 
 def _lesen(z, name):
-    roh = z.read(name)
-    for kod in ("utf-8-sig", "cp1252"):
-        try:
-            return roh.decode(kod)
-        except UnicodeDecodeError:
-            pass
-    return roh.decode("utf-8", "replace")
+    return tocfix.dekodieren(z.read(name))
 
 
 def _ziel(basis_datei, href):
@@ -399,8 +395,12 @@ def reparieren(pfad, probleme, sicherungsordner, anzahl=5):
             geaendert[datei] = text
     kd.sicherung_anlegen(pfad, sicherungsordner, anzahl)
     tmp = pfad.with_name(pfad.name + ".tmp")
-    _schreiben(pfad, tmp, geaendert)
-    os.replace(tmp, pfad)
+    try:
+        _schreiben(pfad, tmp, geaendert)
+        os.replace(tmp, pfad)
+    except BaseException:
+        files.weg(tmp)
+        raise
     return len(auswahl)
 
 
@@ -414,5 +414,5 @@ def _schreiben(quelle, ziel, geaendert):
                 continue
             daten = geaendert[info.filename] if info.filename in geaendert else zin.read(info.filename)
             if isinstance(daten, str):
-                daten = daten.encode("utf-8")
+                daten = tocfix.kodieren(daten)
             zout.writestr(info, daten, compress_type=zipfile.ZIP_DEFLATED)

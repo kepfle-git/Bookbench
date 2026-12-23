@@ -7,11 +7,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: app.py:62 plugins.py:1240 settings.py:286
+#: app.py:62 plugins.py:1247 settings.py:286
 msgid "Light"
 msgstr "Hell"
 
-#: app.py:62 plugins.py:1240 settings.py:286
+#: app.py:62 plugins.py:1247 settings.py:286
 msgid "Dark"
 msgstr "Dunkel"
 
@@ -270,7 +270,7 @@ msgstr ""
 msgid "Table of contents"
 msgstr "Inhaltsverzeichnis"
 
-#: app.py:562 area_metadata.py:257 help_topics.py:444 markers.py:52 plugins.py:755
+#: app.py:562 area_metadata.py:257 help_topics.py:444 markers.py:52 plugins.py:762
 msgid "Metadata"
 msgstr "Metadaten"
 
@@ -1074,11 +1074,11 @@ msgstr "auf die Vorschläge zurückgesetzt."
 msgid "original restored, not yet applied."
 msgstr "Original hergestellt, noch nicht übernommen."
 
-#: area_collections.py:36 plugins.py:859 plugins.py:936
+#: area_collections.py:36 plugins.py:866 plugins.py:943
 msgid "Favorites"
 msgstr "Favoriten"
 
-#: area_collections.py:58 help_topics.py:687 plugins.py:759
+#: area_collections.py:58 help_topics.py:687 plugins.py:766
 msgid "Collections"
 msgstr "Sammlungen"
 
@@ -2759,7 +2759,7 @@ msgstr "Quelle"
 msgid "State"
 msgstr "Stand"
 
-#: area_extensions.py:51 plugins.py:755 workbench_bookends.py:352
+#: area_extensions.py:51 plugins.py:762 workbench_bookends.py:352
 msgid "Description"
 msgstr "Beschreibung"
 
@@ -4415,7 +4415,7 @@ msgid ""
 msgstr ""
 "{n} Warnungen/Fehler in der Ausgabe (KOReader > Profil, Gerät und Ausgabe)"
 
-#: area_series.py:26 area_stats.py:31 import_window.py:33 listing.py:62 plugins.py:755
+#: area_series.py:26 area_stats.py:31 import_window.py:33 listing.py:62 plugins.py:762
 msgid "Author"
 msgstr "Autor"
 
@@ -5979,7 +5979,7 @@ msgstr "Auf dem Rechner umbenennen"
 msgid "Leave as it is"
 msgstr "So lassen"
 
-#: device_sync.py:38 metadata.py:44 plugins.py:759 plugins.py:851
+#: device_sync.py:38 metadata.py:44 plugins.py:766 plugins.py:858
 msgid "Authors"
 msgstr "Autoren"
 
@@ -6003,11 +6003,11 @@ msgstr "Nummer"
 msgid "ISBN"
 msgstr "ISBN"
 
-#: device_sync.py:40 info_panel.py:63 metadata.py:48 plugins.py:855
+#: device_sync.py:40 info_panel.py:63 metadata.py:48 plugins.py:862
 msgid "Tags"
 msgstr "Schlagwörter"
 
-#: device_sync.py:41 settings.py:107 workbench_bookshelf.py:168
+#: device_sync.py:41 settings.py:108 workbench_bookshelf.py:168
 msgid "Subtitle"
 msgstr "Untertitel"
 
@@ -13591,7 +13591,7 @@ msgstr ""
 "Außerdem nötig: das Paket **anthropic** (pip install anthropic). Was "
 "gesendet wird: [[kosten]].\n"
 
-#: help_topics.py:1370 plugins.py:837 settings.py:62 settings.py:792
+#: help_topics.py:1370 plugins.py:844 settings.py:62 settings.py:792
 msgid "Covers"
 msgstr "Cover"
 
@@ -14317,15 +14317,15 @@ msgstr "Textzeile"
 msgid "Separator"
 msgstr "Trenner"
 
-#: info_panel.py:54 plugins.py:550 plugins.py:665 plugins.py:758
+#: info_panel.py:54 plugins.py:550 plugins.py:666 plugins.py:765
 msgid "Left"
 msgstr "Links"
 
-#: info_panel.py:54 plugins.py:758
+#: info_panel.py:54 plugins.py:765
 msgid "Centre"
 msgstr "Mitte"
 
-#: info_panel.py:54 plugins.py:550 plugins.py:665 plugins.py:758
+#: info_panel.py:54 plugins.py:550 plugins.py:666 plugins.py:765
 msgid "Right"
 msgstr "Rechts"
 
@@ -14483,7 +14483,7 @@ msgstr "Zahl"
 msgid "Automatic ({name})"
 msgstr "Automatisch ({name})"
 
-#: info_panel.py:219 plugins.py:837
+#: info_panel.py:219 plugins.py:844
 msgid "Automatic"
 msgstr "Automatisch"
 
@@ -14848,7 +14848,7 @@ msgstr "Wortdehnung (%)"
 msgid "Kerning"
 msgstr "Kerning"
 
-#: koreader_settings.py:38 koreader_settings.py:39 plugins.py:1127 plugins.py:1143 workbench_bookends.py:363 workbench_bookends.py:364
+#: koreader_settings.py:38 koreader_settings.py:39 plugins.py:1134 plugins.py:1150 workbench_bookends.py:363 workbench_bookends.py:364
 msgid "off"
 msgstr "aus"
 
@@ -15637,7 +15637,7 @@ msgstr "Striche: alle Ebenen"
 msgid "Bordered"
 msgstr "Umrandet"
 
-#: plugins.py:287 plugins.py:344 plugins.py:1241
+#: plugins.py:287 plugins.py:344 plugins.py:1248
 msgid "Solid"
 msgstr "Deckend"
 
@@ -15681,7 +15681,7 @@ msgstr "Oben nach unten"
 msgid "Bottom to top"
 msgstr "Unten nach oben"
 
-#: plugins.py:335 plugins.py:1244
+#: plugins.py:335 plugins.py:1251
 msgid "Text"
 msgstr "Text"
 
@@ -15729,7 +15729,7 @@ msgstr "Strichbreite (×)"
 msgid "Border thickness (px)"
 msgstr "Rahmendicke (px)"
 
-#: plugins.py:342 plugins.py:665 plugins.py:686 settings.py:403
+#: plugins.py:342 plugins.py:666 plugins.py:687 settings.py:403
 msgid "Off"
 msgstr "Aus"
 
@@ -15789,443 +15789,443 @@ msgstr "Schreibschrift"
 msgid "Fantasy"
 msgstr "Zierschrift"
 
-#: plugins.py:657
+#: plugins.py:658
 msgid "Footer and buttons"
 msgstr "Fußleiste und Knöpfe"
 
-#: plugins.py:657
+#: plugins.py:658
 msgid "Columns and rows"
 msgstr "Spalten und Zeilen"
 
-#: plugins.py:658
+#: plugins.py:659
 msgid "Font sizes (%)"
 msgstr "Schriftgrößen (%)"
 
-#: plugins.py:658
+#: plugins.py:659
 msgid "Covers and spines"
 msgstr "Cover und Buchrücken"
 
-#: plugins.py:658
+#: plugins.py:659
 msgid "Display"
 msgstr "Anzeige"
 
-#: plugins.py:660
+#: plugins.py:661
 msgid "Columns (empty = automatic)"
 msgstr "Spalten (leer = automatisch)"
 
-#: plugins.py:661
+#: plugins.py:662
 msgid "Rows (empty = automatic)"
 msgstr "Zeilen (leer = automatisch)"
 
-#: plugins.py:662
+#: plugins.py:663
 msgid "Footer bar"
 msgstr "Fußleiste"
 
-#: plugins.py:663
+#: plugins.py:664
 msgid "Show"
 msgstr "Zeigen"
 
-#: plugins.py:663
+#: plugins.py:664
 msgid "Hide"
 msgstr "Ausblenden"
 
-#: plugins.py:663
+#: plugins.py:664
 msgid "Invisible buttons"
 msgstr "Unsichtbare Knöpfe"
 
-#: plugins.py:664
+#: plugins.py:665
 msgid "Start menu button"
 msgstr "Knopf Startmenü"
 
-#: plugins.py:666
+#: plugins.py:667
 msgid "Shelf buttons as wide as their text"
 msgstr "Regal-Knöpfe so breit wie ihr Text"
 
-#: plugins.py:667
+#: plugins.py:668
 msgid "Shelf buttons in capitals"
 msgstr "Regal-Knöpfe in Großbuchstaben"
 
-#: plugins.py:668
+#: plugins.py:669
 msgid "Rounded corners of the shelf menu"
 msgstr "Runde Ecken am Regalmenü"
 
-#: plugins.py:669
+#: plugins.py:670
 msgid "Rows of the shelf menu (1-3; empty = 1)"
 msgstr "Zeilen des Regalmenüs (1-3; leer = 1)"
 
-#: plugins.py:670 settings.py:47 workbench_bookends.py:374
+#: plugins.py:671 settings.py:47 workbench_bookends.py:374
 msgid "General"
 msgstr "Allgemein"
 
-#: plugins.py:671 workbench_bookshelf.py:105 workbench_bookshelf.py:718 workbench_bookshelf.py:730 workbench_bookshelf.py:755
+#: plugins.py:672 workbench_bookshelf.py:105 workbench_bookshelf.py:718 workbench_bookshelf.py:730 workbench_bookshelf.py:755
 msgid "Start menu"
 msgstr "Startmenü"
 
-#: plugins.py:672
+#: plugins.py:673
 msgid "Badges on covers"
 msgstr "Abzeichen auf Covern"
 
-#: plugins.py:673 plugins.py:837
+#: plugins.py:674 plugins.py:844
 msgid "Spines"
 msgstr "Buchrücken"
 
-#: plugins.py:674
+#: plugins.py:675
 msgid "Stack labels"
 msgstr "Stapel-Beschriftungen"
 
-#: plugins.py:675
+#: plugins.py:676
 msgid "Modules in the hero card"
 msgstr "Module in der Hero-Karte"
 
-#: plugins.py:676 workbench_bookshelf.py:988
+#: plugins.py:677 workbench_bookshelf.py:988
 msgid "Full screen shelves"
 msgstr "Vollbild-Regale"
 
-#: plugins.py:677
+#: plugins.py:678
 msgid "Covers without shadow"
 msgstr "Cover ohne Schatten"
 
-#: plugins.py:678
+#: plugins.py:679
 msgid "Square cover corners"
 msgstr "Eckige Cover-Ecken"
 
-#: plugins.py:679
+#: plugins.py:680
 msgid "Covers in their real proportions"
 msgstr "Cover in ihren echten Seitenverhältnissen"
 
-#: plugins.py:680
+#: plugins.py:681
 msgid "Spines without shadows"
 msgstr "Buchrücken ohne Schatten"
 
-#: plugins.py:681
+#: plugins.py:682
 msgid "Author on spines"
 msgstr "Autor auf den Buchrücken"
 
-#: plugins.py:682
+#: plugins.py:683
 msgid "No stack for a single book"
 msgstr "Kein Stapel für ein einzelnes Buch"
 
-#: plugins.py:683
+#: plugins.py:684
 msgid "Effect when opening a book"
 msgstr "Effekt beim Öffnen eines Buchs"
 
-#: plugins.py:684
+#: plugins.py:685
 msgid "Dithering on colour screens"
 msgstr "Dithering auf Farbbildschirmen"
 
-#: plugins.py:685
+#: plugins.py:686
 msgid "Against ghosting (e-ink)"
 msgstr "Gegen Geisterbilder (E-Ink)"
 
-#: plugins.py:686
+#: plugins.py:687
 msgid "Auto (full refresh when turning shelf pages)"
 msgstr "Auto (beim Blättern im Regal ganz auffrischen)"
 
-#: plugins.py:687
+#: plugins.py:688
 msgid "Ghostbusters (also flashes every changed spot)"
 msgstr "Ghostbusters (frischt zusätzlich jede geänderte Stelle auf)"
 
-#: plugins.py:688
+#: plugins.py:689
 msgid "Recognise manga (right to left, mirrored)"
 msgstr "Manga erkennen (von rechts nach links, gespiegelt)"
 
-#: plugins.py:753
+#: plugins.py:760
 msgid "Currently reading (hero card)"
 msgstr "Aktuelles Buch (Hero-Karte)"
 
-#: plugins.py:753
+#: plugins.py:760
 msgid "Modules"
 msgstr "Module"
 
-#: plugins.py:754
+#: plugins.py:761
 msgid "Status line"
 msgstr "Statuszeile"
 
-#: plugins.py:754
+#: plugins.py:761
 msgid "Rating (interactive)"
 msgstr "Bewertung (antippbar)"
 
-#: plugins.py:756
+#: plugins.py:763
 msgid "Tags (interactive)"
 msgstr "Tags (antippbar)"
 
-#: plugins.py:756
+#: plugins.py:763
 msgid "Progress"
 msgstr "Fortschritt"
 
-#: plugins.py:760 plugins.py:853
+#: plugins.py:767 plugins.py:860
 msgid "Genres"
 msgstr "Genres"
 
-#: plugins.py:760 plugins.py:937 workbench_bookshelf.py:639 workbench_bookshelf.py:641 workbench_shelves.py:76
+#: plugins.py:767 plugins.py:944 workbench_bookshelf.py:639 workbench_bookshelf.py:641 workbench_shelves.py:76
 msgid "Folder"
 msgstr "Ordner"
 
-#: plugins.py:837
+#: plugins.py:844
 msgid "List"
 msgstr "Liste"
 
-#: plugins.py:841 workbench_bookshelf.py:101
+#: plugins.py:848 workbench_bookshelf.py:101
 msgid "Home"
 msgstr "Start"
 
-#: plugins.py:844
+#: plugins.py:851
 msgid "Recent"
 msgstr "Zuletzt"
 
-#: plugins.py:846
+#: plugins.py:853
 msgid "Latest"
 msgstr "Neueste"
 
-#: plugins.py:857
+#: plugins.py:864
 msgid "Languages"
 msgstr "Sprachen"
 
-#: plugins.py:869
+#: plugins.py:876
 msgid "Reading calendar"
 msgstr "Lesekalender"
 
-#: plugins.py:871
+#: plugins.py:878
 msgid "Bookmark browser"
 msgstr "Lesezeichen"
 
-#: plugins.py:873
+#: plugins.py:880
 msgid "Tools"
 msgstr "Werkzeuge"
 
-#: plugins.py:874
+#: plugins.py:881
 msgid "Screenshot"
 msgstr "Bildschirmfoto"
 
-#: plugins.py:876
+#: plugins.py:883
 msgid "Frontlight"
 msgstr "Beleuchtung"
 
-#: plugins.py:878
+#: plugins.py:885
 msgid "Full screen refresh"
 msgstr "Bildschirm auffrischen"
 
-#: plugins.py:880
+#: plugins.py:887
 msgid "Battery statistics"
 msgstr "Akku-Statistik"
 
-#: plugins.py:882
+#: plugins.py:889
 msgid "Wi-Fi connection"
 msgstr "WLAN-Verbindung"
 
-#: plugins.py:884
+#: plugins.py:891
 msgid "Night mode"
 msgstr "Nachtmodus"
 
-#: plugins.py:887
+#: plugins.py:894
 msgid "Close book"
 msgstr "Buch schließen"
 
-#: plugins.py:889
+#: plugins.py:896
 msgid "Sleep"
 msgstr "Ruhezustand"
 
-#: plugins.py:934
+#: plugins.py:941
 msgid "Whole library"
 msgstr "Ganze Bibliothek"
 
-#: plugins.py:934
+#: plugins.py:941
 msgid "Whole library, flattened"
 msgstr "Ganze Bibliothek, ohne Ordner"
 
-#: plugins.py:935
+#: plugins.py:942
 msgid "Recently read"
 msgstr "Zuletzt gelesen"
 
-#: plugins.py:935
+#: plugins.py:942
 msgid "Latest added"
 msgstr "Zuletzt hinzugefügt"
 
-#: plugins.py:936
+#: plugins.py:943
 msgid "Your own collection"
 msgstr "Eigene Sammlung"
 
-#: plugins.py:937
+#: plugins.py:944
 msgid "Folder, flattened"
 msgstr "Ordner, ohne Unterordner-Karten"
 
-#: plugins.py:938
+#: plugins.py:945
 msgid "A stack for each series"
 msgstr "Ein Stapel je Reihe"
 
-#: plugins.py:938
+#: plugins.py:945
 msgid "A stack for each author"
 msgstr "Ein Stapel je Autor"
 
-#: plugins.py:939
+#: plugins.py:946
 msgid "A stack for each genre"
 msgstr "Ein Stapel je Genre"
 
-#: plugins.py:939
+#: plugins.py:946
 msgid "A stack for each collection"
 msgstr "Ein Stapel je Sammlung"
 
-#: plugins.py:940
+#: plugins.py:947
 msgid "A stack for each format"
 msgstr "Ein Stapel je Format"
 
-#: plugins.py:940
+#: plugins.py:947
 msgid "A stack for each rating"
 msgstr "Ein Stapel je Bewertung"
 
-#: plugins.py:941
+#: plugins.py:948
 msgid "A stack for each language"
 msgstr "Ein Stapel je Sprache"
 
-#: plugins.py:941
+#: plugins.py:948
 msgid "A stack for each decade"
 msgstr "Ein Stapel je Jahrzehnt"
 
-#: plugins.py:942
+#: plugins.py:949
 msgid "Shelf of shelves"
 msgstr "Regal aus Regalen"
 
-#: plugins.py:1127 plugins.py:1141
+#: plugins.py:1134 plugins.py:1148
 msgid "on"
 msgstr "an"
 
-#: plugins.py:1131
+#: plugins.py:1138
 msgid "list with {n} entries"
 msgstr "Liste mit {n} Einträgen"
 
-#: plugins.py:1133
+#: plugins.py:1140
 msgid "table with {n} entries"
 msgstr "Tabelle mit {n} Einträgen"
 
-#: plugins.py:1240
+#: plugins.py:1247
 msgid "Automatic (like KOReader)"
 msgstr "Automatisch (wie KOReader)"
 
-#: plugins.py:1241 workbench_colors.py:87
+#: plugins.py:1248 workbench_colors.py:87
 msgid "Transparent"
 msgstr "Durchsichtig"
 
-#: plugins.py:1241
+#: plugins.py:1248
 msgid "Low"
 msgstr "Leicht"
 
-#: plugins.py:1241
+#: plugins.py:1248
 msgid "Moderate"
 msgstr "Mittel"
 
-#: plugins.py:1241
+#: plugins.py:1248
 msgid "Heavy"
 msgstr "Stark"
 
-#: plugins.py:1242 transfer_window.py:54 workbench_bookshelf.py:986
+#: plugins.py:1249 transfer_window.py:54 workbench_bookshelf.py:986
 msgid "None"
 msgstr "Keine"
 
-#: plugins.py:1242
+#: plugins.py:1249
 msgid "Rarely"
 msgstr "Selten"
 
-#: plugins.py:1242
+#: plugins.py:1249
 msgid "Often"
 msgstr "Oft"
 
-#: plugins.py:1242
+#: plugins.py:1249
 msgid "Always"
 msgstr "Immer"
 
-#: plugins.py:1244
+#: plugins.py:1251
 msgid "Progress bar"
 msgstr "Fortschrittsbalken"
 
-#: plugins.py:1244
+#: plugins.py:1251
 msgid "Progress track"
 msgstr "Fortschrittsspur"
 
-#: plugins.py:1245
+#: plugins.py:1252
 msgid "Bookmark"
 msgstr "Lesezeichen"
 
-#: plugins.py:1245
+#: plugins.py:1252
 msgid "Finished bookmark"
 msgstr "Lesezeichen (fertig)"
 
-#: plugins.py:1246
+#: plugins.py:1253
 msgid "Favourite star"
 msgstr "Favoriten-Stern"
 
-#: plugins.py:1246
+#: plugins.py:1253
 msgid "Favourite heart"
 msgstr "Favoriten-Herz"
 
-#: plugins.py:1247
+#: plugins.py:1254
 msgid "Rating stars"
 msgstr "Bewertungssterne"
 
-#: plugins.py:1247
+#: plugins.py:1254
 msgid "Badge text"
 msgstr "Abzeichen-Text"
 
-#: plugins.py:1248
+#: plugins.py:1255
 msgid "Badge background"
 msgstr "Abzeichen-Hintergrund"
 
-#: plugins.py:1248
+#: plugins.py:1255
 msgid "Menu bar"
 msgstr "Menüleiste"
 
-#: plugins.py:1248
+#: plugins.py:1255
 msgid "Module card"
 msgstr "Modulkarte"
 
-#: plugins.py:1249
+#: plugins.py:1256
 msgid "Module border"
 msgstr "Modulrahmen"
 
-#: plugins.py:1249
+#: plugins.py:1256
 msgid "Panel"
 msgstr "Tafel"
 
-#: plugins.py:1249
+#: plugins.py:1256
 msgid "Panel text"
 msgstr "Tafeltext"
 
-#: plugins.py:1250
+#: plugins.py:1257
 msgid "Cover border"
 msgstr "Cover-Rahmen"
 
-#: plugins.py:1250
+#: plugins.py:1257
 msgid "Selection"
 msgstr "Auswahl"
 
-#: plugins.py:1251
+#: plugins.py:1258
 msgid "Cover shadow"
 msgstr "Cover-Schatten"
 
-#: plugins.py:1251 workbench_bookshelf.py:98 workbench_bookshelf.py:1009
+#: plugins.py:1258 workbench_bookshelf.py:98 workbench_bookshelf.py:1009
 msgid "Plank"
 msgstr "Brett"
 
-#: plugins.py:1252
+#: plugins.py:1259
 msgid "Folder label"
 msgstr "Ordner-Schild"
 
-#: plugins.py:1252
+#: plugins.py:1259
 msgid "Folder text"
 msgstr "Ordner-Text"
 
-#: plugins.py:1253
+#: plugins.py:1260
 msgid "Selected shelf"
 msgstr "Gewähltes Regal"
 
-#: plugins.py:1253
+#: plugins.py:1260
 msgid "Selected shelf text"
 msgstr "Gewähltes Regal (Text)"
 
-#: plugins.py:1254 workbench_bookshelf.py:457
+#: plugins.py:1261 workbench_bookshelf.py:457
 msgid "Page"
 msgstr "Seite"
 
-#: plugins.py:1329
+#: plugins.py:1336
 msgid "plank"
 msgstr "Brett"
 

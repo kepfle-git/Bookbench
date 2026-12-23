@@ -1203,7 +1203,7 @@ class BookshelfSeite(SymbolSeite):
         try:
             alle_werte = dict(self.datei_werte or {}, **{k: v for k, v in self.aenderungen.items() if v is not None})
             for schl, __, __, art, vorgabe, wahl in kpl.BOOKSHELF_WERTE:
-                vorgabe = kpl.bookshelf_vorgabe(schl, vorgabe, alle_werte)
+                vorgabe = kpl.bookshelf_vorgabe(schl, vorgabe, alle_werte, (self.info or {}).get("version"))
                 w = self._wert(schl, vorgabe)
                 f = self.felder[schl]
                 if art == "an":
@@ -1243,7 +1243,7 @@ class BookshelfSeite(SymbolSeite):
         if self._laden or self.datei_werte is None:
             return
         __, __, __, art, vorgabe, wahl = next(x for x in kpl.BOOKSHELF_WERTE if x[0] == schl)
-        vorgabe = kpl.bookshelf_vorgabe(schl, vorgabe, self.datei_werte)
+        vorgabe = kpl.bookshelf_vorgabe(schl, vorgabe, self.datei_werte, (self.info or {}).get("version"))
         f = self.felder[schl]
         if art == "an":
             w = bool(f.isChecked())

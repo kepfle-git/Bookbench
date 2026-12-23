@@ -83,8 +83,9 @@ def pfad():
 
 
 # Auswahl für das Modell (Klappentexte und Wörterbuch über Claude); "Liste laden" holt die aktuelle
-# Liste von der API. Stand 18.11.2026, laut Anthropic die neuesten Modelle.
-MODELLE = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2")
+# Liste von der API. Stand 24.12.2026, laut Anthropic die neuesten Modelle (Sonnet und Opus 5.6 seit 21.12.2026;
+# wer 5.5 eingestellt hat, behält es - läuft laut Anthropic mindestens bis September 2027).
+MODELLE = ("claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6", "claude-fable-5-2")
 
 
 def laden():

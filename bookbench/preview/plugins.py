@@ -652,8 +652,9 @@ def bookshelf_datei(ko):
 
 # Gepflegte Auswahl (Schlüssel, Gruppe, Text, Art, Vorgabe, Auswahl). Art: "an" (an/aus), "zahl"
 # (leer = Vorgabe), "wahl". Vorgaben aus Bookshelf 6.6, nachgezogen auf 6.8.0 (07.12.2026: anti_ghosting statt
-# shelf_full_refresh, chip_rows, chip_round_corners, manga_detect); fehlt ein Schlüssel in der Datei, gilt die
-# Vorgabe (bei anti_ghosting abgeleitet, bookshelf_vorgabe). Alles andere steht unter "Alle Schlüssel".
+# shelf_full_refresh, chip_rows, chip_round_corners, manga_detect) und 6.9.0 (24.12.2026: chip_round_corners ab Werk
+# an); fehlt ein Schlüssel in der Datei, gilt die Vorgabe (anti_ghosting und chip_round_corners: bookshelf_vorgabe).
+# Alles andere steht unter "Alle Schlüssel".
 BOOKSHELF_GRUPPEN = (("leisten", N_("Footer and buttons")), ("anordnung", N_("Columns and rows")),
                      ("schrift", N_("Font sizes (%)")), ("cover", N_("Covers and spines")), ("anzeige", N_("Display")))
 BOOKSHELF_WERTE = (
@@ -689,12 +690,18 @@ BOOKSHELF_WERTE = (
 )
 
 
-def bookshelf_vorgabe(schl, vorgabe, werte):
+def bookshelf_vorgabe(schl, vorgabe, werte, version=""):
     """Vorgabe eines Schlüssels, der in der Datei fehlt: anti_ghosting folgt wie in Bookshelf (bookshelf_anti_ghost.lua)
-    dem alten shelf_full_refresh (an = Auto)."""
+    dem alten shelf_full_refresh (an = Auto). chip_round_corners ist ab Bookshelf 6.9 (version des Plugins im Profil) an,
+    davor aus - mit der falschen Vorgabe ließe es sich in Bookbench nicht ausschalten (seit 3.3.1)."""
     if schl == "anti_ghosting":
         return "auto" if (werte or {}).get("shelf_full_refresh") is True else "off"
+    if schl == "chip_round_corners":
+        teile = [int(x) for x in re.findall(r"\d+", version or "")[:2]]
+        return teile >= [6, 9]
     return vorgabe
+
+
 # Reiter der Bookshelf-Seite (seit 2.2) und welche Gruppe der festen Auswahl wohin gehört
 BOOKSHELF_REITER_GRUPPE = {"leisten": "navigation", "anordnung": "anordnung", "schrift": "anordnung",
                            "cover": "anordnung", "anzeige": "anordnung"}

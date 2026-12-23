@@ -54,7 +54,7 @@ jobs:
           "Tag: $tag"
 
       - name: Quelltext zum Tag holen
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: refs/tags/${{ env.TAG }}
 
@@ -67,7 +67,7 @@ jobs:
           }
 
       - name: Python einrichten
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -126,7 +126,7 @@ jobs:
                   print(summe, name)
 
       - name: Als Artefakt ablegen (zum Nachsehen, 14 Tage)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Bookbench_Setup_${{ env.VERSION }}
           path: |
